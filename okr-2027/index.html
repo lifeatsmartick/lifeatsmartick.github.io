@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Smartick Indonesia | OKR Planning 2027</title>
+<script>document.documentElement.classList.add('auth-pending')</script>
+<script src="../assets/auth.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@700;800;900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -223,10 +225,32 @@ th{background:var(--chip);color:var(--ink);font-weight:700}
   .cell{font-size:.62rem}
 }
 @media (prefers-reduced-motion:reduce){.cell .fill{transition:none}}
+/* login gate */
+html.auth-pending body>:not(#authGate){display:none!important}
+#authGate{display:none}
+html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:24px}
+.gate-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:32px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.gate-card h1{font:800 1.35rem "Raleway",sans-serif;color:var(--ink);margin:0 0 8px}
+.gate-card p{color:var(--muted);font-size:.92rem;line-height:1.5;margin:0 0 20px}
+#gateBtn{display:flex;justify-content:center;min-height:44px}
+#gateErr{color:var(--red);font-size:.85rem;font-weight:600;line-height:1.5;margin:14px 0 0}
+.authbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+.authbar b{color:var(--ink);font-weight:600}
+.authbar button{font:inherit;font-size:.8rem;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.authbar button:focus-visible,#gateBtn:focus-within{outline:2px solid var(--brand);outline-offset:2px}
 </style>
 </head>
 <body>
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <h1 id="gateTitle">OKR Planning 2027</h1>
+    <p>Halaman ini khusus tim Smartick Indonesia. Masuk dengan akun Google @smartick.id kamu.</p>
+    <div id="gateBtn"></div>
+    <p id="gateErr" role="alert" hidden></p>
+  </div>
+</div>
 <header class="hero wrap">
+  <div class="authbar"><span>Masuk sebagai <b id="authName"></b></span><button type="button" onclick="SmartickAuth.signOut()">Keluar</button></div>
   <div class="eyebrow">COO Office</div>
   <h1>Smartick Indonesia | OKR Planning 2027</h1>
   <p class="lede">OKR company, OKR & KPI divisi/tim, dan proyeksi keuangan 2027</p>
@@ -368,7 +392,7 @@ th{background:var(--chip);color:var(--ink);font-weight:700}
 
   <section id="tracker">
     <p class="intro">Status tiap divisi dan tim di bawahnya selama Fase 2–3. Divisi menulis OKR divisi dulu (Hari 5–6), lalu tiap tim menulis OKR tim yang menggerakkan KR divisinya (Hari 7). Klik “Hapus” dua kali untuk menghapus. Perubahan di tab ini tersimpan bersama untuk semua yang membuka link.</p>
-    <label class="trk-name">Nama kamu (tercatat di log perubahan) <input type="text" id="trkName" maxlength="60" placeholder="mis. Barry" autocomplete="name"></label>
+    <p class="trk-name">Perubahan tercatat di log atas nama <b id="trkWho"></b></p>
     <p id="trkStatus" class="trk-status" aria-live="polite"></p>
     <div class="tbl"><table class="trk">
       <thead><tr><th style="width:24%">Divisi / tim</th><th style="width:15%">PIC</th><th>Status</th><th style="width:22%">Catatan / blocker</th><th style="width:1%">Aksi</th></tr></thead>
@@ -922,7 +946,7 @@ const trkShared=!!TRACKER_API;
 let trkPending=false;
 const trkTimers={}, trkRuns={};
 function trkStatus(t,kind){const el=document.getElementById('trkStatus');if(el){el.textContent=t;el.className='trk-status'+(kind?' '+kind:'')}}
-function trkName(){try{return (localStorage.getItem('okr27-name')||'').trim()}catch(e){return ''}}
+function trkName(){const u=window.SmartickAuth&&SmartickAuth.user();return u?u.name:''}
 function stamp(){const t=new Date();return String(t.getHours()).padStart(2,'0')+'.'+String(t.getMinutes()).padStart(2,'0')}
 function rowsToTrk(rows){
   const divs=rows.filter(r=>r.level==='Divisi').sort((a,b)=>(+a.urutan||0)-(+b.urutan||0));
@@ -932,8 +956,10 @@ function rowsToTrk(rows){
 }
 function applyRows(rows){S.trk=rowsToTrk(rows);if(document.querySelector('#trkBody input:focus'))trkPending=true;else renderTrk()}
 async function api(body){
-  const opt=body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({by:trkName()},body))}:{method:'GET'};
-  const r=await fetch(TRACKER_API,opt);const j=await r.json();if(!j.ok)throw new Error(j.error||'gagal');return j.rows;
+  const tok=SmartickAuth.token();if(!tok)throw new Error('auth');
+  const opt=body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({by:trkName(),token:tok},body))}:{method:'GET'};
+  const url=body?TRACKER_API:TRACKER_API+(TRACKER_API.indexOf('?')<0?'?':'&')+'token='+encodeURIComponent(tok);
+  const r=await fetch(url,opt);const j=await r.json();if(!j.ok)throw new Error(j.error||'gagal');return j.rows;
 }
 async function loadTrk(quiet){
   if(!trkShared)return;
@@ -942,7 +968,7 @@ async function loadTrk(quiet){
 }
 function send(body,label){
   if(!trkShared){save();return}
-  if(!trkName()){trkStatus('Isi nama kamu dulu di atas tabel supaya perubahan bisa disimpan dan tercatat di log.','bad');const n=document.getElementById('trkName');if(n)n.focus();return}
+  if(!trkName()){trkStatus('Sesi login berakhir. Masuk lagi supaya perubahan bisa disimpan.','bad');return}
   trkStatus('Menyimpan…');
   api(body).then(rows=>{trkStatus('✓ Tersimpan pukul '+stamp()+(label?' ('+label+')':'')+'. Tercatat di log.','ok');if(body.action!=='update')applyRows(rows)})
     .catch(()=>trkStatus('Perubahan TIDAK tersimpan. Coba lagi beberapa saat; kalau tetap gagal, hubungi COO Office.','bad'));
@@ -995,12 +1021,20 @@ document.getElementById('addDiv').addEventListener('click',()=>{
   if(trkShared){send({action:'add',level:'Divisi',nama:'Divisi baru'},'tambah divisi');return}
   S.trk.push({n:'Divisi baru',p:'',s:0,c:'',teams:[]});save();renderTrk();focusRow('d'+(S.trk.length-1))});
 document.getElementById('trkBody').addEventListener('focusout',()=>{Object.keys(trkRuns).forEach(k=>{clearTimeout(trkTimers[k]);trkRuns[k]()});setTimeout(()=>{if(trkPending&&!document.querySelector('#trkBody input:focus')){trkPending=false;renderTrk()}},0)});
-(function(){const n=document.getElementById('trkName');if(!n)return;n.value=trkName();
-  n.addEventListener('input',()=>{try{localStorage.setItem('okr27-name',n.value.trim())}catch(e){}renderTrk()})})();
 renderTrk();
-if(trkShared){trkStatus('Memuat tracker dari Google Sheet…');loadTrk();
-  setInterval(()=>{if(document.visibilityState==='visible'&&document.getElementById('tracker').classList.contains('on')&&!Object.keys(trkRuns).length)loadTrk(true)},20000);
-}else trkStatus('Mode lokal: tracker belum disambungkan ke Google Sheet, perubahan hanya tersimpan di browser ini.');
+// Tracker baru dimuat setelah login, karena setiap request membawa token Google.
+let trkStarted=false;
+function startTrk(){
+  const w=document.getElementById('trkWho');const u=SmartickAuth.user();if(w&&u){w.textContent=u.name;w.title=u.email}
+  renderTrk();
+  if(trkStarted)return;trkStarted=true;
+  if(trkShared){trkStatus('Memuat tracker dari Google Sheet…');loadTrk();
+    setInterval(()=>{if(SmartickAuth.token()&&document.visibilityState==='visible'&&document.getElementById('tracker').classList.contains('on')&&!Object.keys(trkRuns).length)loadTrk(true)},20000);
+  }else trkStatus('Mode lokal: tracker belum disambungkan ke Google Sheet, perubahan hanya tersimpan di browser ini.');
+}
+if(window.SmartickAuth&&SmartickAuth.user())startTrk();
+window.addEventListener('smartick-auth',startTrk);
+window.addEventListener('smartick-auth-signout',renderTrk);
 
 // KR checker
 const OUT=/\b(launch|luncurkan|meluncurkan|rilis|merilis|buat|membuat|bikin|selesaikan|menyelesaikan|implementasi|mengimplementasikan|adakan|mengadakan|kembangkan|mengembangkan|susun|menyusun|lakukan|melakukan|hire|rekrut|merekrut)\b/i;
@@ -1022,6 +1056,17 @@ const TABS=['timeline','gantt','kalender','templates','rules','example','tracker
 const h=(location.hash||'').slice(1);if(TABS.includes(h))showTab(h);
 window.addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(TABS.includes(x))showTab(x)});
 })();
+</script>
+<script>
+SmartickAuth.init({
+  buttonEl:'gateBtn',
+  errorEl:'gateErr',
+  onSignIn:function(u){
+    document.documentElement.classList.remove('auth-pending');
+    var n=document.getElementById('authName');n.textContent=u.name;n.title=u.email;
+  },
+  onSignOut:function(){document.documentElement.classList.add('auth-pending');window.scrollTo(0,0)}
+});
 </script>
 </body>
 </html>
