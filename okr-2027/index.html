@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Smartick Indonesia | OKR Planning 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@700;800;900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EDF6FC; --grid:rgba(66,178,252,.14); --ink:#4A4A4A; --brand:#1482FD; --text:#4A4A4A; --muted:#7B7B7B;
+  --line:#E3E8EE; --card:#FFFFFF; --hl:#FFA813; --hl-soft:#FFF1D9; --ok:#63B024; --ok-soft:#EAF6DE;
+  --red:#FF5A5F; --red-soft:#FFE8E9; --w1:#42B2FC; --w2:#9C77CF; --w3:#7AC43D; --chip:#EDF6FC; --lip:#E6EEF5;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1726; --grid:rgba(73,181,254,.09); --ink:#E8EEF6; --brand:#49B5FE; --text:#E1E8F0; --muted:#A3B1C2;
+    --line:#24344D; --card:#152238; --hl:#FFA813; --hl-soft:#3A2A10; --ok:#8FD45A; --ok-soft:#1B3317;
+    --red:#FF7A7E; --red-soft:#3A1A1C; --w1:#49B5FE; --w2:#B595F0; --w3:#8FD45A; --chip:#1C2E48; --lip:#0A1220; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1726; --grid:rgba(73,181,254,.09); --ink:#E8EEF6; --brand:#49B5FE; --text:#E1E8F0; --muted:#A3B1C2;
+  --line:#24344D; --card:#152238; --hl:#FFA813; --hl-soft:#3A2A10; --ok:#8FD45A; --ok-soft:#1B3317;
+  --red:#FF7A7E; --red-soft:#3A1A1C; --w1:#49B5FE; --w2:#B595F0; --w3:#8FD45A; --chip:#1C2E48; --lip:#0A1220; color-scheme:dark;
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.55 "Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+h1,h2,h3{font-family:"Raleway","Open Sans",system-ui,sans-serif;color:var(--ink);line-height:1.15;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,3rem);font-weight:900;letter-spacing:-.01em;color:var(--brand)}
+.eyebrow{font:800 .85rem "Raleway",sans-serif;color:var(--brand);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+h2{font-size:1.5rem;font-weight:700;margin-bottom:.4rem}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:.35rem 0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.hero{padding:40px 0 18px}
+.hero p.lede{max-width:64ch;color:var(--muted);font-size:1.08rem}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:16px;font-size:.95rem}
+.ctrl label{color:var(--muted)}
+input,select,textarea,button{font:inherit;color:var(--text)}
+input[type=date],select,textarea,input[type=text]{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+button{cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:600}
+button:hover{border-color:var(--brand)}
+.day,.okr,.rule,.mtg,.tpl-view,.gantt-wrap,.tbl table{box-shadow:0 2px 0 var(--lip)}
+.sheet-link{display:inline-block;background:#FFA813;color:#4A4A4A;font-weight:700;text-decoration:none;border-radius:999px;padding:7px 16px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.sheet-link:hover{text-decoration:underline}
+.note a{color:var(--ink)}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+
+/* 15-cell grid: the signature element */
+.cells{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:4px;margin:22px 0 6px;max-width:720px}
+.cell{aspect-ratio:1;border:1.5px solid var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;
+  font:700 .78rem "Raleway",sans-serif;color:var(--muted);background:var(--card);position:relative;overflow:hidden}
+.cell[data-w="1"]{border-color:color-mix(in srgb,var(--w1) 45%,var(--line))}
+.cell[data-w="2"]{border-color:color-mix(in srgb,var(--w2) 45%,var(--line))}
+.cell[data-w="3"]{border-color:color-mix(in srgb,var(--w3) 45%,var(--line))}
+.cell .fill{position:absolute;left:0;bottom:0;width:100%;background:var(--hl);opacity:.85;transition:height .35s ease}
+.cell span{position:relative}
+.cell.today{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{border:0;background:none;border-radius:0;padding:14px 12px;white-space:nowrap;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--hl)}
+main section{display:none;padding:28px 0 60px}
+main section.on{display:block}
+.intro{max-width:70ch;color:var(--muted);margin-bottom:18px}
+ul.intro{padding-left:1.2rem}
+ul.intro li{margin:3px 0}
+
+/* timeline */
+.week{margin:26px 0 8px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.week h2{margin:0}
+.week .goal{color:var(--muted)}
+.wk-bar{height:4px;border-radius:2px;margin:6px 0 12px}
+.day{background:var(--card);border:1px solid var(--line);border-left-width:4px;border-radius:10px;margin:10px 0;overflow:hidden}
+.day[data-w="0"]{border-left-color:var(--muted)}
+.day[data-w="1"]{border-left-color:var(--w1)}
+.day[data-w="2"]{border-left-color:var(--w2)}
+.day[data-w="3"]{border-left-color:var(--w3)}
+.day summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center}
+.day summary::-webkit-details-marker{display:none}
+.dnum{font:800 1.25rem "Raleway",sans-serif;color:var(--ink)}
+.ddate{font-size:.8rem;color:var(--muted);display:block;font-weight:400;font-family:"Open Sans",sans-serif}
+.dtitle{font-weight:700}
+.dout{font-size:.88rem;color:var(--muted)}
+.dprog{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.dprog.done{color:var(--ok);font-weight:700}
+.dbody{padding:0 16px 14px 92px}
+.task{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;padding:7px 0;border-top:1px dashed var(--line)}
+.task input{margin-top:4px;width:16px;height:16px;accent-color:var(--ok)}
+.task.done .tt{text-decoration:line-through;color:var(--muted)}
+.owner{font-size:.78rem;background:var(--chip);border-radius:999px;padding:2px 9px;white-space:nowrap;color:var(--ink)}
+.tpl-link{font-size:.85rem;margin-top:8px}
+.tpl-link button{font-size:.82rem;padding:3px 9px;margin:2px 4px 0 0}
+
+/* templates */
+.tpl-layout{display:grid;grid-template-columns:280px 1fr;gap:18px}
+.tpl-list button{display:block;width:100%;text-align:left;margin-bottom:6px;padding:10px 12px}
+.tpl-list button small{display:block;color:var(--muted)}
+.tpl-list button[aria-current="true"]{border-color:var(--ink);background:var(--hl-soft)}
+.tpl-view{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.tpl-view .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tpl-view pre{white-space:pre-wrap;word-break:break-word;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px;
+  font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:70vh;overflow:auto;margin:0}
+.toast{font-size:.85rem;color:var(--ok);min-height:1.2em}
+
+/* dos & donts */
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dd-col h3{margin-bottom:8px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.rule b{display:block}
+.rule .why{font-size:.88rem;color:var(--muted);margin-top:4px}
+.do .rule{border-left:4px solid var(--ok)}
+.dont .rule{border-left:4px solid var(--red)}
+.phase-h{margin:26px 0 10px}
+
+/* example OKR */
+.okr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.okr h3{font-size:1.2rem}
+.okr .why{color:var(--muted);font-size:.92rem;margin:4px 0 10px}
+.okr ol{margin:0;padding-left:1.3rem}
+.okr li{margin:6px 0}
+.tag{font-size:.75rem;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.tag.c{background:var(--ok-soft);color:var(--ok)}
+.tag.a{background:var(--hl-soft);color:var(--ink)}
+.note{background:var(--hl-soft);border-radius:10px;padding:12px 14px;margin:14px 0;font-size:.95rem}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;min-width:640px;background:var(--card);font-size:.92rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--chip);color:var(--ink);font-weight:700}
+
+/* tracker */
+.trk{width:100%}
+.trk td input[type=text]{width:100%}
+.stage{display:flex;gap:4px;flex-wrap:wrap}
+.stage button{font-size:.8rem;padding:3px 8px;border-radius:999px}
+.stage button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.trk{min-width:880px}
+.trk.locked{opacity:.55}
+.trk-name{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600;margin:0 0 10px}
+.trk-name input{min-width:220px}
+.tbc{display:inline-block;font:700 .7rem "Open Sans",sans-serif;background:var(--hl);color:#4A4A4A;border-radius:999px;padding:1px 7px;vertical-align:middle}
+.trk-status{display:inline-block;font-size:.88rem;font-weight:600;border-radius:999px;padding:5px 12px;background:var(--chip);color:var(--muted);margin:0 0 8px}
+.trk-status.ok{background:var(--ok-soft);color:var(--ok)}
+.trk-status.bad{background:var(--red-soft);color:var(--red)}
+.trk tr.div-row td{background:var(--chip)}
+.trk tr.div-row input[type=text]:first-child{font-weight:700}
+.trk tr.team-row td:first-child{padding-left:30px;position:relative}
+.trk tr.team-row td:first-child::before{content:"↳";position:absolute;left:11px;top:13px;color:var(--muted)}
+.trk .sub{font-size:.8rem;color:var(--muted);margin-top:4px}
+.acts{display:flex;gap:4px;flex-wrap:wrap}
+.acts button{font-size:.8rem;padding:3px 9px;white-space:nowrap}
+.acts .del{color:var(--red)}
+.acts .del.armed{background:var(--red);color:var(--paper);border-color:var(--red)}
+.checker{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
+.checker textarea{width:100%;min-height:110px}
+.res li{margin:4px 0}
+.res .ok{color:var(--ok)} .res .bad{color:var(--red)}
+.foot{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding:18px 0 40px}
+
+/* kalender */
+.cal-alert{background:var(--hl-soft);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.cal-alert ul{margin:6px 0 0;padding-left:1.2rem}
+.cal-day{margin:22px 0 6px;font:700 1.05rem "Raleway",sans-serif;color:var(--ink);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.cal-day small{font:400 .85rem "Open Sans",sans-serif;color:var(--muted)}
+.mtg{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--w1);border-radius:10px;padding:12px 14px;margin:8px 0;display:grid;grid-template-columns:120px 1fr 190px;gap:14px}
+.mtg.blok{border-left-color:var(--w3)}
+.mtg.deadline{border-left-color:var(--red)}
+.mtg.info{border-left-color:var(--muted);border-style:dashed;border-left-style:solid}
+.mtg.all{border-left-color:var(--hl)}
+.mtg.sent{opacity:.6}
+.mtg .time{font:700 1rem "Raleway",sans-serif;color:var(--ink)}
+.mtg .time small{display:block;font:400 .8rem "Open Sans",sans-serif;color:var(--muted);margin-top:2px}
+.mtg h3{font-size:1rem}
+.mtg .who{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.mtg .meta{font-size:.88rem;color:var(--muted);margin-top:2px}
+.mtg .side{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:.85rem}
+.mtg .side button{font-size:.82rem;padding:4px 10px}
+.send{font-size:.8rem;color:var(--muted)}
+.send.late{color:var(--red);font-weight:700}
+@media (max-width:760px){.mtg{grid-template-columns:1fr;gap:8px}}
+/* gantt */
+.g-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:6px}
+.g-legend .ms{display:inline-block;width:10px;height:10px;transform:rotate(45deg);border:2px solid var(--ink);margin-right:7px;vertical-align:middle}
+.gantt-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:12px}
+.gantt{display:grid;grid-template-columns:230px repeat(18,minmax(40px,1fr));min-width:1000px}
+.g-h{padding:6px 4px;text-align:center;font-size:.78rem;color:var(--muted);border-bottom:1px solid var(--line);background:var(--card)}
+.g-wk{font-weight:700;color:var(--ink);border-left:1.5px solid color-mix(in srgb,var(--ink) 35%,var(--line))}
+.g-day b{display:block;color:var(--ink);font:700 .85rem "Raleway",sans-serif}
+.g-day.today{background:var(--hl-soft)}
+.g-lab{position:sticky;left:0;z-index:2;background:var(--card);padding:7px 10px;border-right:1px solid var(--line);font-size:.88rem;line-height:1.25}
+.g-lab small{display:block;color:var(--muted);font-size:.75rem}
+.g-corner{grid-row:1/3;grid-column:1;display:flex;align-items:flex-end;font-weight:700;color:var(--ink);text-align:left}
+.g-grp{grid-column:1/-1;padding:12px 10px 4px;border-top:1px solid var(--line)}
+.g-grp span{position:sticky;left:10px;font:700 .95rem "Raleway",sans-serif;color:var(--ink)}
+.g-grp i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:middle}
+.g-track{grid-column:2/-1;display:grid;grid-template-columns:repeat(18,1fr);min-height:38px}
+.g-bg{grid-row:1;border-left:1px solid var(--line)}
+.g-bg.wk{border-left:1.5px solid color-mix(in srgb,var(--ink) 35%,var(--line))}
+.g-bg.pre{background:repeating-linear-gradient(45deg,transparent 0 6px,var(--grid) 6px 8px)}
+.g-bg.today{background:var(--hl-soft)}
+.g-bar{grid-row:1;align-self:center;height:22px;margin:0 3px;padding:0;border-radius:6px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card));position:relative;overflow:hidden}
+.g-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--c);transition:width .3s ease}
+.g-ms{grid-row:1;align-self:center;justify-self:center;width:16px;height:16px;padding:0;transform:rotate(45deg);border:2px solid var(--c);background:var(--card);border-radius:3px}
+.g-ms.done{background:var(--c)}
+.g-bar:hover,.g-ms:hover{border-color:var(--ink)}
+@media (max-width:760px){
+  .tpl-layout,.dd,.checker{grid-template-columns:1fr}
+  .dbody{padding-left:16px}
+  .day summary{grid-template-columns:52px 1fr}
+  .dprog{grid-column:2}
+  .cells{gap:3px}
+  .cell{font-size:.62rem}
+}
+@media (prefers-reduced-motion:reduce){.cell .fill{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero wrap">
+  <div class="eyebrow">COO Office</div>
+  <h1>Smartick Indonesia | OKR Planning 2027</h1>
+  <p class="lede">OKR company, OKR & KPI divisi/tim, dan proyeksi keuangan 2027</p>
+  <div class="ctrl">
+    <label for="start">Mulai Hari 1</label>
+    <input type="date" id="start">
+    <span id="range" class="legend"></span>
+    <button id="reset" type="button">Reset progres</button>
+    <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1siRv5aGkuIuQvM9maOLZ-r4bMW3Zm27k0J44tf73UBo/edit" target="_blank" rel="noopener">Buka Google Sheet template ↗</a>
+  </div>
+  <div class="cells" id="cells" aria-label="Progres 17 hari kerja"></div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--w1)"></i>Fase 1 · Company</span>
+    <span><i class="dot" style="background:var(--w2)"></i>Fase 2 · Divisi & tim</span>
+    <span><i class="dot" style="background:var(--w3)"></i>Fase 3 · Finalisasi & launch</span>
+    <span id="overall"></span>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Bagian">
+  <div class="wrap" role="tablist">
+    <button role="tab" data-tab="timeline" aria-selected="true">Timeline</button>
+    <button role="tab" data-tab="gantt" aria-selected="false">Gantt chart</button>
+    <button role="tab" data-tab="kalender" aria-selected="false">Kalender & undangan</button>
+    <button role="tab" data-tab="templates" aria-selected="false">Template (6 file)</button>
+    <button role="tab" data-tab="rules" aria-selected="false">Do’s & don’ts</button>
+    <button role="tab" data-tab="example" aria-selected="false">Draft OKR Smartick</button>
+    <button role="tab" data-tab="tracker" aria-selected="false">Tracker divisi & cek KR</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section id="timeline" class="on">
+    <ul class="intro">
+      <li><b>Fase 1:</b> top-down untuk arah.</li>
+      <li><b>Fase 2:</b> bottom-up untuk cara dan angka.</li>
+      <li><b>Fase 3:</b> rekonsiliasi, lalu kunci.</li>
+      <li>Proyeksi keuangan jalan paralel di setiap fase.</li>
+      <li>Total rapat terjadwal ±9 jam per anggota BOD; sisanya kerja async di template.</li>
+    </ul>
+    <div id="days"></div>
+  </section>
+
+  <section id="gantt-tab" data-sec="gantt">
+    <p class="intro">Tiga workstream dalam satu pandangan. Kolom = hari kerja (libur dilewati), isi batang = persentase tugas yang sudah dicentang di Timeline. Klik batang atau milestone untuk membuka harinya.</p>
+    <div class="g-legend">
+      <span><i class="dot" style="background:var(--w1)"></i>OKR & KPI</span>
+      <span><i class="dot" style="background:var(--w3)"></i>Proyeksi keuangan</span>
+      <span><i class="dot" style="background:var(--w2)"></i>People & HR</span>
+      <span><i class="ms"></i>Milestone / keputusan</span>
+      <span><i class="dot" style="background:var(--hl)"></i>Hari ini</span>
+    </div>
+    <div class="gantt-wrap"><div class="gantt" id="gantt"></div></div>
+  </section>
+
+  <section id="kalender">
+    <p class="intro">Semua rapat yang perlu dibuat di kalender, dengan siapa yang diundang dan kapan undangan harus dikirim. Jam dalam WIB dan berupa usulan; geser sesuai ketersediaan BOD. Tanggal ikut tanggal mulai di atas, dan workshop divisi ikut daftar divisi, tim, dan PIC di tab Tracker.</p>
+    <div id="calBox"></div>
+  </section>
+
+  <section id="templates">
+    <p class="intro">Cuma 6 dokumen untuk seluruh proses. Kalau ada dokumen ke-7 muncul, tanya dulu: keputusan apa yang butuh dokumen itu?</p>
+    <div class="note">Semua template ini sudah tersedia siap isi di <a href="https://docs.google.com/spreadsheets/d/1siRv5aGkuIuQvM9maOLZ-r4bMW3Zm27k0J44tf73UBo/edit" target="_blank" rel="noopener"><b>Google Sheet Smartick Planning 2027</b> ↗</a>, lengkap dengan formula, dropdown, dan cek kelengkapan otomatis. Versi teks di bawah untuk referensi cepat.</div>
+    <div class="tpl-layout">
+      <div class="tpl-list" id="tplList"></div>
+      <div class="tpl-view">
+        <div class="bar"><h3 id="tplTitle"></h3><span><button id="copyBtn" type="button">Salin template</button></span></div>
+        <div class="toast" id="toast" aria-live="polite"></div>
+        <pre id="tplBody" tabindex="0"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules">
+    <p class="intro">Disusun per fase. Setiap aturan ada alasannya, supaya bisa dijelaskan ke tim, bukan cuma dipatuhi.</p>
+    <div id="ruleBox"></div>
+  </section>
+
+  <section id="example">
+
+    <h2>North Star 2027</h2>
+    <p><b>Paid Active Learners mingguan</b>: jumlah anak berlangganan yang menyelesaikan ≥4 sesi 15 menit dalam seminggu. Kenapa ini: menangkap sekaligus nilai ke anak (kebiasaan belajar), retensi (anak yang rutin jarang churn), dan revenue (berbayar). Revenue ikut, bukan dikejar sendirian.</p>
+
+    <div class="okr"><h3>O1. 15 menit Smartick jadi ritual harian anak dan orang tua</h3>
+      <p class="why">Kebiasaan adalah produk kita yang sebenarnya. Anak yang belajar rutin naik level, dan keluarga yang merasakannya bertahan.</p>
+      <p class="why"><b>Penggerak utama:</b> Tech & Academic, Operations (Sales)</p>
+      <ol>
+        <li>Paid Active Learners mingguan (≥4 sesi/minggu) naik dari [X] ke [Y] per Des 2027<span class="tag c">committed</span></li>
+        <li>Retensi berbayar bulan ke-3 naik dari [X]% ke [Y]%<span class="tag c">committed</span></li>
+        <li>Orang tua yang membuka laporan progres anak minimal 1×/minggu naik dari [X]% ke [Y]%<span class="tag a">aspirational</span></li>
+      </ol></div>
+
+    <div class="okr"><h3>O2. Build a growth engine that pays for itself</h3>
+      <p class="why">Setiap rupiah yang kita keluarkan untuk mendapatkan keluarga baru harus kembali, dan mesinnya harus tetap jalan saat kita memperbesarnya.</p>
+      <p class="why"><b>Penggerak utama:</b> Marketing, Operations (Sales)</p>
+      <ol>
+        <li>Pelanggan berbayar aktif naik dari [X] ke [Y]<span class="tag c">committed</span></li>
+        <li>Konversi trial ke berbayar naik dari [X]% ke [Y]%<span class="tag c">committed</span></li>
+        <li>CAC payback blended turun dari [X] ke ≤[Y] bulan<span class="tag c">committed</span></li>
+        <li>Porsi pelanggan baru dari organik, referral, dan partnerships naik dari [X]% ke [Y]%<span class="tag a">aspirational</span></li>
+      </ol></div>
+
+    <div class="okr"><h3>O3. Setiap anak makin jago dan makin percaya diri dalam matematika</h3>
+      <p class="why">Ini alasan Smartick ada. Bukti dampak juga yang membedakan kita dari aplikasi hiburan dan membuka pintu ke sekolah.</p>
+      <p class="why"><b>Penggerak utama:</b> Tech & Academic (Academics), Marketing (Partnerships)</p>
+      <ol>
+        <li>[Y]% pelajar aktif ≥3 bulan naik minimal 1 level kurikulum Smartick<span class="tag c">committed</span></li>
+        <li>NPS orang tua naik dari [X] ke ≥[Y]<span class="tag c">committed</span></li>
+        <li>Anak yang merasa makin percaya diri dengan matematika (survei kuartalan) naik dari [X]% ke [Y]%<span class="tag a">aspirational</span></li>
+        <li>[N] sekolah/mitra menghasilkan studi dampak pre-post yang bisa dipublikasikan<span class="tag a">aspirational</span></li>
+      </ol></div>
+
+    <div class="okr"><h3>O4. Build a company that controls its own destiny</h3>
+      <p class="why">Runway adalah strategi. Kalau kas sehat, kita yang memilih langkah berikutnya, bukan keadaan. O4 mengikat O1–O3 ke proyeksi keuangan.</p>
+      <p class="why"><b>Penggerak utama:</b> CEO, Operations (FAT)</p>
+      <ol>
+        <li>Runway tidak pernah di bawah [X] bulan, atau burn bulanan tidak melewati Rp[Y], sepanjang 2027<span class="tag c">committed</span></li>
+        <li>Revenue 2027 mencapai Rp[Y] sesuai base case<span class="tag c">committed</span></li>
+        <li>Semua milestone untuk 2nd tranche top-up tercapai sebelum [bulan]<span class="tag c">committed</span></li>
+        <li>Burn multiple turun dari [X] ke ≤[Y]<span class="tag a">aspirational</span></li>
+      </ol></div>
+
+    <h2 style="margin-top:28px">KPI per tim (contoh)</h2>
+    <p class="intro">KPI = indikator rutin yang dipantau dengan ambang hijau/kuning/merah. OKR = hal yang ingin diubah tahun ini. Satu metrik boleh jadi KPI di satu tim dan KR di tim lain, tapi jangan dobel di tim yang sama.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Divisi</th><th>Tim</th><th>KPI (3–5 per tim)</th><th>Kontribusi ke KR company</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="3">Marketing</td><td>Design</td><td>Deliverable tepat waktu, rata-rata revisi per aset, CTR materi iklan vs rata-rata</td><td>O2.3</td></tr>
+        <tr><td>Socmed</td><td>Trial dari social organik, engagement rate, biaya per trial (paid social), konten terbit sesuai kalender</td><td>O2.1, O2.3</td></tr>
+        <tr><td>Partnerships</td><td>Trial/lead dari mitra, jumlah mitra aktif, konversi lead mitra ke berbayar</td><td>O2.1, O3.3</td></tr>
+        <tr><td rowspan="3">Operations</td><td>Sales (B2C & B2B)</td><td>B2C: konversi lead ke berbayar, speed-to-lead, mix paket tahunan, churn bulan pertama. B2B: nilai kontrak baru, pipeline coverage, konversi pilot ke berbayar, aktivasi kursi 30 hari</td><td>O2.1, O2.2, O3.3</td></tr>
+        <tr><td>People & Ops</td><td>Time-to-hire, regretted attrition, onboarding karyawan tepat waktu</td><td>O4</td></tr>
+        <tr><td>FAT</td><td>Close bulanan ≤5 hari kerja, akurasi forecast ±10%, kepatuhan pajak tepat waktu</td><td>O4.1–O4.3</td></tr>
+        <tr><td rowspan="2">Tech & Academic</td><td>Tech (& Product)</td><td>Crash-free sessions, waktu muat sesi, rilis tepat waktu, bug kritis terbuka</td><td>O1.2, O1.3</td></tr>
+        <tr><td>Academics</td><td>% pelajar naik ≥1 level dalam 3 bulan, akurasi konten, materi terlokalisasi</td><td>O3.1</td></tr>
+      </tbody></table></div>
+    <p class="intro">KPI customer success (onboarding pelanggan, gagal bayar, tiket) perlu pemilik yang jelas di struktur ini sebelum Hari 7.</p>
+  </section>
+
+  <section id="tracker">
+    <p class="intro">Status tiap divisi dan tim di bawahnya selama Fase 2–3. Divisi menulis OKR divisi dulu (Hari 5–6), lalu tiap tim menulis OKR tim yang menggerakkan KR divisinya (Hari 7). Klik “Hapus” dua kali untuk menghapus. Perubahan di tab ini tersimpan bersama untuk semua yang membuka link.</p>
+    <label class="trk-name">Nama kamu (tercatat di log perubahan) <input type="text" id="trkName" maxlength="60" placeholder="mis. Barry" autocomplete="name"></label>
+    <p id="trkStatus" class="trk-status" aria-live="polite"></p>
+    <div class="tbl"><table class="trk">
+      <thead><tr><th style="width:24%">Divisi / tim</th><th style="width:15%">PIC</th><th>Status</th><th style="width:22%">Catatan / blocker</th><th style="width:1%">Aksi</th></tr></thead>
+      <tbody id="trkBody"></tbody>
+    </table></div>
+    <button id="addDiv" type="button">Tambah divisi</button>
+
+    <div class="checker">
+      <div>
+        <h3>Cek kualitas Key Result</h3>
+        <p class="intro" style="margin:4px 0 8px">Tempel satu KR. Pemeriksaan cepat untuk jebakan paling umum; tetap butuh mata manusia.</p>
+        <label for="krIn" class="legend">Key Result</label>
+        <textarea id="krIn" placeholder="Contoh: Retensi berbayar bulan ke-3 naik dari 42% ke 55% per Desember 2027"></textarea>
+      </div>
+      <div><h3>Hasil</h3><ul class="res" id="krRes"><li class="legend">Belum ada KR.</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">Disiapkan untuk COO Office Smartick Indonesia. Rujukan praktik: Doerr, <i>Measure What Matters</i>; Google re:Work OKR guide; Locke & Latham (2002) tentang goal-setting; Ordóñez dkk. (2009) “Goals Gone Wild”; Klein (2007) tentang pre-mortem; Kahneman & Lovallo tentang reference-class forecasting.</footer>
+
+<script>
+(function(){
+const LS='smartick-okr27-v1';
+let S={}; try{S=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){S={}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+S.done=S.done||{}; S.trk=S.trk||null; S.inv=S.inv||{};
+if(S.v!==3){S.start='2026-12-01';S.v=3;S.done={};S.inv={};save()}
+const NDAYS=17;
+
+const HOL=['2026-12-24','2026-12-25','2026-12-31','2027-01-01'];
+
+// day 0 = pre-work
+const DAYS=[
+ {w:0,t:'Pre-work: persiapan bahan',o:'Data finansial 2026 + permintaan retro per divisi',tpl:['data','fin'],tasks:[
+  ['Kirim email brief ke BOD + undangan kalender yang jatuh tempo (tab Kalender & undangan)','COO Office'],
+  ['Data finansial 2026: actual Jan–Nov + estimasi Des (revenue, MRR, pelanggan, churn, CAC, burn, runway, headcount). Angka Nov boleh preliminary, ditandai','Finance'],
+  ['Ekspor metrik produk: aktif mingguan, sesi/minggu, retensi kohort, trial→paid, kemajuan level belajar','Product/Data'],
+  ['Minta sinyal awal retro per divisi (3 poin: apa berhasil, apa gagal, 1 taruhan 2027) paling lambat Hari 2 pukul 17.00. Retro 1:1 & divisi lengkap tetap sampai Jumat (Hari 4)','COO Office → head divisi']]},
+ {w:1,t:'Kickoff & review data finansial',o:'Satu versi kebenaran tentang 2026',tpl:['data'],tasks:[
+  ['Kickoff + review data finansial 60 menit: tujuan, aturan main, hak keputusan, sepakati baseline 2026','BOD'],
+  ['Kirim email brief ke semua karyawan','COO Office'],
+  ['Mulai model “status quo 2027”: kalau tidak ada yang berubah, ke mana revenue, burn, runway?','Finance']]},
+ {w:1,t:'Strategy session I: North Star',o:'North Star 2027 disepakati',tpl:['company'],tasks:[
+  ['Sesi 60 menit: pilih North Star metric 2027','BOD'],
+  ['Sinyal awal retro dari tiap divisi masuk (17.00)','Head divisi'],
+  ['Model status quo 2027 + kerangka 3 skenario','Finance']]},
+ {w:1,t:'Strategy session II: big bets & OKR v0',o:'Maks. 3 big bets, guardrail, OKR company v0',tpl:['company','fin'],tasks:[
+  ['Sesi 2 jam: maks. 3 big bets, guardrail runway & burn, pre-mortem 20 menit, draft OKR company v0','BOD'],
+  ['Petakan tiap KR v0 ke driver model keuangan; coret KR tanpa sumber data','Finance + COO Office'],
+  ['Hitung 3 skenario (bear/base/bull), termasuk asumsi 2nd tranche top-up','Finance']]},
+ {w:1,t:'Finalisasi OKR company v1 + proyeksi',o:'OKR company v1 + proyeksi 3 skenario',tpl:['company','fin'],tasks:[
+  ['Sesi 2 jam: uji realisme KR vs model, CEO memutuskan OKR company v1','BOD'],
+  ['Tetapkan rentang target dan pagu anggaran awal per divisi','CEO + Finance'],
+  ['Siapkan paket briefing leads (OKR v1, rentang target, template 3 & 4)','COO Office'],
+  ['Retro 2026 1:1 & divisi selesai (EOD); COO Office rangkum tema lintas divisi untuk retro company','Head divisi + COO Office']]},
+ {w:2,t:'Briefing, retro company & workshop divisi',o:'Semua leads paham OKR v1; retro 2026 company selesai; workshop divisi dimulai',tpl:['team'],tasks:[
+  ['Briefing 60 menit (13.00–14.00) ke semua leads (head divisi & lead tim) bersama BOD: kenapa sebelum apa','BOD + COO Office'],
+  ['Workshop 90 menit per divisi: pilih KR company yang digerakkan, draft maks. 3 Objective divisi','Head divisi'],
+  ['COO Office hadir 15 menit di tiap workshop','COO Office'],
+  ['Retro 2026 company-wide 2 jam (10.00–12.00): tema retro divisi + apa yang dibawa ke 2027. Temuan besar dicatat untuk sesi trade-off','COO Office + semua karyawan']]},
+ {w:2,t:'Workshop divisi (lanjutan)',o:'Draft OKR divisi v0 semua divisi',tpl:['team'],tasks:[
+  ['Sisa workshop divisi selesai','Head divisi'],
+  ['Kirim arahan ke lead tim: KR divisi yang perlu digerakkan tim','Head divisi']]},
+ {w:2,t:'Workshop tim, KPI & budget bottom-up',o:'Draft OKR tim + kartu KPI + permintaan budget',tpl:['team','kpi','fin'],tasks:[
+  ['Workshop OKR tim, diatur sendiri oleh lead tim bersama anggotanya (40–60% KR dari usulan tim)','Lead tim + anggota tim'],
+  ['3–5 KPI per tim pakai kartu definisi KPI','Head divisi + lead tim'],
+  ['Ajukan budget & headcount, dikaitkan ke KR','Head divisi']]},
+ {w:2,t:'Sesi dependensi lintas divisi',o:'Peta dependensi disepakati',tpl:['team'],tasks:[
+  ['Sesi 60 menit: “saya butuh X dari divisi Y bulan Z”','Semua head divisi'],
+  ['Konflik prioritas diputuskan COO ≤24 jam','COO']]},
+ {w:2,t:'Review kualitas',o:'Feedback tertulis per divisi',tpl:['team','kpi'],tasks:[
+  ['Draft OKR divisi/tim v0 + KPI masuk (09.00)','Head divisi'],
+  ['Cek KR: outcome bukan output, baseline, sumber data, pemilik. Cek KPI: rumus & ambang','COO Office + HR'],
+  ['Kembalikan feedback maks. 5 poin per divisi (sore)','COO Office']]},
+ {w:2,t:'Submit v1 & konsolidasi angka',o:'OKR+KPI divisi/tim v1, budget v1, daftar gap',tpl:['team','fin'],tasks:[
+  ['Submit OKR & KPI divisi/tim v1 + budget v1 (10.00)','Head divisi'],
+  ['Bandingkan total target & budget divisi vs target company & guardrail','Finance'],
+  ['Susun daftar gap + 2–3 opsi per gap (cancel/pending/proceed)','Finance + COO Office']]},
+ {w:3,t:'Sesi trade-off',o:'Keputusan cancel/pending/proceed + committed/aspirational',tpl:['company','fin'],tasks:[
+  ['Sesi 60 menit: putuskan setiap gap; yang tidak dipilih dicatat sebagai “tidak dikerjakan 2027”','BOD'],
+  ['Tandai setiap KR committed atau aspirational','BOD'],
+  ['Tetapkan base case sebagai budget dan pemicu bear case','CEO + Finance']]},
+ {w:3,t:'Revisi final & scorecard',o:'Dokumen final siap sign-off',tpl:['kpi','final'],tasks:[
+  ['Revisi OKR divisi/tim sesuai keputusan trade-off','Head divisi'],
+  ['Kunci ambang KPI, sumber data, pemilik dashboard','Head divisi + Data'],
+  ['Tetapkan cara KPI & refleksi perilaku masuk penilaian kinerja','HR + COO'],
+  ['Rakit lembar final (template 6)','COO Office']]},
+ {w:3,t:'Sign-off',o:'OKR, KPI, budget 2027 terkunci',tpl:['final'],tasks:[
+  ['Sesi 60 menit: sign-off OKR, KPI, budget 2027','BOD'],
+  ['Proyeksi dikunci sebagai budget; perubahan lewat reforecast kuartalan','Finance']]},
+ {w:3,t:'Rinci KR Q1',o:'KR Q1 per tim siap jalan 4 Jan',tpl:['team'],tasks:[
+  ['Rinci KR Q1 2027 per divisi & tim','Head divisi + lead tim'],
+  ['Siapkan dashboard/scorecard bulanan','Product/Data + Finance']]},
+ {w:3,t:'Persiapan townhall',o:'Materi townhall & one-pager OKR',tpl:['final'],tasks:[
+  ['Materi townhall: OKR company + 3 menit per head divisi','COO Office + head divisi'],
+  ['One-pager OKR siap dipublikasikan','COO Office']]},
+ {w:3,t:'Buffer & gladi',o:'Semua siap untuk launch',tpl:['final'],tasks:[
+  ['Gladi singkat townhall 30 menit','CEO + head divisi'],
+  ['Jadwalkan ritme 2027: check-in Senin, business review bulanan, scoring kuartalan','COO Office']]},
+ {w:3,t:'Townhall launch',o:'Semua orang tahu OKR & KPI-nya',tpl:['final'],tasks:[
+  ['All-hands townhall 14.00–16.00','CEO + head divisi'],
+  ['Publikasikan one-pager OKR di tempat yang dibuka setiap hari','COO Office']]}
+];
+
+const TPL=[
+{id:'data',title:'1 · Data pack 2026',when:'Pre-work → Hari 1 · Finance',body:`DATA PACK 2026 — SMARTICK INDONESIA
+Pemilik: Finance · Kontributor: Product/Data · Maks. 2 halaman
+Aturan: satu angka, satu definisi, satu sumber. Setelah Hari 1, angka ini baseline resmi.
+
+A. KEUANGAN (actual Jan–Nov, run-rate Des)
+| Metrik                    | Q1 | Q2 | Q3 | Q4 | FY 2026 | Sumber |
+| Revenue B2C               |    |    |    |    |         |        |
+| Revenue B2B/sekolah       |    |    |    |    |         |        |
+| MRR akhir periode         |    |    |    |    |         |        |
+| Gross margin %            |    |    |    |    |         |        |
+| Biaya marketing           |    |    |    |    |         |        |
+| Opex lain (gaji, tools)   |    |    |    |    |         |        |
+| Net burn / bulan          |    |    |    |    |         |        |
+| Kas akhir & runway (bulan)|    |    |    |    |         |        |
+
+B. PELANGGAN & PRODUK
+| Pengguna terdaftar kumulatif |  | Trial baru / bulan |  |
+| Pelanggan berbayar aktif     |  | Trial → paid %     |  |
+| Churn bulanan berbayar %     |  | Retensi M1 / M3 / M6 |  |
+| ARPU / bulan                 |  | CAC blended & per channel |  |
+| Active learners mingguan     |  | Rata-rata sesi / minggu |  |
+| % pelajar naik ≥1 level (3 bln) |  | NPS orang tua |  |
+
+C. ORGANISASI
+Headcount per divisi · biaya gaji per divisi · posisi kosong
+
+D. 3 HAL YANG DATA INI KATAKAN (ditulis Finance, maks. 3 kalimat)
+1.
+2.
+3.
+
+E. DATA YANG TIDAK KITA PUNYA (dan dampaknya ke planning)
+-`},
+{id:'company',title:'2 · OKR company (one-pager)',when:'Hari 2 → 4 · BOD',body:`OKR COMPANY 2027 — SMARTICK INDONESIA          versi: v0 / v1 / FINAL
+Disetujui oleh: CEO ________  Tanggal: ________
+
+MISI (tetap):   #MatematikaUntukSemua — [satu kalimat]
+NORTH STAR:     [metrik] — baseline [X] → target Des 2027 [Y]
+GUARDRAIL:      Runway ≥ [X] bln · Burn ≤ Rp[X]/bln · [lainnya]
+3 TARUHAN BESAR 2027:
+  1.
+  2.
+  3.
+TIDAK DIKERJAKAN 2027 (sama pentingnya):
+  -
+
+OBJECTIVE 1: [kualitatif, inspiratif, ≤ 15 kata]
+  Kenapa sekarang: [1 kalimat, berbasis data pack]
+  KR1.1 [metrik] dari [baseline] ke [target] per [waktu] · Owner: __ · C/A
+  KR1.2 ...
+  KR1.3 ...
+
+OBJECTIVE 2: ...
+OBJECTIVE 3: ...
+(OBJECTIVE 4 hanya kalau benar-benar perlu)
+
+TARGET PER KUARTAL (untuk KR committed)
+| KR   | Q1 | Q2 | Q3 | Q4 | Driver di model keuangan |
+
+RISIKO TERATAS (dari pre-mortem) & pemicu tindakan
+| Risiko | Sinyal awal (leading indicator) | Tindakan bila terjadi |
+
+C = committed (harus tercapai 100%) · A = aspirational (0,7 sudah bagus)
+Batas: maks. 4 Objective, maks. 4 KR per Objective.`},
+{id:'team',title:'3 · OKR divisi / tim',when:'Hari 5 → 12 · Head divisi + lead tim',body:`OKR DIVISI / TIM 2027 — [NAMA]          Level: divisi / tim   PIC: ______  versi: v0 / v1 / FINAL
+Dipakai dua kali: divisi (maks. 3 Objective) → tiap tim di bawahnya (maks. 2 Objective).
+Untuk tim, bagian 1 diisi “KR DIVISI yang kami gerakkan”.
+
+1. KR COMPANY YANG KAMI GERAKKAN
+   [KR x.x] — kontribusi kami: [penjelasan 1 kalimat, sebisa mungkin angka]
+
+2. OKR DIVISI (maks. 3 Objective, maks. 3 KR per Objective)
+   O1: ______________________________
+     KR  | Baseline | Target Des 27 | Q1 | Owner | Sumber data | C/A
+     KR1 |          |               |    |       |             |
+     KR2 |          |               |    |       |             |
+   O2: ...
+
+3. INISIATIF UTAMA (ini cara, bukan KR — maks. 5)
+   | Inisiatif | KR yang didukung | Kuartal | Butuh anggaran? |
+
+4. DEPENDENSI
+   | Kami butuh | dari divisi | kapan | sudah disepakati? (Y/N) |
+
+5. YANG KAMI BERHENTI KERJAKAN untuk memberi ruang
+   -
+
+6. KAPASITAS
+   Headcount sekarang: __  Permintaan tambahan: __ (kaitkan ke KR mana)
+
+Cek sebelum submit:
+[ ] Setiap KR adalah hasil (outcome), bukan aktivitas
+[ ] Setiap KR punya baseline, sumber data, dan pemilik satu nama
+[ ] ≥40% KR datang dari usulan tim
+[ ] Tidak ada KR yang sama dengan KPI di dokumen 4`},
+{id:'kpi',title:'4 · Kartu KPI & scorecard',when:'Hari 7 → 12 · Head divisi + HR',body:`KARTU DEFINISI KPI  (satu kartu per KPI, 3–5 KPI per tim)
+
+Nama KPI         :
+Divisi / pemilik : (satu nama)
+Kenapa penting   : (1 kalimat — keputusan apa yang dipicu angka ini?)
+Rumus            : (pembilang / penyebut, termasuk apa yang dikecualikan)
+Sumber data      : (sistem/tabel/dashboard)
+Frekuensi        : mingguan / bulanan
+Baseline 2026    :
+Ambang           : Hijau ≥ __ · Kuning __–__ · Merah < __
+Jenis            : leading (memprediksi) / lagging (hasil)
+Tindakan bila merah: (siapa melakukan apa dalam berapa hari)
+
+————————————————————————————————————
+SCORECARD DIVISI (dipakai di business review bulanan)
+| KPI | Target | Jan | Feb | Mar | ... | Status | Catatan |
+
+Aturan:
+- Minimal 1 KPI leading per divisi (mis. trial volume, bukan hanya revenue)
+- KPI tidak berubah sepanjang tahun kecuali disetujui COO
+- KPI dipakai di performance review; skor OKR TIDAK langsung jadi bonus`},
+{id:'fin',title:'5 · Proyeksi keuangan 2027 (driver)',when:'Hari 1 → 13 · Finance',body:`PROYEKSI KEUANGAN 2027 — MODEL BERBASIS DRIVER
+Pemilik: Finance · Satu sheet asumsi, satu sheet output. Tiga skenario.
+
+A. ASUMSI (setiap baris = driver yang bisa dikaitkan ke KR)
+| Driver                        | 2026 actual | Bear | Base | Bull | KR terkait | Dasar asumsi |
+| Trial baru / bulan            |             |      |      |      | O2         |              |
+| Trial → paid %                |             |      |      |      | O2.2       |              |
+| Churn bulanan berbayar %      |             |      |      |      | O1.2       |              |
+| ARPU / bulan (setelah diskon) |             |      |      |      |            |              |
+| Mix paket (bulanan/tahunan)   |             |      |      |      |            |              |
+| Kursi B2B/sekolah             |             |      |      |      | O3.3       |              |
+| Harga per kursi B2B           |             |      |      |      |            |              |
+| CAC per channel               |             |      |      |      | O2.3       |              |
+| Payment gateway + hosting %   |             |      |      |      |            |              |
+| Headcount & gaji per divisi   |             |      |      |      |            | dok. 3       |
+
+B. MESIN PELANGGAN (bulanan)
+Pelanggan awal + baru (trial × konversi) − churn = pelanggan akhir
+Revenue = pelanggan rata-rata × ARPU + revenue B2B
+
+C. OUTPUT
+| Bulan | Pelanggan | MRR | Revenue | Gross margin | Marketing | Opex | Net burn | Kas | Runway |
+
+D. RINGKASAN UNTUK LEADERSHIP (1 halaman)
+- Revenue FY27: bear / base / bull
+- Kas terendah & bulan terjadinya
+- Kebutuhan dana (jika ada) & kapan harus mulai raise
+- 3 driver paling sensitif (uji ±20%)
+
+Aturan: base case = rencana. Bear case = pemicu: kalau 2 bulan berturut-turut
+di bawah bear, rencana kontinjensi yang sudah disepakati dijalankan.`},
+{id:'final',title:'6 · Lembar final & ritme',when:'Hari 12 → 17 · COO Office',body:`LEMBAR FINAL PLANNING 2027 — SMARTICK INDONESIA
+
+1. TERLAMPIR & TERKUNCI
+[ ] OKR company FINAL (dok. 2)
+[ ] OKR divisi FINAL ×  ___ divisi (dok. 3)
+[ ] Scorecard KPI ×  ___ divisi (dok. 4)
+[ ] Proyeksi & budget 2027 base case (dok. 5) — versi: ____
+
+2. PETA KESELARASAN
+| KR company | Divisi pemimpin | Divisi pendukung | Driver keuangan |
+
+3. RITME 2027
+| Forum                 | Siapa             | Kapan               | Durasi | Output |
+| Check-in tim          | Tim               | Senin, mingguan     | 15 mnt | confidence 1–10 per KR, blocker |
+| Business review       | Leadership        | Minggu ke-2 tiap bln| 90 mnt | scorecard KPI, keputusan |
+| Scoring & reforecast  | Leadership+Finance| Akhir tiap kuartal  | ½ hari | skor OKR, KR kuartal berikut, reforecast |
+| Retro proses OKR      | COO Office        | Akhir Q1            | 60 mnt | perbaikan proses |
+
+4. ATURAN PERUBAHAN
+- KR tahunan hanya berubah di scoring kuartalan, persetujuan CEO
+- KPI tetap sepanjang tahun kecuali disetujui COO
+- Budget berubah lewat reforecast kuartalan, bukan ad hoc
+
+5. SIGN-OFF
+CEO ______  COO ______  Finance ______  HR ______
+Head divisi: ______ ______ ______ ______`}
+];
+
+const RULES=[
+ {p:'Sepanjang proses',do:[
+  ['Satu angka, satu definisi','Debat angka di Fase 2 adalah tanda data pack belum disepakati di Hari 1.'],
+  ['Putuskan siapa yang memutuskan','CEO memutuskan OKR company, head divisi memutuskan OKR divisi dalam batas yang disepakati. Tanpa ini setiap rapat jadi negosiasi.'],
+  ['Async dulu, rapat untuk keputusan','Template diisi sebelum rapat; rapat hanya untuk memilih dan memotong.']],
+ dont:[
+  ['Jangan menambah dokumen di luar 6 template','Dokumentasi tambahan jarang menambah kualitas keputusan, tapi selalu menambah waktu.'],
+  ['Jangan menggeser deadline untuk satu divisi','Satu divisi terlambat menunda rekonsiliasi semua orang. Kirim yang ada, tandai sebagai asumsi.']]},
+ {p:'Fase 1 · Company',do:[
+  ['3–4 Objective, 2–4 KR per Objective','Riset goal-setting menunjukkan tujuan yang spesifik dan menantang meningkatkan kinerja, tapi terlalu banyak tujuan membagi perhatian.'],
+  ['Tulis juga daftar “tidak dikerjakan 2027”','Strategi adalah pilihan. Untuk tim kecil, fokus adalah keunggulan utama.'],
+  ['Lakukan pre-mortem','Membayangkan kegagalan sudah terjadi membuat tim lebih jujur menyebut risiko daripada sekadar bertanya “apa risikonya?”.']],
+ dont:[
+  ['Jangan menetapkan target dari “growth 3×” tanpa driver','Target top-down tanpa mekanisme mendorong angka yang tidak dipercaya tim. Uji dengan tren 2026 dan kasus pembanding (reference class).'],
+  ['Jangan menjadikan revenue satu-satunya North Star','Revenue adalah hasil akhir yang lambat. Pilih metrik yang juga mencerminkan nilai ke anak dan orang tua.']]},
+ {p:'Fase 2 · Divisi & tim',do:[
+  ['Biarkan 40–60% KR datang dari tim','Doerr dan praktik Google: komitmen dan kualitas KR naik saat tim ikut menulis, bukan hanya menerima.'],
+  ['Pisahkan KPI dan OKR','KPI menjaga yang sudah berjalan tetap di jalur; OKR untuk perubahan. Mencampurnya membuat OKR jadi daftar BAU.'],
+  ['Kaitkan setiap permintaan anggaran ke KR','Anggaran tanpa KR tidak masuk rekonsiliasi.']],
+ dont:[
+  ['Jangan menulis aktivitas sebagai KR','“Launch fitur X” adalah inisiatif. KR-nya: dampak fitur X pada retensi atau konversi.'],
+  ['Jangan meng-cascade OKR mentah-mentah ke bawah','Cascade kaku membuat tim menyalin KR atasan. Lebih baik tim memilih KR company mana yang mereka gerakkan.'],
+  ['Jangan membuat OKR individu','Untuk tim seukuran Smartick, OKR di level tim cukup. OKR individu menambah administrasi tanpa menambah keselarasan.']]},
+ {p:'Fase 3 · Finalisasi',do:[
+  ['Bedakan committed dan aspirational','Committed harus 100%; aspirational dianggap baik di 0,7. Tanpa label, tim tidak tahu mana janji dan mana ambisi.'],
+  ['Pakai base case sebagai budget, bear case sebagai pemicu','Rencana kontinjensi disepakati saat tenang, bukan saat kas menipis.'],
+  ['Tetapkan ritme sebelum launch','OKR tanpa check-in mingguan biasanya terlupakan di bulan kedua.']],
+ dont:[
+  ['Jangan mengikat skor OKR langsung ke bonus','“Goals Gone Wild” (Ordóñez dkk.) mencatat target yang diikat insentif mendorong sandbagging, jalan pintas, dan perilaku tidak etis. Pakai KPI dan perilaku untuk penilaian.'],
+  ['Jangan memaksa angka divisi agar pas dengan target company','Gap yang ditutup dengan “angka plug” akan muncul lagi di Q2 sebagai miss. Tutup gap dengan keputusan: potong, danai, atau turunkan target.']]},
+ {p:'Setelah launch',do:[
+  ['Check-in 15 menit, mingguan','Cukup: confidence 1–10 per KR, satu blocker. Sejalan dengan semangat “15 menit setiap hari” Smartick.'],
+  ['Retro proses OKR di akhir Q1','Siklus pertama selalu kasar; perbaiki proses, jangan buang sistemnya.']],
+ dont:[
+  ['Jangan mengubah KR di tengah kuartal','Perubahan hanya di scoring kuartalan, supaya target tidak bergerak mengikuti hasil.']]}
+];
+
+// ---------- dates
+function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function isWork(d){const w=d.getDay();return w!==0&&w!==6&&!HOL.includes(iso(d))}
+function workdays(start,n){const out=[];const d=new Date(start);while(!isWork(d))d.setDate(d.getDate()+1);while(out.length<n){if(isWork(d))out.push(new Date(d));d.setDate(d.getDate()+1)}return out}
+function prevWork(start,n){const out=[];const d=new Date(start);d.setDate(d.getDate()-1);while(out.length<n){if(isWork(d))out.unshift(new Date(d));d.setDate(d.getDate()-1)}return out}
+const fmt=new Intl.DateTimeFormat('id-ID',{weekday:'short',day:'numeric',month:'short'});
+const fmtS=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short'});
+
+const startEl=document.getElementById('start');
+startEl.value=S.start;
+startEl.addEventListener('change',()=>{if(startEl.value){S.start=startEl.value;save();render()}});
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Hapus semua centang progres?')){S.done={};save();render()}});
+
+function key(i,j){return i+'-'+j}
+function dayProg(i){const n=DAYS[i].tasks.length;let c=0;for(let j=0;j<n;j++)if(S.done[key(i,j)])c++;return [c,n]}
+
+const WEEKS={1:['Fase 1 · OKR company','North Star, big bets, OKR company v1, proyeksi 3 skenario'],2:['Fase 2 · OKR & KPI divisi/tim','Cara mencapai, KPI, budget bottom-up'],3:['Fase 3 · Finalisasi & launch','Trade-off, sign-off, KR Q1, townhall']};
+const WC={1:'var(--w1)',2:'var(--w2)',3:'var(--w3)'};
+
+function render(){
+  const st=parse(S.start), wd=workdays(st,NDAYS), pre=prevWork(st,1);
+  document.getElementById('range').textContent=fmtS.format(wd[0])+' – '+fmtS.format(wd[NDAYS-1]);
+  const today=iso(new Date());
+  // cells
+  const cells=document.getElementById('cells');cells.innerHTML='';
+  let tot=0,dn=0;
+  DAYS.forEach((d,i)=>{const [c,n]=dayProg(i);tot+=n;dn+=c;if(i===0)return;
+    const el=document.createElement('div');el.className='cell'+(iso(wd[i-1])===today?' today':'');el.dataset.w=d.w;
+    el.title='Hari '+i+' · '+fmt.format(wd[i-1])+' · '+d.t+' ('+c+'/'+n+')';
+    el.innerHTML='<div class="fill" style="height:'+(c/n*100)+'%"></div><span>'+i+'</span>';cells.appendChild(el)});
+  document.getElementById('overall').textContent='Progres total: '+Math.round(dn/tot*100)+'% ('+dn+'/'+tot+' tugas)';
+  // days
+  const box=document.getElementById('days');const open=new Set([...box.querySelectorAll('details[open]')].map(x=>x.dataset.i));box.innerHTML='';
+  let lastW=-1;
+  DAYS.forEach((d,i)=>{
+    if(d.w!==lastW){lastW=d.w;
+      if(d.w>0){const h=document.createElement('div');h.className='week';h.innerHTML='<h2>'+WEEKS[d.w][0]+'</h2><span class="goal">'+WEEKS[d.w][1]+'</span>';box.appendChild(h);
+        const b=document.createElement('div');b.className='wk-bar';b.style.background=WC[d.w];box.appendChild(b)}
+      else{const h=document.createElement('div');h.className='week';h.innerHTML='<h2>Sebelum mulai</h2><span class="goal">1 hari sebelum kickoff, kerja async tanpa meeting</span>';box.appendChild(h)}}
+    const [c,n]=dayProg(i);
+    const det=document.createElement('details');det.className='day';det.dataset.w=d.w;det.dataset.i=i;
+    if(open.has(String(i)))det.open=true;
+    const date=i===0?fmtS.format(pre[0])+'–'+fmtS.format(pre[pre.length-1]):fmt.format(wd[i-1]);
+    det.innerHTML='<summary><div class="dnum">'+(i===0?'P':'H'+i)+'<span class="ddate">'+date+'</span></div><div><div class="dtitle">'+d.t+'</div><div class="dout">Hasil: '+d.o+'</div></div><div class="dprog'+(c===n?' done':'')+'">'+(c===n?'Selesai':c+'/'+n)+'</div></summary>';
+    const body=document.createElement('div');body.className='dbody';
+    d.tasks.forEach((t,j)=>{const k=key(i,j);const row=document.createElement('label');row.className='task'+(S.done[k]?' done':'');
+      row.innerHTML='<input type="checkbox"'+(S.done[k]?' checked':'')+'><span class="tt">'+t[0]+'</span><span class="owner">'+t[1]+'</span>';
+      row.querySelector('input').addEventListener('change',e=>{S.done[k]=e.target.checked;save();render()});body.appendChild(row)});
+    if(d.tpl&&d.tpl.length){const tl=document.createElement('div');tl.className='tpl-link';tl.innerHTML='Template: ';
+      d.tpl.forEach(id=>{const t=TPL.find(x=>x.id===id);const b=document.createElement('button');b.type='button';b.textContent=t.title;b.addEventListener('click',()=>{showTab('templates');showTpl(id)});tl.appendChild(b)});body.appendChild(tl)}
+    det.appendChild(body);box.appendChild(det)});
+  renderGantt(wd,pre,today);
+  renderCal();
+}
+
+// kalender & undangan. d = hari (0 = pre-work hari pertama), send = paling lambat undangan dikirim (index hari)
+const MEET=[
+ {id:'sync3',d:1,t:'13:00',dur:30,title:'Sync data finansial 2026 (persiapan kickoff)',who:['Finance lead','Product/Data lead','COO Office'],pre:'Draft data pack (template 1)',agenda:'Sepakati definisi metrik & sumber data sebelum kickoff 15.00',send:1},
+ {id:'kick3',d:1,t:'15:00',dur:60,title:'Kickoff Planning 2027 + review data finansial',who:['BOD','Finance lead','COO Office (fasilitator)'],pre:'Data finansial 2026 (template 1)',agenda:'Tujuan, aturan main, hak keputusan · sepakati baseline 2026',send:0},
+ {id:'s1',d:2,t:'09:00',dur:60,title:'Strategy session I: North Star',who:['BOD','Finance lead','COO Office (fasilitator)'],pre:'Data finansial 2026, metrik produk',agenda:'Pilih North Star metric 2027',send:0},
+ {id:'s2',d:3,t:'13:00',dur:120,title:'Strategy session II: big bets, guardrail, pre-mortem, OKR v0',who:['BOD','Finance lead','COO Office (fasilitator)'],pre:'Sinyal awal retro divisi, model status quo 2027',agenda:'Maks. 3 big bets · guardrail runway & burn · pre-mortem 20 mnt · draft OKR company v0',send:0},
+ {id:'v1b',d:4,t:'10:00',dur:120,title:'Finalisasi OKR company v1 + proyeksi keuangan',who:['BOD','Finance lead','COO Office'],pre:'OKR v0 yang sudah dipetakan ke model, 3 skenario',agenda:'Uji realisme KR · CEO memutuskan v1 · rentang target & pagu awal per divisi',send:0},
+ {id:'brief',d:5,t:'13:00',dur:60,title:'Briefing OKR company v1 ke semua leads bersama BOD',who:['BOD','Semua head divisi','Semua lead tim','Finance lead','HR lead','COO Office (fasilitator)'],pre:'OKR company v1 + rentang target',agenda:'BOD: kenapa sebelum apa (20 mnt) · cara kerja minggu ini & template 3 & 4 (15 mnt) · tanya jawab (25 mnt)',send:1},
+ {id:'retro',d:5,t:'10:00',dur:120,type:'all',title:'Retro 2026 company-wide',who:['Semua karyawan','COO Office (fasilitator)','BOD'],pre:'Rangkuman tema retro 1:1 & divisi',agenda:'Apa yang berhasil · apa yang tidak · apa yang kita bawa ke 2027',send:2},
+ {id:'dep3',d:8,t:'13:00',dur:60,title:'Sesi dependensi lintas divisi',who:['COO (pemutus)','Semua head divisi','Lead tim (opsional)','COO Office'],pre:'OKR divisi v0 + bagian dependensi template 3',agenda:'“Saya butuh X dari divisi Y bulan Z” · konflik diputuskan ≤24 jam',send:4},
+ {id:'dl0',d:9,t:'09:00',dur:0,type:'deadline',title:'Deadline: draft v0 OKR & KPI divisi/tim',who:['Semua head divisi','Lead tim'],agenda:'Pengingat di kalender, bukan rapat',send:4},
+ {id:'rev3',d:9,t:'10:00',dur:120,type:'blok',title:'Review kualitas OKR & KPI',who:['COO Office','HR lead'],pre:'Semua draft divisi & tim',agenda:'Cek KR & KPI · feedback maks. 5 poin per divisi',send:4},
+ {id:'dl1',d:10,t:'10:00',dur:0,type:'deadline',title:'Deadline: OKR & KPI v1 + budget v1',who:['Semua head divisi','Lead tim','Finance lead'],agenda:'Pengingat di kalender, bukan rapat',send:4},
+ {id:'rek3',d:10,t:'11:00',dur:180,type:'blok',title:'Rekonsiliasi top-down vs bottom-up',who:['Finance lead','COO Office'],agenda:'11.00–12.00 dan 13.00–14.00 kerja bersama; 12.00–13.00 break, lanjut async · output: daftar gap + 2–3 opsi per gap untuk sesi trade-off besok',send:5},
+ {id:'trade3',d:11,t:'13:00',dur:60,title:'Sesi trade-off Planning 2027',who:['BOD','Finance lead','COO Office'],pre:'Daftar gap & opsi',agenda:'Cancel/pending/proceed per gap · committed vs aspirational · base & bear case',send:0},
+ {id:'hr3',d:12,t:'10:00',dur:60,title:'KPI & penilaian kinerja 2027',who:['HR lead','CEO','COO'],pre:'Scorecard KPI v1',agenda:'Cara KPI + refleksi perilaku masuk penilaian; OKR tidak dikaitkan ke bonus',send:5},
+ {id:'oh3',d:12,t:'14:00',dur:60,title:'Office hour revisi final',who:['COO Office','Product/Data lead','Head divisi & lead tim (opsional)'],agenda:'Revisi pasca trade-off, ambang KPI, sumber data',send:5},
+ {id:'sign3',d:13,t:'13:00',dur:60,title:'Sign-off Planning 2027',who:['BOD','Finance lead','HR lead','COO Office','Head divisi (opsional)'],pre:'Lembar final (template 6) + budget base case',agenda:'Sign-off OKR, KPI, budget 2027',send:0},
+ {id:'gladi',d:16,t:'10:00',dur:30,title:'Gladi townhall',who:['CEO','COO','Semua head divisi','COO Office'],pre:'Materi townhall',agenda:'Alur townhall, 3 menit per head divisi',send:10},
+ {id:'th',d:17,t:'14:00',dur:120,type:'all',title:'Townhall: Launch OKR 2027',who:['Semua karyawan'],agenda:'OKR company · tiap head divisi 3 menit · ritme 2027',send:5}
+];
+const POST=[
+ {id:'p1',date:'2027-01-04',t:'09:30',dur:15,title:'Check-in OKR mingguan (berulang tiap Senin)',who:['Lead tim + anggota tim'],agenda:'Confidence 1–10 per KR, satu blocker. Dibuat oleh tiap lead tim'},
+ {id:'p2',date:'2027-01-13',t:'13:00',dur:90,title:'Business review bulanan (berulang, Rabu minggu ke-2)',who:['BOD','Semua head divisi','Finance lead','COO Office'],agenda:'Scorecard KPI, keputusan'},
+ {id:'p3',date:'2027-03-30',t:'09:00',dur:240,title:'Scoring Q1 & reforecast',who:['BOD','Semua head divisi','Finance lead','COO Office'],agenda:'Skor OKR Q1, KR Q2, reforecast'},
+ {id:'p4',date:'2027-03-31',t:'14:00',dur:60,title:'Retro proses OKR',who:['COO Office','Perwakilan head divisi'],agenda:'Apa yang diperbaiki dari proses ini'}
+];
+const SLOTS=[[6,'09:00'],[6,'10:45'],[6,'13:30'],[6,'15:15'],[7,'09:00'],[7,'10:45'],[7,'13:30'],[7,'15:15']];
+const TBC_IDS=['ws-0-Marketing','ws-2-Tech & Academic'];
+const WS_OVR={'ws-1-Operations':{d:6,t:'13:00',dur:120},'ws-2-Tech & Academic':{d:6,t:'15:15',dur:90}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function addMin(t,m){const [h,mm]=t.split(':').map(Number);const x=h*60+mm+m;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
+function durL(m){return m>=60?(m%60?Math.floor(m/60)+' j '+(m%60)+' mnt':(m/60)+' jam'):m+' mnt'}
+const fmtL=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function allMeetings(){
+  const ws=(S.trk||[]).map((d,i)=>{const s=SLOTS[i%SLOTS.length];
+    const who=[(d.p?d.p+' (head '+d.n+')':'Head '+d.n)].concat(d.teams&&d.teams.length?d.teams.map(t=>'Lead '+t.n+(t.p?' ('+t.p+')':'')):['Anggota divisi']).concat(['COO Office (15 mnt pertama)']);
+    const wid='ws-'+i+'-'+d.n;
+    return Object.assign({id:wid,d:s[0],t:s[1],dur:90,title:'Workshop OKR divisi: '+d.n,who,pre:'OKR company v1, template 3',agenda:'Pilih KR company yang digerakkan · draft maks. 3 Objective divisi · arahan untuk OKR tim',send:3},WS_OVR[wid]||{})});
+  return MEET.concat(ws,[{id:'tim',d:7,t:'—',dur:0,type:'info',title:'Workshop OKR tim (diatur masing-masing tim)',who:['Lead tim','Anggota tim'],agenda:'Jadwal, durasi, dan format diatur sendiri oleh setiap lead tim bersama anggotanya. COO Office tidak mengirim undangan. Target: draft OKR tim selesai sebelum sesi dependensi Kamis 10 Des.',send:6}]);
+}
+let CAL=[];
+function card(m,today,post){
+  const end=m.dur&&m.t!=='—'?addMin(m.t,m.dur):'';
+  const late=!post&&m.type!=='info'&&!S.inv[m.id]&&iso(m.sd)<=today;
+  const tl={blok:'Blok kerja',deadline:'Pengingat',info:'Didelegasikan',all:'All-hands'}[m.type]||'Rapat';
+  const tbc=TBC_IDS.includes(m.id);
+  let h='<article class="mtg '+(m.type||'rapat')+(S.inv[m.id]?' sent':'')+'"><div class="time">'+(post?fmtS.format(m.date)+' · ':'')+m.t+(end?'–'+end:'')+(tbc?' <span class="tbc">TBC</span>':'')+'<small>'+(m.dur?durL(m.dur)+' · ':'')+tl+(tbc?' · jam belum final':'')+'</small></div><div><h3>'+esc(m.title)+'</h3>';
+  h+='<div class="who">'+m.who.map(w=>'<span class="owner">'+esc(w)+'</span>').join('')+'</div>';
+  if(m.agenda)h+='<div class="meta"><b>Agenda:</b> '+esc(m.agenda)+'</div>';
+  if(m.pre)h+='<div class="meta"><b>Bahan:</b> '+esc(m.pre)+'</div>';
+  h+='</div><div class="side">';
+  if(m.type!=='info')h+='<label><input type="checkbox" data-inv="'+esc(m.id)+'"'+(S.inv[m.id]?' checked':'')+'> Undangan terkirim</label><span class="send'+(late?' late':'')+'">'+(post?'Kirim sebelum launch':'Undang paling lambat '+fmt.format(m.sd))+'</span><button type="button" data-copy="'+esc(m.id)+'">Salin teks undangan</button>';
+  return h+'</div></article>';
+}
+function renderCal(){
+  const box=document.getElementById('calBox');if(!box)return;
+  const st=parse(S.start),wd=workdays(st,NDAYS),pre=prevWork(st,1),today=iso(new Date());
+  const dt=d=>d===0?pre[0]:wd[d-1];
+  CAL=allMeetings().map(m=>Object.assign({},m,{date:dt(m.d),sd:dt(m.send)})).sort((a,b)=>(a.date-b.date)||(a.t<b.t?-1:a.t>b.t?1:0));
+  const inv=CAL.filter(m=>m.type!=='info');
+  const due=inv.filter(m=>!S.inv[m.id]&&iso(m.sd)<=today);
+  const sent=inv.filter(m=>S.inv[m.id]).length;
+  let h='<div class="cal-alert"><b>'+(due.length?'Kirim sekarang: '+due.length+' undangan':'Tidak ada undangan yang jatuh tempo hari ini')+'</b> · '+sent+'/'+inv.length+' sudah terkirim';
+  if(due.length)h+='<ul>'+due.map(m=>'<li>'+esc(m.title)+' — '+fmt.format(m.date)+(m.t!=='—'?', '+m.t:'')+'</li>').join('')+'</ul>';
+  h+='</div>';
+  let last='';
+  CAL.forEach(m=>{const k=iso(m.date);if(k!==last){last=k;h+='<div class="cal-day">'+fmtL.format(m.date)+'<small>'+(m.d===0?'Pre-work':'Hari '+m.d)+(k===today?' · hari ini':'')+'</small></div>'}h+=card(m,today)});
+  h+='<div class="cal-day">Setelah launch<small>berulang, cukup dibuat sekali</small></div>';
+  POST.forEach(p=>{h+=card(Object.assign({},p,{date:parse(p.date)}),today,true)});
+  box.innerHTML=h;
+}
+function inviteText(id){
+  const m=CAL.find(x=>x.id===id)||POST.map(p=>Object.assign({},p,{date:parse(p.date)})).find(x=>x.id===id);if(!m)return '';
+  const end=m.dur?addMin(m.t,m.dur):'';
+  return '[Planning 2027] '+m.title+'\n'+fmtL.format(m.date)+', '+m.t+(end?'–'+end:'')+' WIB\nUndang: '+m.who.join(', ')+(m.agenda?'\nAgenda: '+m.agenda:'')+(m.pre?'\nBahan (baca sebelum rapat): '+m.pre:'');
+}
+document.getElementById('calBox').addEventListener('change',e=>{const id=e.target.dataset.inv;if(!id)return;S.inv[id]=e.target.checked;save();renderCal()});
+document.getElementById('calBox').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const txt=inviteText(b.dataset.copy);
+  try{await navigator.clipboard.writeText(txt)}catch(err){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(x){}ta.remove()}
+  b.textContent='Tersalin';setTimeout(()=>{b.textContent='Salin teks undangan'},1800)});
+
+// gantt: [nama, PIC, dari, sampai, milestone?]  (0 = pre-work, 1..15 = Hari)
+const GANTT=[
+ {g:'OKR & KPI',c:'var(--w1)',rows:[
+  ['Retro 2026 1:1 & divisi','Head divisi',0,4],
+  ['Kickoff & review data finansial','BOD',1,1],
+  ['Strategy I: North Star','BOD',2,2],
+  ['Strategy II: big bets & OKR v0','BOD',3,3],
+  ['OKR company v1','BOD',4,4,1],
+  ['Briefing semua leads + BOD','BOD + semua leads',5,5],
+  ['Retro 2026 company-wide','COO Office + semua',5,5,1],
+  ['OKR divisi','Head divisi',5,10],
+  ['OKR tim','Lead tim',7,10],
+  ['KPI & scorecard','Head divisi + Data',7,12],
+  ['Sesi dependensi','Semua head divisi',8,8],
+  ['Review kualitas','COO Office + HR',9,9],
+  ['OKR & KPI v1 masuk','Head divisi',10,10,1],
+  ['Trade-off','BOD',11,11,1],
+  ['Revisi final','Head divisi',12,12],
+  ['Sign-off','BOD',13,13,1],
+  ['Rinci KR Q1','Head divisi + lead tim',14,14],
+  ['Persiapan & gladi townhall','COO Office + head divisi',15,16],
+  ['Townhall launch','CEO + head divisi',17,17,1]]},
+ {g:'Proyeksi keuangan',c:'var(--w3)',rows:[
+  ['Data finansial 2026','Finance',0,1],
+  ['Model status quo & 3 skenario','Finance',1,4],
+  ['Budget & headcount bottom-up','Head divisi + Finance',7,10],
+  ['Rekonsiliasi','Finance + COO Office',10,10],
+  ['Budget base case terkunci','Finance',13,13,1]]},
+ {g:'People & HR',c:'var(--w2)',rows:[
+  ['Review kapasitas & headcount','HR + head divisi',7,11],
+  ['KPI & refleksi perilaku di penilaian','HR',12,12]]}
+];
+function renderGantt(wd,pre,today){
+  const g=document.getElementById('gantt');if(!g)return;
+  const dLab=i=>i===0?pre[0].getDate()+'–'+fmtS.format(pre[pre.length-1]):fmtS.format(wd[i-1]);
+  const isT=i=>i===0?pre.some(d=>iso(d)===today):iso(wd[i-1])===today;
+  let h='<div class="g-lab g-h g-corner">Aktivitas</div>';
+  h+='<div class="g-h g-wk" style="grid-row:1;grid-column:2/3">Pre</div><div class="g-h g-wk" style="grid-row:1;grid-column:3/7">Fase 1 · Company</div><div class="g-h g-wk" style="grid-row:1;grid-column:7/13">Fase 2 · Divisi & tim</div><div class="g-h g-wk" style="grid-row:1;grid-column:13/20">Fase 3 · Finalisasi & launch</div>';
+  for(let i=0;i<=NDAYS;i++)h+='<div class="g-h g-day'+(isT(i)?' today':'')+'" style="grid-row:2;grid-column:'+(i+2)+'"><b>'+(i===0?'P':'H'+i)+'</b>'+dLab(i)+'</div>';
+  GANTT.forEach(grp=>{
+    h+='<div class="g-grp"><span><i style="background:'+grp.c+'"></i>'+grp.g+'</span></div>';
+    grp.rows.forEach(r=>{
+      const [name,own,a,b,ms]=r;let c=0,n=0;for(let d=a;d<=b;d++){const [x,y]=dayProg(d);c+=x;n+=y}
+      const pct=n?c/n:0;const when=a===b?dLab(a):dLab(a)+' – '+dLab(b);
+      const tip=name+' · '+when+' · '+Math.round(pct*100)+'% selesai';
+      h+='<div class="g-lab">'+name+'<small>'+own+'</small></div><div class="g-track">';
+      for(let i=0;i<=NDAYS;i++)h+='<div class="g-bg'+(i===0?' pre':'')+([1,5,11].includes(i)?' wk':'')+(isT(i)?' today':'')+'" style="grid-column:'+(i+1)+'"></div>';
+      if(ms)h+='<button type="button" class="g-ms'+(pct===1?' done':'')+'" data-d="'+a+'" style="grid-column:'+(a+1)+';--c:'+grp.c+'" title="'+tip+'" aria-label="'+tip+'"></button>';
+      else h+='<button type="button" class="g-bar" data-d="'+a+'" style="grid-column:'+(a+1)+'/'+(b+2)+';--c:'+grp.c+'" title="'+tip+'" aria-label="'+tip+'"><i style="width:'+(pct*100)+'%"></i></button>';
+      h+='</div>'})});
+  g.innerHTML=h;
+}
+document.getElementById('gantt').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;showTab('timeline');
+  const det=document.querySelector('details.day[data-i="'+b.dataset.d+'"]');if(det){det.open=true;det.scrollIntoView({block:'start'})}});
+
+// tabs
+function showTab(id){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',(s.dataset.sec||s.id)===id));
+  if(id==='kalender')renderCal();
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  window.scrollTo({top:document.querySelector('nav.tabs').offsetTop-1})}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+// templates
+let cur='data';
+const list=document.getElementById('tplList');
+TPL.forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.id=t.id;b.innerHTML=t.title+'<small>'+t.when+'</small>';b.addEventListener('click',()=>showTpl(t.id));list.appendChild(b)});
+function showTpl(id){cur=id;const t=TPL.find(x=>x.id===id);document.getElementById('tplTitle').textContent=t.title;document.getElementById('tplBody').textContent=t.body;
+  list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===id));document.getElementById('toast').textContent=''}
+document.getElementById('copyBtn').addEventListener('click',async()=>{const txt=TPL.find(x=>x.id===cur).body;const toast=document.getElementById('toast');
+  try{await navigator.clipboard.writeText(txt);toast.textContent='Tersalin. Tempel ke Docs/Sheets tim.'}
+  catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('tplBody'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast.textContent='Teks sudah terseleksi. Tekan Ctrl/Cmd+C untuk menyalin.'}});
+showTpl('data');
+
+// rules
+const rb=document.getElementById('ruleBox');
+RULES.forEach(r=>{const h=document.createElement('h2');h.className='phase-h';h.textContent=r.p;rb.appendChild(h);
+  const g=document.createElement('div');g.className='dd';
+  const mk=(arr,cls,label)=>{const c=document.createElement('div');c.className='dd-col '+cls;c.innerHTML='<h3>'+label+'</h3>'+arr.map(x=>'<div class="rule"><b>'+x[0]+'</b><div class="why">'+x[1]+'</div></div>').join('');return c};
+  g.appendChild(mk(r.do,'do','Lakukan'));g.appendChild(mk(r.dont,'dont','Hindari'));rb.appendChild(g)});
+
+// tracker
+const STAGES=['Belum mulai','Draft v0','Di-review','v1 masuk','Final'];
+const OLDDIV=['Marketing & Growth','Sales / Partnership','Product & Tech','Academic / Konten','Customer Success / Ops','Finance, HR & GA'];
+if(S.trk&&S.trk.length&&S.trk.every(d=>OLDDIV.includes(d.n))){S.trk=null}
+if(!S.trk)S.trk=[
+ {n:'Marketing',t:['Design','Socmed','Partnerships']},
+ {n:'Operations',t:['Sales (B2C & B2B)','People & Ops','FAT']},
+ {n:'Tech & Academic',t:['Tech (& Product)','Academics']}
+].map(d=>({n:d.n,p:'',s:0,c:'',teams:d.t.map(x=>({n:x,p:'',s:0,c:''}))}));
+S.trk.forEach(d=>{if(!Array.isArray(d.teams))d.teams=[]});
+// ===== Tracker: Google Sheet via Apps Script =====
+const TRACKER_API='https://script.google.com/macros/s/AKfycbwmwHzj1ITq97OT9NVmmwzmSnrqzVhXwqfAEfI59ZKq-3LPaWeAoetTJNxf4cU8dZ7G/exec';
+const trkShared=!!TRACKER_API;
+let trkPending=false;
+const trkTimers={}, trkRuns={};
+function trkStatus(t,kind){const el=document.getElementById('trkStatus');if(el){el.textContent=t;el.className='trk-status'+(kind?' '+kind:'')}}
+function trkName(){try{return (localStorage.getItem('okr27-name')||'').trim()}catch(e){return ''}}
+function stamp(){const t=new Date();return String(t.getHours()).padStart(2,'0')+'.'+String(t.getMinutes()).padStart(2,'0')}
+function rowsToTrk(rows){
+  const divs=rows.filter(r=>r.level==='Divisi').sort((a,b)=>(+a.urutan||0)-(+b.urutan||0));
+  return divs.map(d=>({_id:d.id,n:d.nama||'',p:d.pic||'',s:Math.max(0,STAGES.indexOf(d.status)),c:d.catatan||'',
+    teams:rows.filter(t=>t.level==='Tim'&&t.parent_id===d.id).sort((a,b)=>(+a.urutan||0)-(+b.urutan||0))
+      .map(t=>({_id:t.id,n:t.nama||'',p:t.pic||'',s:Math.max(0,STAGES.indexOf(t.status)),c:t.catatan||''}))}));
+}
+function applyRows(rows){S.trk=rowsToTrk(rows);if(document.querySelector('#trkBody input:focus'))trkPending=true;else renderTrk()}
+async function api(body){
+  const opt=body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({by:trkName()},body))}:{method:'GET'};
+  const r=await fetch(TRACKER_API,opt);const j=await r.json();if(!j.ok)throw new Error(j.error||'gagal');return j.rows;
+}
+async function loadTrk(quiet){
+  if(!trkShared)return;
+  try{const rows=await api();applyRows(rows);if(!quiet)trkStatus('✓ Tersambung ke Google Sheet. Perubahan tersimpan otomatis dan tercatat di log.','ok')}
+  catch(e){if(!quiet)trkStatus('Tracker belum bisa dimuat dari Google Sheet. Cek koneksi, lalu muat ulang halaman.','bad')}
+}
+function send(body,label){
+  if(!trkShared){save();return}
+  if(!trkName()){trkStatus('Isi nama kamu dulu di atas tabel supaya perubahan bisa disimpan dan tercatat di log.','bad');const n=document.getElementById('trkName');if(n)n.focus();return}
+  trkStatus('Menyimpan…');
+  api(body).then(rows=>{trkStatus('✓ Tersimpan pukul '+stamp()+(label?' ('+label+')':'')+'. Tercatat di log.','ok');if(body.action!=='update')applyRows(rows)})
+    .catch(()=>trkStatus('Perubahan TIDAK tersimpan. Coba lagi beberapa saat; kalau tetap gagal, hubungi COO Office.','bad'));
+}
+const FIELD={n:'nama',p:'pic',c:'catatan'};
+function commitField(r,key,now){
+  if(!trkShared){save();return}
+  if(!r._id)return;
+  const k=r._id+'|'+key;clearTimeout(trkTimers[k]);
+  const run=()=>{delete trkTimers[k];delete trkRuns[k];send({action:'update',id:r._id,field:key==='s'?'status':FIELD[key],value:key==='s'?STAGES[r.s]:r[key]})};
+  if(now)run();else{trkRuns[k]=run;trkStatus('Mengetik… tersimpan otomatis begitu berhenti mengetik.');trkTimers[k]=setTimeout(run,800)}
+}
+function trkRow(r,isTeam,key,onDel,onAdd,sub){
+  const tr=document.createElement('tr');tr.className=isTeam?'team-row':'div-row';tr.dataset.k=key;
+  tr.innerHTML='<td><input type="text" maxlength="300"><div class="sub"></div></td><td><input type="text" maxlength="300"></td><td><div class="stage"></div></td><td><input type="text" maxlength="300"></td><td><div class="acts"></div></td>';
+  const ins=tr.querySelectorAll('input');
+  ins[0].setAttribute('aria-label',isTeam?'Nama tim':'Nama divisi');ins[1].setAttribute('aria-label','PIC');ins[2].setAttribute('aria-label','Catatan');
+  ins[0].value=r.n||'';ins[1].value=r.p||'';ins[2].value=r.c||'';
+  ins[0].addEventListener('input',e=>{r.n=e.target.value;commitField(r,'n')});
+  ins[1].addEventListener('input',e=>{r.p=e.target.value;commitField(r,'p')});
+  ins[2].addEventListener('input',e=>{r.c=e.target.value;commitField(r,'c')});
+  const sb=tr.querySelector('.sub');if(sub)sb.textContent=sub;else sb.remove();
+  const st=tr.querySelector('.stage');STAGES.forEach((s,k)=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.setAttribute('aria-pressed',r.s===k);b.addEventListener('click',()=>{r.s=k;commitField(r,'s',true);renderTrk()});st.appendChild(b)});
+  const acts=tr.querySelector('.acts');
+  if(onAdd){const a=document.createElement('button');a.type='button';a.textContent='+ Tim';a.setAttribute('aria-label','Tambah tim di '+r.n);a.addEventListener('click',onAdd);acts.appendChild(a)}
+  const del=document.createElement('button');del.type='button';del.className='del';del.textContent='Hapus';
+  let armed=false,tm;
+  del.addEventListener('click',()=>{
+    if(!armed){armed=true;del.classList.add('armed');del.textContent=(!isTeam&&r.teams.length)?'Hapus + '+r.teams.length+' tim?':'Yakin hapus?';
+      tm=setTimeout(()=>{armed=false;del.classList.remove('armed');del.textContent='Hapus'},3000);return}
+    clearTimeout(tm);onDel()});
+  acts.appendChild(del);
+  return tr}
+function focusRow(k){const el=document.querySelector('tr[data-k="'+k+'"] input');if(el){el.focus();el.select()}}
+function renderTrk(){const tb=document.getElementById('trkBody');tb.innerHTML='';
+  const locked=trkShared&&!trkName();
+  document.querySelector('.trk').classList.toggle('locked',locked);
+  if(!S.trk.length){tb.innerHTML='<tr><td colspan="5" class="legend">Belum ada divisi. Tambahkan divisi pertama lewat tombol di bawah.</td></tr>';return}
+  S.trk.forEach((d,i)=>{
+    const fin=d.teams.filter(t=>t.s===STAGES.length-1).length;
+    const sub=d.teams.length?d.teams.length+' tim · '+fin+' sudah final':'Belum ada tim';
+    tb.appendChild(trkRow(d,false,'d'+i,
+      ()=>{if(trkShared){if(d._id)send({action:'delete',id:d._id},'hapus '+d.n)}else{S.trk.splice(i,1);save();renderTrk()}},
+      ()=>{if(trkShared){send({action:'add',level:'Tim',parent_id:d._id,nama:'Tim baru'},'tambah tim')}else{d.teams.push({n:'Tim baru',p:'',s:0,c:''});save();renderTrk();focusRow('t'+i+'-'+(d.teams.length-1))}},
+      sub));
+    d.teams.forEach((t,j)=>tb.appendChild(trkRow(t,true,'t'+i+'-'+j,()=>{if(trkShared){if(t._id)send({action:'delete',id:t._id},'hapus '+t.n)}else{d.teams.splice(j,1);save();renderTrk()}},null,null)))});
+  if(locked)tb.querySelectorAll('input,button').forEach(x=>x.disabled=true);
+}
+document.getElementById('addDiv').addEventListener('click',()=>{
+  if(trkShared){send({action:'add',level:'Divisi',nama:'Divisi baru'},'tambah divisi');return}
+  S.trk.push({n:'Divisi baru',p:'',s:0,c:'',teams:[]});save();renderTrk();focusRow('d'+(S.trk.length-1))});
+document.getElementById('trkBody').addEventListener('focusout',()=>{Object.keys(trkRuns).forEach(k=>{clearTimeout(trkTimers[k]);trkRuns[k]()});setTimeout(()=>{if(trkPending&&!document.querySelector('#trkBody input:focus')){trkPending=false;renderTrk()}},0)});
+(function(){const n=document.getElementById('trkName');if(!n)return;n.value=trkName();
+  n.addEventListener('input',()=>{try{localStorage.setItem('okr27-name',n.value.trim())}catch(e){}renderTrk()})})();
+renderTrk();
+if(trkShared){trkStatus('Memuat tracker dari Google Sheet…');loadTrk();
+  setInterval(()=>{if(document.visibilityState==='visible'&&document.getElementById('tracker').classList.contains('on')&&!Object.keys(trkRuns).length)loadTrk(true)},20000);
+}else trkStatus('Mode lokal: tracker belum disambungkan ke Google Sheet, perubahan hanya tersimpan di browser ini.');
+
+// KR checker
+const OUT=/\b(launch|luncurkan|meluncurkan|rilis|merilis|buat|membuat|bikin|selesaikan|menyelesaikan|implementasi|mengimplementasikan|adakan|mengadakan|kembangkan|mengembangkan|susun|menyusun|lakukan|melakukan|hire|rekrut|merekrut)\b/i;
+document.getElementById('krIn').addEventListener('input',e=>{const v=e.target.value.trim();const res=document.getElementById('krRes');
+  if(!v){res.innerHTML='<li class="legend">Belum ada KR.</li>';return}
+  const checks=[
+   [/\d/.test(v),'Ada angka terukur','Belum ada angka. KR harus bisa dinilai tercapai atau tidak tanpa debat.'],
+   [/dari\s.+\s(ke|menjadi)\s|→|->/i.test(v),'Ada baseline → target','Tambahkan baseline: “dari X ke Y”. Tanpa baseline, target sulit dinilai ambisius atau tidak.'],
+   [!OUT.test(v),'Berbentuk hasil (outcome)','Kedengarannya aktivitas/inisiatif. Tanya: “kalau ini selesai, angka apa yang berubah?” Itu KR-nya.'],
+   [/(q[1-4]|kuartal|des|desember|2027|bulan|minggu|akhir tahun)/i.test(v),'Ada batas waktu','Tambahkan kapan target harus tercapai (mis. “per Desember 2027” atau “akhir Q2”).'],
+   [v.length<=160,'Cukup ringkas','Terlalu panjang. Satu KR = satu metrik; pecah kalau ada “dan”.'],
+   [!/\bdan\b/i.test(v)||v.length<90,'Satu metrik','Ada “dan” di kalimat panjang: kemungkinan dua KR digabung.']];
+  const ok=checks.filter(c=>c[0]).length;
+  res.innerHTML='<li><b>'+ok+'/'+checks.length+' lolos</b></li>'+checks.map(c=>'<li class="'+(c[0]?'ok':'bad')+'">'+(c[0]?'✓ '+c[1]:'✗ '+c[2])+'</li>').join('')});
+
+// init
+render();
+const TABS=['timeline','gantt','kalender','templates','rules','example','tracker'];
+const h=(location.hash||'').slice(1);if(TABS.includes(h))showTab(h);
+window.addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(TABS.includes(x))showTab(x)});
+})();
+</script>
+</body>
+</html>
