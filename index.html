@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Portal internal Life at Smartick Indonesia: SOP HRGA dan Finance, dokumen operasional, dan link penting." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Portal internal Life at Smartick Indonesia: SOP HRGA dan Finance, form, dan link kerja sehari-hari." />
   <meta name="theme-color" content="#3BA7F1" />
   <title>Life at Smartick Indonesia</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,1451 +33,1280 @@
 
 
 <!-- ─── SIDEBAR ─────────────────────────────── -->
-<nav class="sidebar" id="sidebar" style="display:none;">
+<nav class="sidebar" id="sidebar" aria-label="Navigasi utama" style="display:none;">
   <div class="sidebar-logo">
-    <img src="Smartick-Blue.png" alt="Smartick Indonesia" style="width:160px;display:block;" />
+    <a href="#beranda" aria-label="Beranda"><img src="Smartick-Blue.png" alt="Smartick Indonesia" /></a>
+    <button type="button" class="sidebar-close" onclick="closeSidebar()" aria-label="Tutup menu">✕</button>
   </div>
 
   <div class="sidebar-section">
-    <div class="sidebar-section-label">Overview</div>
-    <a class="nav-item active" onclick="showPage('home', this)">
-      <span class="nav-icon">🏠</span> Home
-    </a>
-    <a class="nav-item" onclick="showPage('links', this)">
-      <span class="nav-icon">🔗</span> Link Penting
-    </a>
+    <a class="nav-item" href="#beranda" data-page="beranda"><span class="nav-icon">🏠</span> Beranda</a>
+    <a class="nav-item" href="#link" data-page="link"><span class="nav-icon">🔗</span> Link &amp; Form</a>
   </div>
 
   <div class="sidebar-section">
-    <div class="sidebar-section-label">SOP HRGA</div>
-    <a class="nav-item" onclick="showPage('sop-dokumen', this)">
-      <span class="nav-icon">📄</span> Surat & Dokumen
-    </a>
-    <a class="nav-item" onclick="showPage('sop-cuti', this)">
-      <span class="nav-icon">🏖️</span> Cuti
-    </a>
+    <div class="sidebar-section-label">Untuk semua karyawan</div>
+    <a class="nav-item" href="#cuti" data-page="cuti"><span class="nav-icon">🏖️</span> Cuti</a>
+    <a class="nav-item" href="#payroll" data-page="payroll"><span class="nav-icon">💰</span> Payroll &amp; Lembur</a>
+    <a class="nav-item" href="#reimbursement" data-page="reimbursement"><span class="nav-icon">💸</span> Reimbursement</a>
+    <a class="nav-item" href="#kacamata" data-page="kacamata"><span class="nav-icon">👓</span> Reimbursement Kacamata</a>
+    <a class="nav-item" href="#surat-dokumen" data-page="surat-dokumen"><span class="nav-icon">📄</span> Surat &amp; Dokumen</a>
   </div>
 
   <div class="sidebar-section">
-    <div class="sidebar-section-label">SOP Finance</div>
-    <a class="nav-item" onclick="showPage('sop-refund', this)">
-      <span class="nav-icon">↩️</span> Refund
-    </a>
-    <a class="nav-item" onclick="showPage('sop-reimbursement', this)">
-      <span class="nav-icon">💸</span> Reimbursement
-    </a>
-    <a class="nav-item" onclick="showPage('sop-reimburse-kacamata', this)">
-      <span class="nav-icon">👓</span> Reimburse Kacamata
-    </a>
-    <a class="nav-item" onclick="showPage('sop-procurement', this)">
-      <span class="nav-icon">🛒</span> Procurement
-    </a>
-   <a class="nav-item" onclick="showPage('sop-invoice', this)">
-      <span class="nav-icon">📥</span> Invoice Masuk
-    </a>
-    <a class="nav-item" onclick="showPage('sop-invoice-keluar', this)">
-      <span class="nav-icon">📤</span> Invoice Keluar
-    </a>
-    <a class="nav-item" onclick="showPage('sop-payroll', this)">
-      <span class="nav-icon">💰</span> Payroll
-    </a>
+    <div class="sidebar-section-label">Operasional</div>
+    <a class="nav-item" href="#refund" data-page="refund"><span class="nav-icon">↩️</span> Refund Pelanggan</a>
+    <a class="nav-item" href="#procurement" data-page="procurement"><span class="nav-icon">🛒</span> Procurement</a>
+    <a class="nav-item" href="#invoice-masuk" data-page="invoice-masuk"><span class="nav-icon">📥</span> Invoice Masuk</a>
+    <a class="nav-item" href="#invoice-keluar" data-page="invoice-keluar"><span class="nav-icon">📤</span> Invoice Keluar</a>
   </div>
 
   <div class="sidebar-section">
-    <div class="sidebar-section-label">Planning</div>
-    <a class="nav-item" href="okr-2027/">
-      <span class="nav-icon">🎯</span> OKR Planning 2027
-    </a>
+    <div class="sidebar-section-label">Tools</div>
+    <a class="nav-item" href="okr-2027/"><span class="nav-icon">🎯</span> OKR Planning 2027</a>
+    <a class="nav-item" href="laporan-progres/"><span class="nav-icon">📈</span> Laporan Progres Siswa</a>
   </div>
 
-  <div class="sidebar-section">
-    <div class="sidebar-section-label">Akademik</div>
-    <a class="nav-item" href="laporan-progres/">
-      <span class="nav-icon">📈</span> Laporan Progres Siswa
-    </a>
-  </div>
-
-  <div style="padding:16px;margin-top:auto;border-top:1px solid rgba(255,255,255,0.07);">
-    <div style="font-size:11px;color:var(--gray-500);line-height:1.6;">
-      PT Tumbuh Cerdas Bestari<br>
-      <span style="color:var(--gray-600);">Diperbarui: 7 Apr 2026</span>
-    </div>
+  <div class="sidebar-footer">
+    PT Tumbuh Cerdas Bestari<br>
+    <span>Diperbarui 2 Des 2026</span>
   </div>
 </nav>
+<div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()" hidden></div>
 
 <!-- ─── MAIN ────────────────────────────────── -->
 <div class="main" id="main-content" style="display:none;">
 
-  <!-- TOPBAR -->
-  <div class="topbar">
-    <div style="display:flex;align-items:center;gap:12px;">
-      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false">☰</button>
       <div class="topbar-breadcrumb">
-        <span>Life at Smartick</span>
-        <span>›</span>
-        <span class="current" id="breadcrumb-current">Home</span>
+        <a href="#beranda" class="crumb-root">Life at Smartick</a>
+        <span class="crumb-sep" aria-hidden="true">›</span>
+        <span class="current" id="breadcrumb-current">Beranda</span>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:12px;">
-      <div class="topbar-meta" id="auth-user" title="">Internal Wiki · v1.0</div>
-      <button type="button" id="auth-logout" onclick="SmartickAuth.signOut()" style="font:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--gray-300);background:transparent;color:var(--gray-700);cursor:pointer;">Keluar</button>
+    <div class="topbar-right">
+      <div class="topbar-meta" id="auth-user" title="">Internal Wiki</div>
+      <button type="button" class="btn-ghost" id="auth-logout" onclick="SmartickAuth.signOut()">Keluar</button>
     </div>
-  </div>
+  </header>
 
-  <!-- ═══════════════════════════════════════════
-       PAGE: HOME
-  ═══════════════════════════════════════════ -->
-  <div class="page active" id="page-home">
+  <main id="content">
+
+  <!-- ═══════════════ BERANDA ═══════════════ -->
+  <section class="page" id="page-beranda" data-title="Beranda">
     <div class="hero">
       <div class="hero-inner">
-        <div class="hero-tag">Internal Wiki</div>
         <h1>Life at <span>Smartick Indonesia</span></h1>
-        <p class="hero-sub">Semua SOP HEBAT yang dibutuhkan bisa ditemukan di sini. HEBAT!</p>
-
-        <div style="margin-bottom:12px;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gray-500);">Quick Access</div>
-        <div class="quick-links-grid">
-          <a class="quick-link-card" onclick="showPage('links', document.querySelector('[onclick*=links]'))">
-            <div class="ql-icon">🔗</div>
-            <div class="ql-text"><strong>Link Penting</strong><span>ClickUp, Form, Drive</span></div>
-          </a>
-          <a class="quick-link-card" onclick="showPage('sop-cuti', document.querySelector('[onclick*=cuti]'))">
-            <div class="ql-icon">🏖️</div>
-            <div class="ql-text"><strong>SOP Cuti</strong><span>Jenis & alur pengajuan</span></div>
-          </a>
-          <a class="quick-link-card" onclick="showPage('sop-reimbursement', document.querySelector('[onclick*=reimbursement]'))">
-            <div class="ql-icon">💸</div>
-            <div class="ql-text"><strong>Reimburse</strong><span>Klaim biaya kantor</span></div>
-          </a>
-          <a class="quick-link-card" onclick="showPage('sop-refund', document.querySelector('[onclick*=refund]'))">
-            <div class="ql-icon">↩️</div>
-            <div class="ql-text"><strong>Refund</strong><span>Refund subscription</span></div>
-          </a>
-          <a class="quick-link-card" onclick="showPage('sop-payroll', document.querySelector('[onclick*=payroll]'))">
-            <div class="ql-icon">💰</div>
-            <div class="ql-text"><strong>Payroll</strong><span>Gaji & slip bulanan</span></div>
-          </a>
-          <a class="quick-link-card" onclick="showPage('sop-dokumen', document.querySelector('[onclick*=dokumen]'))">
-            <div class="ql-icon">📄</div>
-            <div class="ql-text"><strong>Surat & Dokumen</strong><span>Request & approval</span></div>
-          </a>
-          <a class="quick-link-card" href="okr-2027/">
-            <div class="ql-icon">🎯</div>
-            <div class="ql-text"><strong>OKR Planning 2027</strong><span>Rencana & tracker OKR</span></div>
-          </a>
-        </div>
+        <p class="hero-sub">Aturan, alur, dan form kerja di Smartick, semuanya di satu tempat. Cari yang kamu butuhkan atau pilih dari daftar di bawah.</p>
+        <label class="search" for="sop-search">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="sop-search" placeholder="Cari: cuti, lembur, refund, invoice…" autocomplete="off" />
+        </label>
       </div>
     </div>
 
     <div class="page-inner">
-      <div class="section-header">
-        <div class="section-tag">Semua SOP</div>
-        <h2>Dokumen Operasional</h2>
-        <p>Pilih kategori untuk lihat SOP lengkap beserta flowchart-nya.</p>
-      </div>
-
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab(this, 'tab-hrga')">🏢 HRGA</button>
-        <button class="tab-btn" onclick="switchTab(this, 'tab-finance')">💳 Finance</button>
-      </div>
-
-      <div class="tab-content active" id="tab-hrga">
-        <div class="cards-grid">
-          <div class="card" onclick="showPage('sop-dokumen', null)">
-            <div class="card-icon" style="background:#fef3c7;">📄</div>
-            <h3>SOP Surat & Dokumen</h3>
-            <p>Request, pembuatan, approval, dan pengiriman dokumen internal maupun eksternal.</p>
-            <div class="card-arrow">Lihat SOP →</div>
-          </div>
-          <div class="card" onclick="showPage('sop-cuti', null)">
-            <div class="card-icon" style="background:#dcfce7;">🏖️</div>
-            <h3>SOP Cuti</h3>
-            <p>Jenis-jenis cuti, hak karyawan, cara pengajuan, dan ketentuan yang perlu diketahui.</p>
-            <div class="card-arrow">Lihat SOP →</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="tab-content" id="tab-finance">
-        <div class="cards-grid">
-          <div class="card" onclick="showPage('sop-refund', null)">
-            <div class="card-icon" style="background:#fee2e2;">↩️</div>
-            <h3>SOP Refund</h3>
-            <p>Proses pengembalian dana pelanggan: syarat, validasi, approval, hingga transfer.</p>
-            <div class="card-arrow">Lihat SOP →</div>
-          </div>
-          <div class="card" onclick="showPage('sop-reimbursement', null)">
-            <div class="card-icon" style="background:#ffedd5;">💸</div>
-            <h3>SOP Reimbursement</h3>
-            <p>Klaim biaya operasional karyawan dengan batas 7 hari setelah transaksi.</p>
-            <div class="card-arrow">Lihat SOP →</div>
-          </div>
-          <div class="card" onclick="showPage('sop-reimburse-kacamata', null)">
-            <div class="card-icon" style="background:#e0f2fe;">👓</div>
-            <h3>Reimburse Kacamata</h3>
-            <p>Fasilitas penggantian biaya kacamata bagi karyawan tetap, maks. Rp 1.000.000/tahun.</p>
-            <div class="card-arrow">Lihat SOP →</div>
-          </div>
-          <div class="card" onclick="showPage('sop-procurement', null)">
-            <div class="card-icon" style="background:#f3e8ff;">🛒</div>
-            <h3>SOP Procurement</h3>
-            <p>Pengadaan barang dan jasa: budgeting, vendor review, pembelian, dan audit.</p>
-            <div class="card-arrow">Lihat SOP →</div>
-          </div>
-          <div class="card" onclick="showPage('sop-invoice', null)">
-            <div class="card-icon" style="background:#ecfdf5;">📥</div>
-            <h3>SOP Invoice Masuk</h3>
-            <p>Verifikasi dan pembayaran invoice dari vendor jasa & sewa dengan kepatuhan pajak.</p>
-            <div class="card-arrow">Lihat SOP →</div>
-          </div>
-          <div class="card" onclick="showPage('sop-invoice-keluar', null)">
-            <div class="card-icon" style="background:#fef9c3;">📤</div>
-            <h3>SOP Invoice Keluar</h3>
-            <p>Pembuatan dan pengiriman invoice kepada sekolah, brand, dan lembaga mitra.</p>
-            <div class="card-arrow">Lihat SOP →</div>
-          </div>
-          <div class="card" onclick="showPage('sop-payroll', null)">
-            <div class="card-icon" style="background:#dbeafe;">💰</div>
-            <h3>SOP Payroll</h3>
-            <p>Siklus penggajian bulanan: lembur, perhitungan, slip gaji, dan pencatatan akuntansi.</p>
-            <div class="card-arrow">Lihat SOP →</div>
+      <div id="sop-directory">
+        <div class="dir-group">
+          <h2 class="group-title">Untuk semua karyawan</h2>
+          <div class="cards-grid">
+            <a class="card" href="#cuti" data-keywords="cuti tahunan khusus sakit melahirkan haid izin libur unpaid saldo carry-over resign">
+              <div class="card-icon tint-green">🏖️</div>
+              <h3>Cuti</h3>
+              <p>Jatah cuti, jenis cuti khusus, dan cara mengajukannya.</p>
+              <span class="card-arrow">Buka SOP →</span>
+            </a>
+            <a class="card" href="#payroll" data-keywords="payroll gaji slip lembur cut-off bpjs potongan tarif freelance">
+              <div class="card-icon tint-blue">💰</div>
+              <h3>Payroll &amp; Lembur</h3>
+              <p>Jadwal gajian, cut-off tanggal 20, potongan, dan tarif lembur.</p>
+              <span class="card-arrow">Buka SOP →</span>
+            </a>
+            <a class="card" href="#reimbursement" data-keywords="reimbursement reimburse klaim biaya monit nota invoice">
+              <div class="card-icon tint-orange">💸</div>
+              <h3>Reimbursement</h3>
+              <p>Klaim biaya kerja lewat Monit, paling lambat 7 hari setelah transaksi.</p>
+              <span class="card-arrow">Buka SOP →</span>
+            </a>
+            <a class="card" href="#kacamata" data-keywords="kacamata reimbursement reimburse optik lensa mata resep">
+              <div class="card-icon tint-sky">👓</div>
+              <h3>Reimbursement Kacamata</h3>
+              <p>Penggantian kacamata untuk karyawan tetap, maks. Rp 1.000.000 per periode.</p>
+              <span class="card-arrow">Buka SOP →</span>
+            </a>
+            <a class="card" href="#surat-dokumen" data-keywords="surat dokumen kontrak spk penawaran kuasa pernyataan tanda tangan privy clickup">
+              <div class="card-icon tint-yellow">📄</div>
+              <h3>Surat &amp; Dokumen</h3>
+              <p>Minta dibuatkan surat atau dokumen resmi, dari request sampai dikirim.</p>
+              <span class="card-arrow">Buka SOP →</span>
+            </a>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- ═══════════════════════════════════════════
-       PAGE: LINK PENTING
-  ═══════════════════════════════════════════ -->
-  <div class="page" id="page-links">
-    <div class="page-inner">
-      <div class="section-header">
-        <div class="section-tag">Quick Access</div>
-        <h2>Link Penting</h2>
-        <p>Semua link yang sering dibutuhkan, dikumpulkan di sini.</p>
-      </div>
-
-      <div class="alert alert-info">
-        <div class="alert-icon">ℹ️</div>
-        <div class="alert-text"><strong>Tips</strong>Bookmark halaman ini di browser biar gampang diakses kapan aja.</div>
-      </div>
-
-      <div class="links-section">
-        <h3>Hiring & HR</h3>
-        <div class="links-grid">        
-          <a class="link-item" href="https://docs.google.com/spreadsheets/d/1narVdfTAlVaUZRjhv4wz2XJ4hYWJhSMEYWfF0q84Ku0/edit?usp=sharing" target="_blank">
-            <span class="link-icon">⏱️</span> Form Lembur Event
-          </a>
-          <a class="link-item" href="https://docs.google.com/document/d/1OiA-2zsmbObkZ6v37htcpxgytlFDMe3tDg6FO3iry1c/edit?usp=sharing" target="_blank">
-            <span class="link-icon">📝</span> Template Surat Pengajuan Asuransi Kacamata
-          </a>
-          <a class="link-item" href="https://forms.gle/h5vcYmLcdfuudBr4A" target="_blank">
-            <span class="link-icon">👓</span> Form Pengajuan Asuransi Kacamata
-          </a>
+        <div class="dir-group">
+          <h2 class="group-title">Operasional</h2>
+          <div class="cards-grid">
+            <a class="card" href="#refund" data-keywords="refund pengembalian dana pelanggan cs customer langganan xendit">
+              <div class="card-icon tint-red">↩️</div>
+              <h3>Refund Pelanggan</h3>
+              <p>Syarat dan alur pengembalian dana pelanggan. Untuk Tim CS dan Finance.</p>
+              <span class="card-arrow">Buka SOP →</span>
+            </a>
+            <a class="card" href="#procurement" data-keywords="procurement pengadaan beli barang budget vendor monit top up">
+              <div class="card-icon tint-purple">🛒</div>
+              <h3>Procurement</h3>
+              <p>Siklus bulanan pengadaan barang dan jasa, dari budget sampai audit.</p>
+              <span class="card-arrow">Buka SOP →</span>
+            </a>
+            <a class="card" href="#invoice-masuk" data-keywords="invoice masuk vendor tagihan pajak pph npwp bukti potong">
+              <div class="card-icon tint-mint">📥</div>
+              <h3>Invoice Masuk</h3>
+              <p>Verifikasi dan pembayaran tagihan vendor, termasuk potongan pajak.</p>
+              <span class="card-arrow">Buka SOP →</span>
+            </a>
+            <a class="card" href="#invoice-keluar" data-keywords="invoice keluar tagihan sekolah brand mitra mou receipt privy">
+              <div class="card-icon tint-yellow">📤</div>
+              <h3>Invoice Keluar</h3>
+              <p>Membuat dan mengirim tagihan ke sekolah, brand, dan mitra.</p>
+              <span class="card-arrow">Buka SOP →</span>
+            </a>
+          </div>
         </div>
+
+        <p class="search-empty" id="search-empty" hidden>Tidak ada SOP yang cocok. Coba kata lain, atau lihat <a href="#link">Link &amp; Form</a>.</p>
       </div>
 
-      <div class="links-section">
-        <h3>Project Management</h3>
-        <div class="links-grid">
-          <a class="link-item" href="https://app.clickup.com/90181448152/v/li/901810786646" target="_blank">
-            <span class="link-icon">✅</span> ClickUp — Request Dokumen
-          </a>
-          <a class="link-item" href="https://docs.google.com/spreadsheets/d/1ahB-zjiLALdOb0UlmjAZHxh4e8p2dwCxOJRdMGMhwV4/edit?usp=sharing" target="_blank">
-            <span class="link-icon">📊</span> Procurement Spreadsheet
-          </a>
+      <div class="home-split">
+        <div class="panel">
+          <h2 class="panel-title">Tanggal penting tiap bulan</h2>
+          <ul class="date-list">
+            <li><span class="date-chip">Tgl 20</span><span><strong>Cut-off payroll.</strong> Form lembur dan target freelance masuk paling lambat tanggal ini.</span></li>
+            <li><span class="date-chip">Tgl 24–25</span><span><strong>Gajian.</strong> Slip gaji dan bukti potong dikirim ke email.</span></li>
+            <li><span class="date-chip date-chip--warn">31 Mar</span><span><strong>Batas sisa cuti tahun lalu.</strong> Lewat tanggal ini, sisa cuti hangus. (Tahunan)</span></li>
+          </ul>
         </div>
-      </div>
-
-      <div class="links-section">
-        <h3>Finance & Administrasi</h3>
-        <div class="links-grid">
-          <a class="link-item" href="https://cash.monitpay.com/login" target="_blank">
-            <span class="link-icon">💳</span> Monit (Pembayaran)
-          </a>
-          <a class="link-item" href="https://docs.google.com/spreadsheets/d/1wepLNmngTNPC8XERKWS1U4Bk4cbvlonDE6PBjrFDc50/edit?usp=sharing" target="_blank">
-            <span class="link-icon">📋</span> Form Refund
-          </a>
-        </div>
-      </div>
-
-      <div class="links-section">
-        <h3>Legal & Compliance</h3>
-        <div class="links-grid">
-          <a class="link-item" href="https://privy.id/id" target="_blank">
-            <span class="link-icon">✍️</span> Privy (e-Signature)
-          </a>
+        <div class="panel">
+          <h2 class="panel-title">Ada pertanyaan? Hubungi</h2>
+          <table class="info-table info-table--compact">
+            <thead><tr><th>Topik</th><th>Kontak</th></tr></thead>
+            <tbody>
+              <tr><td>Cuti</td><td>Lead kamu, lalu HR</td></tr>
+              <tr><td>Payroll &amp; lembur</td><td>HR &amp; Finance</td></tr>
+              <tr><td>Reimbursement</td><td>Finance</td></tr>
+              <tr><td>Reimbursement kacamata</td><td>HRGA</td></tr>
+              <tr><td>Surat &amp; dokumen</td><td>Septi (HRGA)</td></tr>
+              <tr><td>Refund, invoice</td><td>Fira (Finance)</td></tr>
+              <tr><td>Procurement</td><td>Tim GA</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- ═══════════════════════════════════════════
-       PAGE: SOP DOKUMEN
-  ═══════════════════════════════════════════ -->
-  <div class="page" id="page-sop-dokumen">
+  <!-- ═══════════════ LINK & FORM ═══════════════ -->
+  <section class="page" id="page-link" data-title="Link &amp; Form">
     <div class="page-inner">
       <div class="section-header">
-        <div class="section-tag">SOP HRGA</div>
-        <h2>SOP Surat & Dokumen</h2>
-        <p>Alur request, pembuatan, approval, dan pengiriman seluruh jenis dokumen internal Smartick.</p>
+        <h2>Link &amp; Form</h2>
+        <p>Semua form, spreadsheet, dan aplikasi yang dipakai di SOP, dikelompokkan sesuai kebutuhan. Tiap link juga ada di halaman SOP-nya.</p>
       </div>
 
-      <div class="alert alert-info">
-        <div class="alert-icon">📋</div>
-        <div class="alert-text"><strong>Cara Request Dokumen</strong>Semua request dokumen dilakukan melalui ClickUp. Pastikan isi semua informasi yang diperlukan agar tidak ada delay.</div>
+      <div class="links-section">
+        <h3>Untuk semua karyawan</h3>
+        <div class="links-grid">
+          <a class="link-item" href="https://docs.google.com/spreadsheets/d/1LbjGs7dCP97Oa0ymLx71f4y0rL-DX7zssE8TOGp7-Yk/edit?usp=sharing" target="_blank" rel="noopener">
+            <span class="link-icon">📊</span><span class="link-text"><strong>Tracker Saldo Cuti</strong><small>SOP Cuti</small></span>
+          </a>
+          <a class="link-item" href="https://docs.google.com/spreadsheets/d/1narVdfTAlVaUZRjhv4wz2XJ4hYWJhSMEYWfF0q84Ku0/edit?usp=sharing" target="_blank" rel="noopener">
+            <span class="link-icon">⏱️</span><span class="link-text"><strong>Form Lembur</strong><small>SOP Payroll &amp; Lembur</small></span>
+          </a>
+          <a class="link-item" href="https://cash.monitpay.com/login" target="_blank" rel="noopener">
+            <span class="link-icon">💳</span><span class="link-text"><strong>Monit</strong><small>Reimbursement, refund, procurement</small></span>
+          </a>
+          <a class="link-item" href="https://docs.google.com/document/d/1OiA-2zsmbObkZ6v37htcpxgytlFDMe3tDg6FO3iry1c/edit?usp=sharing" target="_blank" rel="noopener">
+            <span class="link-icon">📝</span><span class="link-text"><strong>Lembar Pengajuan Reimbursement Kacamata</strong><small>SOP Reimbursement Kacamata</small></span>
+          </a>
+          <a class="link-item" href="https://forms.gle/h5vcYmLcdfuudBr4A" target="_blank" rel="noopener">
+            <span class="link-icon">👓</span><span class="link-text"><strong>Form Submit Reimbursement Kacamata</strong><small>SOP Reimbursement Kacamata</small></span>
+          </a>
+          <a class="link-item" href="https://app.clickup.com/90181448152/v/li/901810786646" target="_blank" rel="noopener">
+            <span class="link-icon">✅</span><span class="link-text"><strong>ClickUp: Request Dokumen</strong><small>SOP Surat &amp; Dokumen</small></span>
+          </a>
+        </div>
       </div>
 
-      <div class="links-section" style="margin-bottom:24px;">
-        <h3>Jenis Dokumen</h3>
+      <div class="links-section">
+        <h3>Operasional</h3>
+        <div class="links-grid">
+          <a class="link-item" href="https://docs.google.com/spreadsheets/d/1wepLNmngTNPC8XERKWS1U4Bk4cbvlonDE6PBjrFDc50/edit?usp=sharing" target="_blank" rel="noopener">
+            <span class="link-icon">📋</span><span class="link-text"><strong>Form Refund</strong><small>SOP Refund Pelanggan</small></span>
+          </a>
+          <a class="link-item" href="https://docs.google.com/spreadsheets/d/1ahB-zjiLALdOb0UlmjAZHxh4e8p2dwCxOJRdMGMhwV4/edit?usp=sharing" target="_blank" rel="noopener">
+            <span class="link-icon">📊</span><span class="link-text"><strong>Spreadsheet Procurement</strong><small>SOP Procurement</small></span>
+          </a>
+          <a class="link-item" href="https://privy.id/id" target="_blank" rel="noopener">
+            <span class="link-icon">✍️</span><span class="link-text"><strong>Privy (tanda tangan digital)</strong><small>Surat &amp; dokumen, invoice keluar</small></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ CUTI ═══════════════ -->
+  <section class="page" id="page-cuti" data-title="Cuti">
+    <div class="page-inner">
+      <div class="section-header">
+        <div class="section-tag">HRGA</div>
+        <h2>Cuti Karyawan</h2>
+        <p>Berlaku sejak 25 Februari 2026 untuk seluruh karyawan PKWT dan PKWTT.</p>
+      </div>
+
+      <div class="sop-summary">
+        <dl>
+          <div><dt>Untuk</dt><dd>Karyawan PKWT &amp; PKWTT</dd></div>
+          <div><dt>Ajukan ke</dt><dd>Lead, lalu input di ClickUp</dd></div>
+          <div><dt>Pencatatan</dt><dd>HR</dd></div>
+        </dl>
+        <div class="sop-actions">
+          <a class="btn-action" href="https://docs.google.com/spreadsheets/d/1LbjGs7dCP97Oa0ymLx71f4y0rL-DX7zssE8TOGp7-Yk/edit?usp=sharing" target="_blank" rel="noopener">Cek saldo cuti ↗</a>
+        </div>
+      </div>
+
+      <div class="links-section">
+        <h3>Cuti tahunan</h3>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-value">12</div><div class="stat-label">hari per tahun</div></div>
+          <div class="stat"><div class="stat-value">1</div><div class="stat-label">hari per bulan</div><div class="stat-note">akumulasi di tahun pertama</div></div>
+          <div class="stat"><div class="stat-value">5</div><div class="stat-label">hari berturut-turut</div><div class="stat-note">maks. per pengajuan</div></div>
+          <div class="stat stat--warn"><div class="stat-value">31 Mar</div><div class="stat-label">batas sisa cuti tahun lalu</div><div class="stat-note">setelah itu hangus</div></div>
+        </div>
+        <ul class="list-check">
+          <li>Sisa cuti tahunan boleh dibawa ke tahun berikutnya (<em>carry-over</em>), tapi harus diambil sebelum 31 Maret.</li>
+          <li>Butuh lebih dari 5 hari berturut-turut? Boleh, asal alasannya jelas dan disetujui Lead.</li>
+          <li>Cuti dihitung minimal per setengah hari. Untuk keperluan kurang dari 2 jam, pakai izin singkat dengan persetujuan Lead.</li>
+        </ul>
+      </div>
+
+      <div class="links-section">
+        <h3>Cuti khusus</h3>
+        <p class="section-note">Tidak memotong jatah cuti tahunan.</p>
         <table class="info-table">
-          <thead>
-            <tr><th>#</th><th>Jenis Surat</th><th>SOP Terkait</th></tr>
-          </thead>
+          <thead><tr><th>Jenis cuti</th><th>Durasi</th><th>Bukti</th><th>Ajukan</th></tr></thead>
           <tbody>
-            <tr><td>1–5</td><td>Surat Penawaran Kerja, Kontrak, SPK FL, SPK Intern, SPK KOL</td><td><span class="badge badge-blue">→ SOP Hiring</span></td></tr>
-            <tr><td>6–7</td><td>Surat Penawaran Kerja Sama (Proposal), Perjanjian Kerja Sama</td><td><span class="badge badge-purple">→ SOP BD & Partnerships</span></td></tr>
-            <tr><td>8–10</td><td>Surat Pernyataan, Surat Kuasa, Surat Permohonan</td><td><span class="badge badge-gray">Umum</span></td></tr>
-            <tr><td>11–13</td><td>Bukti Pembayaran, Invoice, Referensi Pajak</td><td><span class="badge badge-green">→ SOP Finance</span></td></tr>
+            <tr><td>Menikah</td><td><span class="badge badge-blue">3 hari</span></td><td>Undangan/akta</td><td>Min. 30 hari sebelumnya</td></tr>
+            <tr><td>Menikahkan anak</td><td><span class="badge badge-blue">2 hari</span></td><td>Undangan</td><td>Min. 7 hari sebelumnya</td></tr>
+            <tr><td>Mengkhitankan anak</td><td><span class="badge badge-blue">2 hari</span></td><td>Undangan/surat medis</td><td>Min. 7 hari sebelumnya</td></tr>
+            <tr><td>Membaptiskan anak</td><td><span class="badge badge-blue">2 hari</span></td><td>Undangan</td><td>Min. 7 hari sebelumnya</td></tr>
+            <tr><td>Istri melahirkan</td><td><span class="badge badge-blue">2 hari</span></td><td>Surat dokter</td><td>Min. 7 hari sebelum HPL</td></tr>
+            <tr><td>Istri keguguran</td><td><span class="badge badge-blue">2 hari</span></td><td>Surat dokter</td><td>Secepatnya</td></tr>
+            <tr><td>Kematian keluarga inti</td><td><span class="badge badge-blue">2 hari</span></td><td>—</td><td>Secepatnya</td></tr>
+            <tr><td>Kematian keluarga serumah</td><td><span class="badge badge-blue">1 hari</span></td><td>—</td><td>Secepatnya</td></tr>
+            <tr><td>Haid</td><td><span class="badge badge-blue">2 hari</span></td><td>—</td><td>—</td></tr>
           </tbody>
         </table>
       </div>
 
+      <div class="grid-2">
+        <div class="links-section">
+          <h3>Melahirkan &amp; keguguran</h3>
+          <dl class="def-list">
+            <dt>Cuti melahirkan: 3 bulan (90 hari)</dt>
+            <dd>1,5 bulan sebelum dan 1,5 bulan setelah melahirkan. Beri tahu paling lambat 30 hari sebelum HPL, lampirkan surat dokter/bidan.</dd>
+            <dt>Cuti keguguran: 1,5 bulan</dt>
+            <dd>Sesuai keterangan dokter.</dd>
+            <dt>Untuk suami</dt>
+            <dd>2 hari pendampingan. Lihat tabel cuti khusus di atas.</dd>
+          </dl>
+        </div>
+        <div class="links-section">
+          <h3>Sakit &amp; cuti di luar tanggungan</h3>
+          <dl class="def-list">
+            <dt>Sakit sampai 3 hari</dt>
+            <dd>Cukup beri tahu Lead. Selama cuti sakit, kamu tidak bekerja.</dd>
+            <dt>Sakit lebih dari 3 hari</dt>
+            <dd>Wajib lampirkan surat dokter.</dd>
+            <dt>Cuti di luar tanggungan (unpaid leave)</dt>
+            <dd>Diberikan kalau saldo cuti tahunan habis, atau alasannya tidak termasuk cuti khusus.</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="links-section">
+        <h3>Aturan cuti di sistem hybrid</h3>
+        <div class="mini-grid mini-grid--4">
+          <div class="mini-card"><div class="mini-icon">⚖️</div><h4>WFO = WFA</h4><p>Cuti berlaku sama, baik di hari WFO maupun WFA.</p></div>
+          <div class="mini-card"><div class="mini-icon">🔇</div><h4>Bebas meeting</h4><p>Saat cuti, kamu tidak wajib ikut meeting atau membalas pesan kerja.</p></div>
+          <div class="mini-card"><div class="mini-icon">🚫</div><h4>Tidak ada "cuti tapi kerja"</h4><p>Kalau cuti, ya cuti. Tidak boleh tetap bekerja, begitu juga sebaliknya.</p></div>
+          <div class="mini-card"><div class="mini-icon">½</div><h4>Setengah hari</h4><p>Cuti bisa diambil per setengah hari.</p></div>
+        </div>
+      </div>
+
       <div class="flowchart-wrapper">
         <div class="flowchart-header">
-          <span style="font-size:18px;">📄</span>
-          <h3>Alur Pengelolaan Surat & Dokumen</h3>
+          <h3>Cara mengajukan cuti</h3>
           <span class="fh-sub">5 langkah</span>
         </div>
         <div class="flowchart-body">
-          <div class="flow">
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Request via ClickUp</h4>
-                <p>Pengaju mengisi task di ClickUp dengan: (1) Jenis Surat, (2) Tujuan Institusi, (3) Tujuan Orang, (4) Detail informasi surat, (5) Target Tanggal Pengiriman.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Pengaju (User)</span><span class="badge badge-gray">Platform: ClickUp</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pembuatan Dokumen</h4>
-                <p>Dokumen dibuat berdasarkan informasi yang diajukan, sesuai SLA tiap jenis surat.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Septi (HRGA)</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Approval & Penandatanganan</h4>
-                <p>Dokumen diapprove dan ditandatangani via Privy atau tanda tangan langsung. SLA: 1–2 hari kerja.</p>
-                <div class="flow-meta"><span class="badge badge-purple">PIC: Bu Galih/Kak Wai/Mas Hadi/Mas Barry</span><span class="badge badge-orange">SLA: 1–2 hari</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Penyerahan ke User</h4>
-                <p>Dokumen selesai diserahkan kembali ke user melalui task di ClickUp yang dibuat saat request. SLA: 1 hari.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Septi</span><span class="badge badge-orange">SLA: 1 hari</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num" style="background:var(--accent-green);">5</div></div>
-              <div class="flow-content" style="border-color:var(--accent-green);">
-                <h4>✅ Pengiriman Dokumen</h4>
-                <p>Dokumen dikirimkan ke tujuan oleh user atau HRGA (sesuai kesepakatan). Jika HRGA yang kirim, wajib sertakan: email pengirim, body email, dan alamat tujuan. SLA: 1–7 hari.</p>
-                <div class="flow-meta"><span class="badge badge-green">SLA: 1–7 hari</span></div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-
-      <div class="section-header" style="margin-top:8px;">
-        <h2 style="font-size:20px;">Siapa yang Menandatangani?</h2>
-      </div>
-      <table class="info-table">
-        <thead><tr><th>Jenis Dokumen</th><th>Penandatangan</th></tr></thead>
-        <tbody>
-          <tr><td>Dokumen terkait divisi tertentu</td><td>Lead divisi masing-masing</td></tr>
-          <tr><td>Dokumen terkait perusahaan secara keseluruhan</td><td>Bu Galih</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       PAGE: SOP REFUND
-  ═══════════════════════════════════════════ -->
-  <div class="page" id="page-sop-refund">
-    <div class="page-inner">
-      <div class="section-header">
-        <div class="section-tag">SOP Finance</div>
-        <h2>SOP Refund Subscriptions</h2>
-        <p>Pengembalian dana pelanggan secara akurat, transparan, dan tepat waktu. SLA total: maks. 3 hari kerja.</p>
-      </div>
-
-      <div class="alert alert-warn">
-        <div class="alert-icon">⚠️</div>
-        <div class="alert-text">
-          <strong>Tidak bisa direfund (kecuali pertimbangan khusus):</strong>
-          Pelanggan dengan kontrak yang sudah habis · Pelanggan buku · Pelanggan Live Class · Penerima diskon 70% ke atas.
-        </div>
-      </div>
-
-      <div class="alert alert-tip">
-        <div class="alert-icon">✅</div>
-        <div class="alert-text">
-          <strong>Yang bisa refund:</strong>
-          User terdaftar resmi di Smartick dengan langganan aktif (termasuk berlangganan 1 tahun), atau user yang tidak sengaja transfer tanpa ditukarkan layanan apapun.
-        </div>
-      </div>
-
-      <div class="flowchart-wrapper">
-        <div class="flowchart-header">
-          <span style="font-size:18px;">↩️</span>
-          <h3>Alur Proses Refund</h3>
-          <span class="fh-sub">6 langkah · SLA: 3 hari kerja</span>
-        </div>
-        <div class="flowchart-body">
-          <div class="flow">
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Request dari User</h4>
-                <p>CS menerima permintaan refund, memastikan syarat terpenuhi, lalu memberikan template data via WA: nama user/anak, email Smartick, paket langganan, alasan refund, nominal, rekening tujuan. (Jika alasan tidak lanjut: tambahkan tanggal kontrak.)</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Team CS</span><span class="badge badge-gray">Pemrosesan: 09.00–17.00</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Validasi Awal</h4>
-                <p>Cek status langganan dan histori pembayaran via WA atau email dari Xendit. Jika tidak sesuai: ditolak.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Team CS</span><span class="badge badge-orange">SLA: 60 menit</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pengajuan Refund ke ClickUp</h4>
-                <p>CS melampirkan form refund di ClickUp.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Team CS</span><span class="badge badge-orange">SLA: maks. 1 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Validasi & Approval Finance</h4>
-                <p>Finance menghitung nominal refund berdasarkan kebijakan prorata, masa penggunaan, dan biaya admin. Cek kesesuaian nominal, kelengkapan data. Jika tidak sesuai, dikembalikan ke CS.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance (Fira)</span><span class="badge badge-orange">SLA: maks. 1 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">5</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pengajuan Monit</h4>
-                <p>Finance membuat pengajuan di Monit dengan melampirkan form refund dan perhitungan refund. Proses pembayaran H+1 dari tanggal pengajuan.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">SLA: 1×24 jam</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num" style="background:var(--accent-green);">6</div></div>
-              <div class="flow-content" style="border-color:var(--accent-green);">
-                <h4>✅ Konfirmasi & Release</h4>
-                <p>COO melakukan release refund. Finance mengirimkan bukti transfer ke CS untuk diteruskan ke user.</p>
-                <div class="flow-meta"><span class="badge badge-purple">Release: COO</span><span class="badge badge-green">Konfirmasi: Segera</span></div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       PAGE: SOP REIMBURSEMENT
-  ═══════════════════════════════════════════ -->
-  <div class="page" id="page-sop-reimbursement">
-    <div class="page-inner">
-      <div class="section-header">
-        <div class="section-tag">SOP Finance</div>
-        <h2>SOP Reimbursement</h2>
-        <p>Klaim penggantian biaya operasional karyawan secara jelas, cepat, dan tepat.</p>
-      </div>
-
-      <div class="alert alert-warn">
-        <div class="alert-icon">⏰</div>
-        <div class="alert-text">
-          <strong>Batas waktu pengajuan: 7 hari setelah transaksi.</strong>
-          Lebih dari 7 hari tidak dapat diproses. Limit per transaksi: Rp 1.000.000. Pembelian aset tidak bisa menggunakan reimbursement.
-        </div>
-      </div>
-
-      <div class="alert alert-info">
-        <div class="alert-icon">📋</div>
-        <div class="alert-text">
-          <strong>Pengajuan via Monit.</strong>
-          Jika ada lebih dari 1 invoice, gabungkan dalam 1 transaksi. Pastikan data sesuai dengan invoice sebelum submit.
-        </div>
-      </div>
-
-      <div class="flowchart-wrapper">
-        <div class="flowchart-header">
-          <span style="font-size:18px;">💸</span>
-          <h3>Alur Reimbursement</h3>
-          <span class="fh-sub">4 langkah</span>
-        </div>
-        <div class="flowchart-body">
-          <div class="flow">
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pengajuan via Monit</h4>
-                <p>Karyawan isi: tanggal (sesuai invoice), jenis biaya, nominal, deskripsi, rekening tujuan, upload invoice/bukti transaksi. Jika ada beberapa invoice, gabungkan dalam 1 transaksi (pisahkan jenis biaya masing-masing). Jika tidak ada invoice, konfirmasi ke Finance terlebih dahulu.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Karyawan</span><span class="badge badge-orange">Maks. 7 hari setelah transaksi</span><span class="badge badge-red">Limit: Rp 1 juta/transaksi</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Verifikasi & Approval</h4>
-                <p>Finance mengecek kesesuaian kebutuhan, kewajaran biaya, dan validitas dokumen. Jika tidak sesuai atau dokumen tidak valid: pengajuan direject.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">SLA: Maks. 3 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Proses Pembayaran</h4>
-                <p>Finance memproses pembayaran reimbursement ke rekening karyawan.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">SLA: Maks. 3 hari kerja setelah approval</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num" style="background:var(--accent-green);">4</div></div>
-              <div class="flow-content" style="border-color:var(--accent-green);">
-                <h4>✅ Arsip</h4>
-                <p>Semua dokumen fisik reimburse diserahkan ke Finance untuk diarsipkan.</p>
-                <div class="flow-meta"><span class="badge badge-green">PIC: Finance</span></div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       PAGE: SOP PROCUREMENT
-  ═══════════════════════════════════════════ -->
-  <div class="page" id="page-sop-procurement">
-    <div class="page-inner">
-      <div class="section-header">
-        <div class="section-tag">SOP Finance</div>
-        <h2>SOP Procurement</h2>
-        <p>Pengadaan barang dan jasa secara efisien, transparan, dan akuntabel.</p>
-      </div>
-
-      <div class="alert alert-info">
-        <div class="alert-icon">📅</div>
-        <div class="alert-text">
-          <strong>Siklus Procurement:</strong>
-          Budget dikunci tanggal 20 → Approval tanggal 28/30 → Top Up Monit tanggal 1 → Rekap & Audit tanggal 15 bulan berikutnya.
-        </div>
-      </div>
-
-      <div class="flowchart-wrapper">
-        <div class="flowchart-header">
-          <span style="font-size:18px;">🛒</span>
-          <h3>Alur Procurement</h3>
-          <span class="fh-sub">7 langkah · Siklus Bulanan</span>
-        </div>
-        <div class="flowchart-body">
-          <div class="flow">
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Menetapkan Budget</h4>
-                <p>Finance dan COO menetapkan budget per bulan.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: COO</span><span class="badge badge-orange">Deadline: Tanggal 20 bulan sebelumnya</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pengajuan Rencana Pengeluaran</h4>
-                <p>Leads menerima pos budget divisi masing-masing, lalu berkoordinasi membuat daftar rencana pengeluaran (biaya rutin + project). Jika melebihi budget, koordinasi dengan COO dan CEO untuk approval.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: COO, CMO, Head of Eng.</span><span class="badge badge-orange">Deadline: Tanggal 28/30 bulan sebelumnya</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Transfer & Top Up Monit</h4>
-                <p>Top Up Monit sesuai budget bulan tersebut, distribusikan ke account/kartu sesuai channel transaksi yang dibutuhkan.</p>
-                <div class="flow-meta"><span class="badge badge-orange">Tanggal 1 bulan berjalan</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Procurement Request</h4>
-                <p>HRGA dan Finance meeting budgeting dengan masing-masing divisi, lalu rencana pembelian disubmit melalui spreadsheet Procurement.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: HRGA & Finance</span><span class="badge badge-gray">Platform: Spreadsheet Procurement</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">5</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Review & Konfirmasi Vendor</h4>
-                <p>Tim GA melakukan pencarian vendor/toko yang sesuai.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Tim GA</span><span class="badge badge-orange">Maks. 7 hari (vendor baru: maks. 1 bulan)</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">6</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pembelian</h4>
-                <p>Pembelian dilakukan oleh Tim GA menggunakan kartu HRGA. Jika budget kurang, penambahan dana melalui approval COO dan CEO.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Tim GA</span><span class="badge badge-gray">Kartu: HRGA</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num" style="background:var(--accent-green);">7</div></div>
-              <div class="flow-content" style="border-color:var(--accent-green);">
-                <h4>✅ Rekap & Audit</h4>
-                <p>Finance merekap transaksi akhir bulan. Pos anggaran dievaluasi oleh COO dan Finance.</p>
-                <div class="flow-meta"><span class="badge badge-green">PIC: Finance + COO</span><span class="badge badge-orange">Deadline: Tanggal 15 bulan berikutnya</span></div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       PAGE: SOP INVOICE MASUK
-  ═══════════════════════════════════════════ -->
-  <div class="page" id="page-sop-invoice">
-    <div class="page-inner">
-      <div class="section-header">
-        <div class="section-tag">SOP Finance</div>
-        <h2>SOP Invoice Masuk</h2>
-        <p>Prosedur verifikasi dan pembayaran invoice atas transaksi jasa dan sewa dari vendor, termasuk kepatuhan perpajakan.</p>
-      </div>
-
-      <div class="alert alert-info">
-        <div class="alert-icon">🧾</div>
-        <div class="alert-text">
-          <strong>Dokumen yang Dibutuhkan:</strong>
-          Invoice dari vendor · Kontrak/SPK · NPWP (badan usaha) atau NIK (individu) · Data rekening vendor · Email untuk bukti potong.
-        </div>
-      </div>
-
-      <div class="links-section" style="margin-bottom:24px;">
-        <h3>Tabel Perhitungan Pajak</h3>
-        <table class="info-table">
-          <thead><tr><th>Tipe Vendor</th><th>Jenis Transaksi</th><th>Pajak</th><th>Tarif</th></tr></thead>
-          <tbody>
-            <tr><td>Badan Usaha</td><td>Jasa</td><td>PPh 23</td><td><span class="badge badge-orange">2%</span></td></tr>
-            <tr><td>Badan Usaha</td><td>Sewa</td><td>PPh 4 ayat 2</td><td><span class="badge badge-orange">10%</span></td></tr>
-            <tr><td>Individu</td><td>Jasa/Sewa</td><td>PPh 21</td><td><span class="badge badge-orange">2,5%</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="flowchart-wrapper">
-        <div class="flowchart-header">
-          <span style="font-size:18px;">📥</span>
-          <h3>Alur Invoice Masuk</h3>
-          <span class="fh-sub">7 langkah</span>
-        </div>
-        <div class="flowchart-body">
-          <div class="flow">
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pengajuan Invoice</h4>
-                <p>Vendor mengirimkan invoice beserta dokumen pendukung.</p>
-                <div class="flow-meta"><span class="badge badge-gray">PIC: Vendor/User</span><span class="badge badge-orange">SLA: 1–3 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Identifikasi Vendor & Data Pajak</h4>
-                <p>Badan usaha: NPWP. Individu: NIK.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance (Fira)</span><span class="badge badge-orange">SLA: 1 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Perhitungan Pajak</h4>
-                <p>Hitung PPh sesuai tipe vendor (lihat tabel di atas). Perhatikan DPP dan PPh secara detail agar tidak selisih.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance (Fira)</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Verifikasi & Approval</h4>
-                <p>Cek nominal, pajak, dan kesesuaian invoice. Perhatikan DPP dan PPh secara detail.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance (Fira)</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">5</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pembayaran ke Vendor</h4>
-                <p>Bayar ke vendor net setelah pajak (perusahaan memotong PPh, vendor menerima nilai dikurangi pajak).</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance (Fira)</span><span class="badge badge-gray">Transfer sesuai termin</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">6</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Bukti Potong</h4>
-                <p>Buat dan kirim bukti potong ke vendor.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance (Fira)</span><span class="badge badge-orange">Maks. akhir bulan berikutnya</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num" style="background:var(--accent-green);">7</div></div>
-              <div class="flow-content" style="border-color:var(--accent-green);">
-                <h4>✅ Pencatatan & Arsip</h4>
-                <p>Jurnal dan arsip semua dokumen terkait transaksi.</p>
-                <div class="flow-meta"><span class="badge badge-green">PIC: Finance (Fira)</span></div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       PAGE: SOP INVOICE KELUAR
-  ═══════════════════════════════════════════ -->
-  <div class="page" id="page-sop-invoice-keluar">
-    <div class="page-inner">
-      <div class="section-header">
-        <div class="section-tag">SOP Finance</div>
-        <h2>SOP Invoice Keluar</h2>
-        <p>Prosedur pembuatan dan pengiriman invoice kepada sekolah, brand, dan lembaga mitra secara akurat dan tepat waktu.</p>
-      </div>
-
-      <div class="alert alert-info">
-        <div class="alert-icon">📋</div>
-        <div class="alert-text">
-          <strong>Dokumen yang Dibutuhkan:</strong>
-          Kontrak MOU/SPK · Periode penagihan · Termin pembayaran · NPWP (badan usaha) · Jumlah siswa aktif (untuk invoice bulanan).
-        </div>
-      </div>
-
-      <div class="alert alert-warn">
-        <div class="alert-icon">📅</div>
-        <div class="alert-text">
-          <strong>Follow-up Pembayaran:</strong> Dilakukan H-7 sebelum jatuh tempo, tepat di hari jatuh tempo, dan H+7 jika belum dibayar.
-        </div>
-      </div>
-
-      <div class="flowchart-wrapper">
-        <div class="flowchart-header">
-          <span style="font-size:18px;">📤</span>
-          <h3>Alur Invoice Keluar</h3>
-          <span class="fh-sub">8 langkah</span>
-        </div>
-        <div class="flowchart-body">
-          <div class="flow">
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>MOU Diterima</h4>
-                <p>Finance menerima dasar penagihan sesuai yang tercantum pada MOU atau SPK.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: HRGA & Finance</span><span class="badge badge-orange">SLA: Maks. 1 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Verifikasi Data Tagihan</h4>
-                <p>Finance memeriksa kelengkapan dokumen, periode penagihan, termin pembayaran, harga per siswa (jika berlaku), dan data dari pihak sekolah/brand.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">SLA: Maks. 1 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pembuatan Invoice</h4>
-                <p>Untuk skema bulanan, Finance menghitung nilai tagihan berdasarkan jumlah siswa aktif dan tarif berlaku, lalu membuat invoice sesuai termin MOU.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">SLA: Maks. 1 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Review & Approval</h4>
-                <p>Finance, User, dan COO melakukan pengecekan akhir atas nominal, periode layanan, termin, dan informasi penagihan. Invoice diproses tanda tangan digital via Privy.</p>
-                <div class="flow-meta"><span class="badge badge-purple">PIC: COO, Finance, User</span><span class="badge badge-orange">SLA: Maks. 2 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">5</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pengiriman Invoice</h4>
-                <p>Invoice yang telah ditandatangani dikirim kepada pihak sekolah/brand/lembaga terkait.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance/User</span><span class="badge badge-orange">Maks. 1 hari kerja setelah TTD</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">6</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Monitoring & Konfirmasi Pembayaran</h4>
-                <p>Finance melakukan monitoring berdasarkan jatuh tempo. Follow up: H-7 → hari jatuh tempo → H+7 jika belum dibayar.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">Follow up H-7/jatuh tempo/H+7</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">7</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pembuatan & Pengiriman Receipt</h4>
-                <p>User request receipt ke Finance via ClickUp. Finance membuat receipt berdasarkan pembayaran diterima, diproses TTD digital via Privy. User mengirimkan ke pihak terkait.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance/User</span><span class="badge badge-orange">Maks. 3 hari kerja setelah dana diterima</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num" style="background:var(--accent-green);">8</div></div>
-              <div class="flow-content" style="border-color:var(--accent-green);">
-                <h4>✅ Pengarsipan Dokumen</h4>
-                <p>Seluruh dokumen invoice, receipt, bukti pembayaran, dan dokumen pendukung diarsipkan secara digital.</p>
-                <div class="flow-meta"><span class="badge badge-green">PIC: Finance</span></div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       PAGE: SOP REIMBURSE KACAMATA
-  ═══════════════════════════════════════════ -->
-  <div class="page" id="page-sop-reimburse-kacamata">
-    <div class="page-inner">
-      <div class="section-header">
-        <div class="section-tag">SOP Finance</div>
-        <h2>SOP Reimburse Kacamata</h2>
-        <p>Fasilitas penggantian biaya pembelian kacamata bagi karyawan tetap sesuai ketentuan perusahaan kecuali freelancer dan intern.</p>
-      </div>
-
-      <!-- STAT CARDS -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:20px;">
-        <div style="background:var(--blue-pale);border:1px solid var(--blue-light);border-radius:var(--radius);padding:16px;text-align:center;">
-          <div style="font-family:var(--font-body);font-size:28px;font-weight:900;color:var(--blue-primary);">Rp 1 jt</div>
-          <div style="font-size:12px;font-weight:700;color:var(--gray-600);">Limit per tahun</div>
-        </div>
-        <div style="background:var(--blue-pale);border:1px solid var(--blue-light);border-radius:var(--radius);padding:16px;text-align:center;">
-          <div style="font-family:var(--font-body);font-size:28px;font-weight:900;color:var(--blue-primary);">1×</div>
-          <div style="font-size:12px;font-weight:700;color:var(--gray-600);">Klaim per tahun kalender</div>
-        </div>
-        <div style="background:var(--blue-pale);border:1px solid var(--blue-light);border-radius:var(--radius);padding:16px;text-align:center;">
-          <div style="font-family:var(--font-body);font-size:28px;font-weight:900;color:var(--blue-primary);">30</div>
-          <div style="font-size:12px;font-weight:700;color:var(--gray-600);">Hari maks. pengajuan</div>
-          <div style="font-size:11px;color:var(--gray-500);">sejak tanggal invoice</div>
-        </div>
-        <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:var(--radius);padding:16px;text-align:center;">
-          <div style="font-family:var(--font-body);font-size:14px;font-weight:900;color:#92400e;">3 karyawan</div>
-          <div style="font-size:12px;font-weight:700;color:#92400e;">Limit per bulan</div>
-          <div style="font-size:11px;color:#a16207;">Cek slot dengan PIC dulu</div>
-        </div>
-      </div>
-
-      <div style="background:#fef9c3;border:1px solid #fde68a;border-radius:var(--radius);padding:12px 16px;margin-bottom:20px;font-size:13px;color:#713f12;">
-        <strong>📅 Tahun Berjalan:</strong> 1 Juni 2026 – 31 Mei 2027
-      </div>
-
-      <!-- SYARAT -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:20px;">
-        <div class="links-section" style="margin-bottom:0;">
-          <h3>Yang Bisa Diklaim</h3>
-          <div style="font-size:13px;color:var(--gray-600);line-height:1.9;">
-            <p>👓 Kacamata minus</p>
-            <p>👓 Kacamata plus</p>
-            <p>👓 Kacamata silinder</p>            
-          </div>
-        </div>
-        <div class="links-section" style="margin-bottom:0;">
-          <h3>Yang Tidak Bisa Diklaim</h3>
-          <div style="font-size:13px;color:var(--gray-600);line-height:1.9;">
-            <p>🚫 Kacamata fashion/non-medis</p>
-            <p>🚫 Soft lens (medis/non-medis)</p>
-            <p>🚫 Sunglasses (kecuali ada lensa koreksi sesuai resep dokter)</p>
-            <p>🚫 Aksesoris kacamata</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- DOKUMEN -->
-      <div class="links-section" style="margin-bottom:20px;">
-        <h3>Dokumen yang Dibutuhkan</h3>
-        <div style="font-size:13px;color:var(--gray-600);line-height:1.9;">
-          <p>📋 Form Reimburse Kacamata (cetak, TTD karyawan + COO)</p>
-          <p>🧾 Invoice pembelian asli dari optik (nama toko, tanggal, nominal)</p>
-          <p>🏦 Struk pembayaran dari mesin EDC bank/Mobile Banking</p>
-          <p>🩺 Resep dokter mata atau hasil pemeriksaan mata terbaru</p>
-        </div>
-      </div>
-
-      <!-- FLOWCHART -->
-      <div class="flowchart-wrapper">
-        <div class="flowchart-header">
-          <span style="font-size:18px;">👓</span>
-          <h3>Alur Reimburse Kacamata</h3>
-          <span class="fh-sub">7 langkah · SLA total ~9 hari kerja</span>
-        </div>
-        <div class="flowchart-body">
-          <div class="flow">
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pemeriksaan Mata & Pembelian Kacamata</h4>
-                <p>Karyawan melakukan pemeriksaan mata dan pembelian kacamata di optik atau fasilitas kesehatan yang sah. Cek ketersediaan slot klaim ke PIC terlebih dahulu (maks. 3 karyawan/bulan).</p>
-                <div class="flow-meta"><span class="badge badge-gray">PIC: Karyawan</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pengumpulan & Submit Dokumen</h4>
-                <p>Karyawan menyiapkan dokumen, mengisi dan menandatangani lembar pengajuan reimburse kacamata, lalu mengirimkan semua dokumen pendukung melalui form yang tersedia.</p>
-                <div class="flow-meta"><span class="badge badge-gray">PIC: Karyawan</span><span class="badge badge-orange">Maks. 30 hari sejak pembelian</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Verifikasi Dokumen</h4>
-                <p>HRGA memeriksa kelengkapan dokumen dan memastikan karyawan belum menggunakan fasilitas reimburse kacamata di tahun berjalan.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: HRGA</span><span class="badge badge-orange">SLA: 2 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Approval COO</h4>
-                <p>COO memberikan persetujuan sesuai otorisasi yang berlaku.</p>
-                <div class="flow-meta"><span class="badge badge-purple">PIC: COO</span><span class="badge badge-orange">SLA: 2 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">5</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Verifikasi Finance</h4>
-                <p>Finance memverifikasi nominal reimburse sesuai limit (Rp 1.000.000) dan kebijakan perusahaan. Selisih di atas limit menjadi tanggungan karyawan.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">SLA: 2 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num">6</div><div class="flow-line"></div></div>
-              <div class="flow-content">
-                <h4>Pembayaran Reimburse</h4>
-                <p>Finance memproses pembayaran ke rekening karyawan via Monit (agar bisa menyertakan bukti pendukung).</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">SLA: 2 hari kerja</span></div>
-              </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num" style="background:var(--accent-green);">7</div></div>
-              <div class="flow-content" style="border-color:var(--accent-green);">
-                <h4>✅ Arsip Dokumen</h4>
-                <p>Dokumen reimburse disimpan sebagai arsip perusahaan.</p>
-                <div class="flow-meta"><span class="badge badge-green">PIC: Finance & HRGA</span><span class="badge badge-orange">SLA: 1 hari kerja</span></div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-
-      <div class="alert alert-warn">
-        <div class="alert-icon">⚠️</div>
-        <div class="alert-text"><strong>Perlu diperhatikan:</strong> Limit Rp 1.000.000 tidak dapat diakumulasikan atau diuangkan jika tidak digunakan. Jika sudah pernah klaim di tahun berjalan, pengajuan berikutnya baru bisa dilakukan di tahun kalender berikutnya.</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       PAGE: SOP PAYROLL
-  ═══════════════════════════════════════════ -->
-  <div class="page" id="page-sop-payroll">
-    <div class="page-inner">
-      <div class="section-header">
-        <div class="section-tag">SOP Finance</div>
-        <h2>SOP Payroll</h2>
-        <p>Informasi gaji, cut-off, dan komponen lembur yang perlu diketahui semua karyawan.</p>
-      </div>
-
-      <div class="alert alert-info">
-        <div class="alert-icon">ℹ️</div>
-        <div class="alert-text">Detail alur proses payroll (perhitungan, slip gaji, pencatatan akuntansi) dikelola oleh tim HR dan Finance.</div>
-      </div>
-
-      <!-- CUT OFF BOX -->
-      <div style="background:var(--gray-900);border-radius:var(--radius-lg);padding:32px;margin-bottom:24px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:-20px;right:-20px;width:200px;height:200px;background:radial-gradient(circle,rgba(66,178,252,0.15) 0%,transparent 70%);border-radius:50%;"></div>
-        <div style="position:relative;z-index:1;">
-          <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue-primary);margin-bottom:12px;">📅 Cut-off Gaji</div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;">
-            <div>
-              <div style="font-size:12px;color:var(--gray-400);margin-bottom:4px;">Periode Perhitungan</div>
-              <div style="font-family:var(--font-body);font-size:22px;font-weight:900;color:white;">Tanggal 21 → 20</div>
-              <div style="font-size:12px;color:var(--gray-500);margin-top:2px;">Bulan berjalan s/d bulan berikutnya</div>
-            </div>
-            <div>
-              <div style="font-size:12px;color:var(--gray-400);margin-bottom:4px;">Gaji Dirilis</div>
-              <div style="font-family:var(--font-body);font-size:22px;font-weight:900;color:var(--blue-primary);">Tanggal 24/25</div>
-              <div style="font-size:12px;color:var(--gray-500);margin-top:2px;">Setiap bulan</div>
-            </div>
-            <div>
-              <div style="font-size:12px;color:var(--gray-400);margin-bottom:4px;">Penting!</div>
-              <div style="font-size:13px;color:var(--gray-300);line-height:1.5;">Data lembur setelah tanggal 20 akan masuk ke periode <strong style="color:white;">bulan berikutnya</strong></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- DEADLINE SUBMIT -->
-      <div class="links-section" style="margin-bottom:20px;">
-        <h3>Yang Perlu Disubmit Sebelum Tanggal 20 setiap bulannya</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;">
-          <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;display:flex;gap:12px;align-items:flex-start;">
-            <div style="background:#fef3c7;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">⏱️</div>
-            <div>
-              <div style="font-size:13px;font-weight:700;color:var(--gray-900);margin-bottom:3px;">Form Lembur</div>
-              <div style="font-size:12px;color:var(--gray-500);line-height:1.5;margin-bottom:8px;">Submit oleh Project Owner/User sebelum tanggal 20. Data setelah tanggal 20 masuk periode berikutnya.</div>
-              <a href="https://docs.google.com/spreadsheets/d/1narVdfTAlVaUZRjhv4wz2XJ4hYWJhSMEYWfF0q84Ku0/edit?usp=sharing" target="_blank" style="font-size:12px;font-weight:700;color:var(--blue-dark);text-decoration:none;">→ Buka Form Lembur</a>
-            </div>
-          </div>
-          <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;display:flex;gap:12px;align-items:flex-start;">
-            <div style="background:#dcfce7;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🎯</div>
-            <div>
-              <div style="font-size:13px;font-weight:700;color:var(--gray-900);margin-bottom:3px;">Form Target Freelance</div>
-              <div style="font-size:12px;color:var(--gray-500);line-height:1.5;">Submit laporan pencapaian target freelance oleh User Owner sebelum tanggal 20. Jadi dasar perhitungan gaji freelance project.</div>
-            </div>
-          </div>
-        </div>
-        <div style="margin-top:10px;padding:10px 14px;background:#fff7ed;border-radius:8px;border-left:3px solid var(--accent-orange);font-size:12px;color:#92400e;">
-          <strong>⚠️ PIC: User/Project Owner.</strong> Data yang tidak disubmit sebelum tanggal 20 akan diproses pada periode bulan berikutnya.
-        </div>
-      </div>
-
-      <!-- KOMPONEN GAJI -->
-      <div class="links-section" style="margin-bottom:20px;">
-        <h3>Komponen Gaji</h3>
-        <p style="font-size:12.5px;color:var(--gray-500);margin-bottom:14px;">Periode perhitungan: tanggal 21 bulan berjalan s/d tanggal 20 bulan berikutnya</p>
-        <table class="info-table">
-          <thead>
-            <tr><th>Komponen</th><th>Keterangan</th><th>Jenis</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Gaji Pokok</strong></td>
-              <td>Bulanan/prorata sesuai masa kerja dalam periode</td>
-              <td><span class="badge badge-green">+ Penghasilan</span></td>
-            </tr>
-            <tr>
-              <td><strong>Lembur</strong></td>
-              <td>Dihitung berdasarkan form lembur yang disubmit (lihat tabel di bawah)</td>
-              <td><span class="badge badge-green">+ Penghasilan</span></td>
-            </tr>
-            <tr>
-              <td><strong>Potongan BPJS Ketenagakerjaan (JHT)</strong></td>
-              <td>Jaminan Hari Tua</td>
-              <td><span class="badge badge-red">− 2%</span></td>
-            </tr>
-            <tr>
-              <td><strong>Potongan BPJS Kesehatan</strong></td>
-              <td>Jaminan kesehatan karyawan</td>
-              <td><span class="badge badge-red">− 1%</span></td>
-            </tr>
-            <tr>
-              <td><strong>Potongan Jaminan Pensiun</strong></td>
-              <td>Jaminan Pensiun BPJS Ketenagakerjaan</td>
-              <td><span class="badge badge-red">− 1%</span></td>
-            </tr>
-          </tbody>
-        </table>
-        <div style="margin-top:10px;padding:10px 14px;background:#f0fdf4;border-radius:8px;border-left:3px solid var(--accent-green);font-size:12px;color:#166534;">
-          <strong>📧 Slip Gaji & Bukti Potong</strong> akan dikirimkan ke masing-masing email karyawan setiap bulan (tanggal 24–25).
-        </div>
-      </div>
-
-      <!-- LEMBUR TABLE -->
-      <div class="links-section">
-        <h3>Rate Lembur (ManPower)</h3>
-        <table class="info-table">
-          <thead>
-            <tr><th>Jenis Lembur</th><th>Ketentuan</th><th>Rate</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Weekend Online</td><td>Min. 2 jam</td><td><span class="badge badge-blue">Rp 50.000</span></td></tr>
-            <tr><td>Weekend Offline</td><td>Full day</td><td><span class="badge badge-blue">Rp 150.000</span></td></tr>
-            <tr><td>Weekend Offline</td><td>Setengah hari</td><td><span class="badge badge-blue">Rp 75.000</span></td></tr>
-            <tr><td>Weekend CS</td><td>Min. 4 jam</td><td><span class="badge badge-blue">Rp 62.500/hari</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════
-       PAGE: SOP CUTI
-  ═══════════════════════════════════════════ -->
-  <div class="page" id="page-sop-cuti">
-    <div class="page-inner">
-      <div class="section-header">
-        <div class="section-tag">SOP HRGA</div>
-        <h2>SOP Cuti Karyawan</h2>
-        <p>Kebijakan dan prosedur cuti Smartick Indonesia. Berlaku efektif sejak 25 Februari 2026 untuk seluruh karyawan PKWT dan PKWTT.</p>
-      </div>
-
-      <div class="alert alert-info">
-        <div class="alert-icon">📊</div>
-        <div class="alert-text"><strong>Cek Sisa Cuti Kamu</strong>Akses spreadsheet berikut untuk melihat saldo cuti terkini: <a href="https://docs.google.com/spreadsheets/d/1LbjGs7dCP97Oa0ymLx71f4y0rL-DX7zssE8TOGp7-Yk/edit?usp=sharing" target="_blank" style="color:var(--blue-dark);font-weight:600;">→ Buka Tracker Saldo Cuti</a></div>
-      </div>
-
-      <!-- CUTI TAHUNAN -->
-      <div class="links-section" style="margin-bottom:20px;">
-        <h3>Cuti Tahunan</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:16px;">
-          <div style="background:var(--blue-pale);border:1px solid var(--blue-light);border-radius:var(--radius);padding:16px;text-align:center;">
-            <div style="font-family:var(--font-body);font-size:36px;font-weight:900;color:var(--blue-primary);">12</div>
-            <div style="font-size:12px;font-weight:700;color:var(--gray-600);">Hari per tahun</div>
-          </div>
-          <div style="background:var(--blue-pale);border:1px solid var(--blue-light);border-radius:var(--radius);padding:16px;text-align:center;">
-            <div style="font-family:var(--font-body);font-size:36px;font-weight:900;color:var(--blue-primary);">1</div>
-            <div style="font-size:12px;font-weight:700;color:var(--gray-600);">Hari akumulasi/bulan</div>
-            <div style="font-size:11px;color:var(--gray-500);">di tahun pertama</div>
-          </div>
-          <div style="background:var(--blue-pale);border:1px solid var(--blue-light);border-radius:var(--radius);padding:16px;text-align:center;">
-            <div style="font-family:var(--font-body);font-size:36px;font-weight:900;color:var(--blue-primary);">5</div>
-            <div style="font-size:12px;font-weight:700;color:var(--gray-600);">Hari maks. berturut</div>
-            <div style="font-size:11px;color:var(--gray-500);">per satu kali pengajuan</div>
-          </div>
-          <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:var(--radius);padding:16px;text-align:center;">
-            <div style="font-family:var(--font-body);font-size:36px;font-weight:900;color:#92400e;">31 Mar</div>
-            <div style="font-size:12px;font-weight:700;color:#92400e;">Batas carry-over</div>
-            <div style="font-size:11px;color:#a16207;">Sisa cuti hangus setelah tanggal ini</div>
-          </div>
-        </div>
-        <div class="alert alert-tip" style="margin-bottom:0;">
-          <div class="alert-icon">💡</div>
-          <div class="alert-text">Sisa cuti tahunan bisa dibawa ke tahun berikutnya (carry-over), tapi harus diambil sebelum 31 Maret. Cuti >5 hari bisa diajukan dengan alasan jelas dan persetujuan Lead.</div>
-        </div>
-      </div>
-
-      <!-- CUTI KHUSUS -->
-      <div class="links-section" style="margin-bottom:20px;">
-        <h3>Cuti Khusus</h3>
-        <table class="info-table">
-          <thead>
-            <tr><th>Jenis Cuti</th><th>Durasi</th><th>Bukti</th><th>Pengajuan</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Menikah</td><td><span class="badge badge-blue">3 hari</span></td><td>Undangan/Akta</td><td>≥30 hari sebelum</td></tr>
-            <tr><td>Menikahkan Anak</td><td><span class="badge badge-blue">2 hari</span></td><td>Undangan</td><td>≥7 hari sebelum</td></tr>
-            <tr><td>Mengkhitankan Anak</td><td><span class="badge badge-blue">2 hari</span></td><td>Undangan/Medis</td><td>≥7 hari sebelum</td></tr>
-            <tr><td>Membaptiskan Anak</td><td><span class="badge badge-blue">2 hari</span></td><td>Undangan</td><td>≥7 hari sebelum</td></tr>
-            <tr><td>Istri Melahirkan/Keguguran</td><td><span class="badge badge-blue">2 hari</span></td><td>Surat dokter</td><td>≥7 hari sebelum</td></tr>
-            <tr><td>Kematian Keluarga Inti</td><td><span class="badge badge-blue">2 hari</span></td><td>—</td><td>Secepatnya</td></tr>
-            <tr><td>Kematian Keluarga Serumah</td><td><span class="badge badge-blue">1 hari</span></td><td>—</td><td>Secepatnya</td></tr>
-            <tr><td>Cuti Haid</td><td><span class="badge badge-blue">2 hari</span></td><td>—</td><td>—</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- CUTI MELAHIRKAN & SAKIT -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:20px;">
-        <div class="links-section" style="margin-bottom:0;">
-          <h3>Cuti Melahirkan & Keguguran</h3>
-          <div style="font-size:13px;color:var(--gray-600);line-height:1.7;">
-            <p style="margin-bottom:10px;"><strong style="color:var(--gray-900);">Cuti Melahirkan</strong><br>
-            1,5 bulan sebelum + 1,5 bulan setelah melahirkan <span class="badge badge-blue" style="vertical-align:middle;">90 hari</span><br>
-            Wajib pemberitahuan minimal 30 hari sebelum HPL + surat dokter/bidan.</p>
-            <p style="margin-bottom:10px;"><strong style="color:var(--gray-900);">Cuti Keguguran</strong><br>
-            1,5 bulan sesuai keterangan dokter.</p>
-            <p><strong style="color:var(--gray-900);">Cuti Suami</strong><br>
-            2 hari pendampingan saat istri melahirkan atau keguguran.</p>
-          </div>
-        </div>
-
-        <div class="links-section" style="margin-bottom:0;">
-          <h3>Cuti Sakit & Unpaid Leave</h3>
-          <div style="font-size:13px;color:var(--gray-600);line-height:1.7;">
-            <p style="margin-bottom:10px;"><strong style="color:var(--gray-900);">Cuti Sakit ≤3 hari</strong><br>
-            Cukup pemberitahuan kepada Lead. Karyawan wajib tidak bekerja selama cuti sakit.</p>
-            <p style="margin-bottom:10px;"><strong style="color:var(--gray-900);">Cuti Sakit >3 hari</strong><br>
-            Wajib melampirkan surat dokter.</p>
-            <p><strong style="color:var(--gray-900);">Unpaid Leave</strong><br>
-            Diberikan jika saldo cuti tahunan habis, atau ada alasan yang tidak termasuk cuti khusus.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- PRINSIP HYBRID -->
-      <div class="links-section" style="margin-bottom:20px;">
-        <h3>Prinsip Cuti dalam Sistem Hybrid</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;">
-          <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px;">
-            <div style="font-size:18px;margin-bottom:6px;">⚖️</div>
-            <div style="font-size:13px;font-weight:700;color:var(--gray-900);margin-bottom:4px;">WFO = WFA</div>
-            <div style="font-size:12px;color:var(--gray-500);">Cuti berlaku sama di hari WFO maupun WFA.</div>
-          </div>
-          <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px;">
-            <div style="font-size:18px;margin-bottom:6px;">🔇</div>
-            <div style="font-size:13px;font-weight:700;color:var(--gray-900);margin-bottom:4px;">Bebas Meeting</div>
-            <div style="font-size:12px;color:var(--gray-500);">Karyawan yang cuti tidak wajib ikut meeting atau merespons komunikasi kerja.</div>
-          </div>
-          <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px;">
-            <div style="font-size:18px;margin-bottom:6px;">🚫</div>
-            <div style="font-size:13px;font-weight:700;color:var(--gray-900);margin-bottom:4px;">No "Cuti tapi Kerja"</div>
-            <div style="font-size:12px;color:var(--gray-500);">Tidak boleh status "kerja tapi cuti" atau "cuti tapi kerja."</div>
-          </div>
-          <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px;">
-            <div style="font-size:18px;margin-bottom:6px;">½</div>
-            <div style="font-size:13px;font-weight:700;color:var(--gray-900);margin-bottom:4px;">Setengah Hari</div>
-            <div style="font-size:12px;color:var(--gray-500);">Cuti minimal dihitung per setengah hari. Kebutuhan &lt;2 jam bisa pakai izin singkat (persetujuan Lead).</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- PENGAJUAN FLOWCHART -->
-      <div class="flowchart-wrapper" style="margin-bottom:20px;">
-        <div class="flowchart-header">
-          <span style="font-size:18px;">📝</span>
-          <h3>Alur Pengajuan Cuti</h3>
-          <span class="fh-sub">5 langkah</span>
-        </div>
-        <div class="flowchart-body">
-          <div class="flow">
-
-            <div class="flow-step">
+          <ol class="flow">
+            <li class="flow-step">
               <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
               <div class="flow-content">
                 <h4>Ajukan ke Lead</h4>
-                <p>Karyawan mengajukan cuti kepada Lead terlebih dahulu.</p>
+                <p>Sampaikan rencana cuti ke Lead dulu.</p>
                 <div class="flow-meta">
-                  <span class="badge badge-orange">≤2 hari → min. H-3</span>
-                  <span class="badge badge-orange">≥2 hari → min. H-7</span>
-                  <span class="badge badge-red">Duka/Sakit → secepatnya</span>
+                  <span class="badge badge-orange">1–2 hari: min. H-3</span>
+                  <span class="badge badge-orange">3 hari ke atas: min. H-7</span>
+                  <span class="badge badge-red">Duka/sakit: secepatnya</span>
                 </div>
               </div>
-            </div>
-
-            <div class="flow-step">
+            </li>
+            <li class="flow-step">
               <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
               <div class="flow-content">
-                <h4>Evaluasi oleh Lead</h4>
-                <p>Lead mengevaluasi beban kerja dan kebutuhan tim sebelum memberikan keputusan.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Lead/Supervisor</span></div>
+                <h4>Lead mengevaluasi</h4>
+                <p>Lead mempertimbangkan beban kerja dan kebutuhan tim.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Lead</span></div>
               </div>
-            </div>
-
-            <div class="flow-step">
+            </li>
+            <li class="flow-step">
               <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
               <div class="flow-content">
-                <h4>Disetujui atau Ditolak</h4>
-                <p>Lead menyetujui atau menolak pengajuan cuti. Jika ditolak, karyawan tidak boleh tetap cuti.</p>
-                <div class="flow-meta"><span class="badge badge-green">Disetujui → lanjut</span><span class="badge badge-red">Ditolak → tidak bisa cuti</span></div>
+                <h4>Disetujui atau ditolak</h4>
+                <p>Kalau ditolak, kamu tidak boleh tetap mengambil cuti.</p>
+                <div class="flow-meta"><span class="badge badge-green">Disetujui: lanjut</span><span class="badge badge-red">Ditolak: tidak cuti</span></div>
               </div>
-            </div>
-
-            <div class="flow-step">
+            </li>
+            <li class="flow-step">
               <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
               <div class="flow-content">
-                <h4>Input ke ClickUp</h4>
-                <p>Jika disetujui, karyawan menginput pengajuan cuti ke ClickUp.</p>
-                <div class="flow-meta"><span class="badge badge-gray">Platform: ClickUp</span></div>
+                <h4>Input di ClickUp</h4>
+                <p>Setelah disetujui, input pengajuan cuti di ClickUp.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Karyawan</span><span class="badge badge-gray">ClickUp</span></div>
               </div>
-            </div>
-
-            <div class="flow-step">
-              <div class="flow-left"><div class="flow-num" style="background:var(--accent-green);">5</div></div>
-              <div class="flow-content" style="border-color:var(--accent-green);">
-                <h4>✅ HR Catat & Update Saldo</h4>
-                <p>HR mencatat pengajuan dan mengupdate saldo cuti karyawan.</p>
+            </li>
+            <li class="flow-step flow-step--final">
+              <div class="flow-left"><div class="flow-num">5</div></div>
+              <div class="flow-content">
+                <h4>HR mencatat &amp; memperbarui saldo</h4>
+                <p>Saldo terbaru bisa dicek di Tracker Saldo Cuti.</p>
                 <div class="flow-meta"><span class="badge badge-blue">PIC: HR</span></div>
               </div>
-            </div>
-
-          </div>
+            </li>
+          </ol>
         </div>
       </div>
 
-      <!-- PHK / RESIGN -->
-      <div class="links-section" style="margin-bottom:20px;">
-        <h3>Cuti saat Pengunduran Diri/PHK</h3>
-        <div style="font-size:13px;color:var(--gray-600);line-height:1.8;">
-          <p>✅ Sisa cuti tahunan yang diperoleh secara proporsional dapat dibayarkan di payroll terakhir.</p>
-          <p>❌ Carry-over tahun sebelumnya yang tidak diambil sampai 31 Maret → <strong>hangus, tidak dibayarkan.</strong></p>
-          <p>❌ Cuti yang belum menjadi hak (belum proporsional) tidak bisa diuangkan.</p>
-          <p>❌ Pembayaran cuti hanya berlaku jika resign secara baik-baik, bukan akibat pelanggaran.</p>
-          <p>❌ Karyawan dalam masa probation tidak berhak atas pembayaran cuti.</p>
-        </div>
+      <div class="links-section">
+        <h3>Sisa cuti saat resign atau PHK</h3>
+        <ul class="list-check">
+          <li>Sisa cuti tahunan yang sudah menjadi hak (dihitung proporsional) dibayarkan di payroll terakhir.</li>
+        </ul>
+        <ul class="list-cross">
+          <li>Sisa cuti tahun lalu yang tidak diambil sampai 31 Maret hangus dan tidak dibayarkan.</li>
+          <li>Cuti yang belum menjadi hak tidak bisa diuangkan.</li>
+          <li>Pembayaran hanya untuk resign baik-baik, bukan karena pelanggaran.</li>
+          <li>Karyawan dalam masa probation tidak mendapat pembayaran cuti.</li>
+        </ul>
       </div>
 
-      <!-- SANKSI -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:20px;">
-        <div class="links-section" style="margin-bottom:0;">
-          <h3>Penyalahgunaan Cuti</h3>
-          <div style="font-size:13px;color:var(--gray-600);line-height:1.8;">
-            <p>🚫 Cuti tanpa izin</p>
-            <p>🚫 Pemalsuan bukti</p>
-            <p>🚫 Tetap cuti padahal pengajuan ditolak</p>
-            <p>🚫 Tidak melaksanakan handover</p>
-          </div>
+      <div class="grid-2">
+        <div class="links-section">
+          <h3>Termasuk penyalahgunaan cuti</h3>
+          <ul class="list-cross">
+            <li>Cuti tanpa izin</li>
+            <li>Memalsukan bukti</li>
+            <li>Tetap cuti padahal pengajuan ditolak</li>
+            <li>Tidak melakukan handover</li>
+          </ul>
         </div>
-        <div class="links-section" style="margin-bottom:0;">
-          <h3>Sanksi Bertingkat</h3>
-          <div style="font-size:13px;color:var(--gray-600);line-height:1.8;">
-            <p>1️⃣ Teguran lisan</p>
-            <p>2️⃣ Teguran tertulis</p>
-            <p>3️⃣ Pemotongan hak (unpaid)</p>
-            <p>4️⃣ Tindakan disipliner lain sesuai ketentuan perusahaan</p>
-          </div>
+        <div class="links-section">
+          <h3>Sanksi bertingkat</h3>
+          <ol class="list-num">
+            <li>Teguran lisan</li>
+            <li>Teguran tertulis</li>
+            <li>Pemotongan hak (unpaid)</li>
+            <li>Tindakan disiplin lain sesuai ketentuan perusahaan</li>
+          </ol>
         </div>
       </div>
 
       <div class="alert alert-tip">
-        <div class="alert-icon">📅</div>
-        <div class="alert-text"><strong>Company Calendar</strong>Hari libur nasional dan cuti bersama mengikuti SKB Pemerintah. Company Calendar ditetapkan setiap tahun dan sudah dibagikan via email. Penyesuaian internal hanya bisa dilakukan oleh CEO dengan pemberitahuan minimal 7 hari kerja.</div>
+        <div class="alert-text"><strong>Kalender perusahaan</strong>Libur nasional dan cuti bersama mengikuti SKB Pemerintah. Kalender perusahaan ditetapkan tiap tahun dan sudah dibagikan lewat email. Perubahan internal hanya bisa dilakukan CEO, dengan pemberitahuan minimal 7 hari kerja.</div>
       </div>
 
+      <p class="sop-footer">Pemilik SOP: <strong>HRGA</strong> · Pertanyaan soal cuti: tanya Lead kamu atau HR.</p>
     </div>
-  </div>
+  </section>
 
+  <!-- ═══════════════ PAYROLL ═══════════════ -->
+  <section class="page" id="page-payroll" data-title="Payroll &amp; Lembur">
+    <div class="page-inner">
+      <div class="section-header">
+        <div class="section-tag">Finance</div>
+        <h2>Payroll &amp; Lembur</h2>
+        <p>Jadwal gajian, batas submit lembur, komponen gaji, dan tarif lembur.</p>
+      </div>
+
+      <div class="sop-summary">
+        <dl>
+          <div><dt>Periode</dt><dd>Tgl 21 s/d tgl 20 bulan berikutnya</dd></div>
+          <div><dt>Batas submit lembur</dt><dd>Tanggal 20</dd></div>
+          <div><dt>Gajian</dt><dd>Tanggal 24–25</dd></div>
+        </dl>
+        <div class="sop-actions">
+          <a class="btn-action" href="https://docs.google.com/spreadsheets/d/1narVdfTAlVaUZRjhv4wz2XJ4hYWJhSMEYWfF0q84Ku0/edit?usp=sharing" target="_blank" rel="noopener">Buka Form Lembur ↗</a>
+        </div>
+      </div>
+
+      <div class="alert alert-warn">
+        <div class="alert-text"><strong>Lewat tanggal 20 = masuk bulan depan.</strong>Lembur atau target freelance yang disubmit setelah tanggal 20 baru dibayar di periode berikutnya.</div>
+      </div>
+
+      <div class="links-section">
+        <h3>Yang harus disubmit sebelum tanggal 20</h3>
+        <div class="mini-grid mini-grid--wide">
+          <div class="mini-card">
+            <div class="mini-icon">⏱️</div>
+            <h4>Form Lembur</h4>
+            <p>Diisi oleh Project Owner.</p>
+            <a class="mini-link" href="https://docs.google.com/spreadsheets/d/1narVdfTAlVaUZRjhv4wz2XJ4hYWJhSMEYWfF0q84Ku0/edit?usp=sharing" target="_blank" rel="noopener">Buka Form Lembur ↗</a>
+          </div>
+          <div class="mini-card">
+            <div class="mini-icon">🎯</div>
+            <h4>Laporan target freelance</h4>
+            <p>Diisi oleh Project Owner. Jadi dasar perhitungan gaji freelance project.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="links-section">
+        <h3>Komponen gaji</h3>
+        <table class="info-table">
+          <thead><tr><th>Komponen</th><th>Keterangan</th><th>Jenis</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Gaji pokok</strong></td><td>Bulanan, atau prorata sesuai masa kerja dalam periode</td><td><span class="badge badge-green">+ Penghasilan</span></td></tr>
+            <tr><td><strong>Lembur</strong></td><td>Sesuai form lembur yang disubmit (tarif di bawah)</td><td><span class="badge badge-green">+ Penghasilan</span></td></tr>
+            <tr><td><strong>BPJS Ketenagakerjaan: JHT</strong></td><td>Jaminan Hari Tua</td><td><span class="badge badge-red">− 2%</span></td></tr>
+            <tr><td><strong>BPJS Kesehatan</strong></td><td>Jaminan kesehatan karyawan</td><td><span class="badge badge-red">− 1%</span></td></tr>
+            <tr><td><strong>BPJS Ketenagakerjaan: Jaminan Pensiun</strong></td><td>Jaminan Pensiun</td><td><span class="badge badge-red">− 1%</span></td></tr>
+          </tbody>
+        </table>
+        <p class="section-note">Slip gaji dan bukti potong dikirim ke email masing-masing tiap tanggal 24–25.</p>
+      </div>
+
+      <div class="links-section">
+        <h3>Tarif lembur</h3>
+        <table class="info-table">
+          <thead><tr><th>Jenis lembur</th><th>Ketentuan</th><th>Tarif</th></tr></thead>
+          <tbody>
+            <tr><td>Weekend online</td><td>Min. 2 jam</td><td><span class="badge badge-blue">Rp 50.000</span></td></tr>
+            <tr><td>Weekend offline</td><td>Satu hari penuh</td><td><span class="badge badge-blue">Rp 150.000</span></td></tr>
+            <tr><td>Weekend offline</td><td>Setengah hari</td><td><span class="badge badge-blue">Rp 75.000</span></td></tr>
+            <tr><td>Weekend CS</td><td>Min. 4 jam per hari</td><td><span class="badge badge-blue">Rp 62.500/hari</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="sop-footer">Detail perhitungan payroll, slip gaji, dan pencatatan akuntansi dikelola HR dan Finance. Pemilik SOP: <strong>Finance</strong>.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ REIMBURSEMENT ═══════════════ -->
+  <section class="page" id="page-reimbursement" data-title="Reimbursement">
+    <div class="page-inner">
+      <div class="section-header">
+        <div class="section-tag">Finance</div>
+        <h2>Reimbursement</h2>
+        <p>Klaim penggantian biaya yang kamu keluarkan untuk keperluan kerja.</p>
+      </div>
+
+      <div class="sop-summary">
+        <dl>
+          <div><dt>Batas pengajuan</dt><dd>7 hari setelah transaksi</dd></div>
+          <div><dt>Limit</dt><dd>Rp 1.000.000 per transaksi</dd></div>
+          <div><dt>Waktu proses</dt><dd>Maks. 6 hari kerja</dd></div>
+        </dl>
+        <div class="sop-actions">
+          <a class="btn-action" href="https://cash.monitpay.com/login" target="_blank" rel="noopener">Ajukan di Monit ↗</a>
+        </div>
+      </div>
+
+      <div class="alert alert-warn">
+        <div class="alert-text"><strong>Yang tidak bisa diproses</strong>Pengajuan lewat dari 7 hari setelah transaksi, dan pembelian aset.</div>
+      </div>
+
+      <div class="flowchart-wrapper">
+        <div class="flowchart-header">
+          <h3>Alur reimbursement</h3>
+          <span class="fh-sub">4 langkah · maks. 6 hari kerja</span>
+        </div>
+        <div class="flowchart-body">
+          <ol class="flow">
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Ajukan di Monit</h4>
+                <p>Isi tanggal (sesuai invoice), jenis biaya, nominal, deskripsi, dan rekening tujuan, lalu upload invoice/bukti transaksi. Punya beberapa invoice? Gabungkan dalam 1 transaksi dengan jenis biaya terpisah. Tidak ada invoice? Konfirmasi ke Finance dulu.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Karyawan</span><span class="badge badge-orange">Maks. 7 hari setelah transaksi</span><span class="badge badge-red">Maks. Rp 1 juta/transaksi</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Verifikasi &amp; approval</h4>
+                <p>Finance mengecek kebutuhan, kewajaran biaya, dan keabsahan dokumen. Kalau tidak sesuai, pengajuan ditolak.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">Maks. 3 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Pembayaran</h4>
+                <p>Finance mentransfer ke rekening karyawan.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">Maks. 3 hari kerja setelah approval</span></div>
+              </div>
+            </li>
+            <li class="flow-step flow-step--final">
+              <div class="flow-left"><div class="flow-num">4</div></div>
+              <div class="flow-content">
+                <h4>Arsip</h4>
+                <p>Serahkan dokumen fisik (nota/invoice asli) ke Finance untuk diarsipkan.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Karyawan &amp; Finance</span></div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <p class="sop-footer">Pemilik SOP: <strong>Finance</strong> · Untuk kacamata, lihat <a href="#kacamata">Reimbursement Kacamata</a>.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ KACAMATA ═══════════════ -->
+  <section class="page" id="page-kacamata" data-title="Reimbursement Kacamata">
+    <div class="page-inner">
+      <div class="section-header">
+        <div class="section-tag">Finance · HRGA</div>
+        <h2>Reimbursement Kacamata</h2>
+        <p>Penggantian biaya kacamata untuk karyawan tetap. Tidak berlaku untuk freelancer dan intern.</p>
+      </div>
+
+      <div class="sop-summary">
+        <dl>
+          <div><dt>Untuk</dt><dd>Karyawan tetap</dd></div>
+          <div><dt>Periode berjalan</dt><dd>1 Jun 2026 – 31 Mei 2027</dd></div>
+          <div><dt>Waktu proses</dt><dd>± 9 hari kerja</dd></div>
+        </dl>
+        <div class="sop-actions">
+          <a class="btn-action btn-action--secondary" href="https://docs.google.com/document/d/1OiA-2zsmbObkZ6v37htcpxgytlFDMe3tDg6FO3iry1c/edit?usp=sharing" target="_blank" rel="noopener">Lembar pengajuan ↗</a>
+          <a class="btn-action" href="https://forms.gle/h5vcYmLcdfuudBr4A" target="_blank" rel="noopener">Submit dokumen ↗</a>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-value">Rp 1 jt</div><div class="stat-label">limit per periode</div></div>
+        <div class="stat"><div class="stat-value">1×</div><div class="stat-label">klaim per periode</div></div>
+        <div class="stat"><div class="stat-value">30</div><div class="stat-label">hari maks. pengajuan</div><div class="stat-note">sejak tanggal invoice</div></div>
+        <div class="stat stat--warn"><div class="stat-value">3</div><div class="stat-label">karyawan per bulan</div><div class="stat-note">cek sisa slot ke HRGA dulu</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="links-section">
+          <h3>Bisa diklaim</h3>
+          <ul class="list-check">
+            <li>Kacamata minus</li>
+            <li>Kacamata plus</li>
+            <li>Kacamata silinder</li>
+          </ul>
+        </div>
+        <div class="links-section">
+          <h3>Tidak bisa diklaim</h3>
+          <ul class="list-cross">
+            <li>Kacamata fashion/non-medis</li>
+            <li>Soft lens (medis maupun non-medis)</li>
+            <li>Sunglasses, kecuali pakai lensa koreksi sesuai resep dokter</li>
+            <li>Aksesoris kacamata</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="links-section">
+        <h3>Dokumen yang perlu disiapkan</h3>
+        <ol class="list-num">
+          <li>Lembar pengajuan reimbursement kacamata, dicetak dan ditandatangani karyawan dan COO</li>
+          <li>Invoice asli dari optik (nama toko, tanggal, nominal)</li>
+          <li>Struk pembayaran dari mesin EDC atau bukti mobile banking</li>
+          <li>Resep dokter mata atau hasil pemeriksaan mata terbaru</li>
+        </ol>
+      </div>
+
+      <div class="flowchart-wrapper">
+        <div class="flowchart-header">
+          <h3>Alur reimbursement kacamata</h3>
+          <span class="fh-sub">7 langkah · ± 9 hari kerja</span>
+        </div>
+        <div class="flowchart-body">
+          <ol class="flow">
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Cek slot, periksa mata &amp; beli kacamata</h4>
+                <p>Cek dulu ke HRGA apakah slot bulan ini masih ada (maks. 3 karyawan/bulan). Lalu periksa mata dan beli kacamata di optik atau fasilitas kesehatan resmi.</p>
+                <div class="flow-meta"><span class="badge badge-gray">PIC: Karyawan</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Siapkan &amp; submit dokumen</h4>
+                <p>Isi dan tanda tangani lembar pengajuan, lalu kirim semua dokumen lewat form submit.</p>
+                <div class="flow-meta"><span class="badge badge-gray">PIC: Karyawan</span><span class="badge badge-orange">Maks. 30 hari sejak tanggal invoice</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Verifikasi dokumen</h4>
+                <p>HRGA mengecek kelengkapan dokumen dan memastikan kamu belum klaim di periode berjalan.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: HRGA</span><span class="badge badge-orange">2 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Approval COO</h4>
+                <p>COO menyetujui sesuai otorisasi yang berlaku.</p>
+                <div class="flow-meta"><span class="badge badge-purple">PIC: COO</span><span class="badge badge-orange">2 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">5</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Verifikasi Finance</h4>
+                <p>Finance mengecek nominal terhadap limit Rp 1.000.000. Selisih di atas limit ditanggung karyawan.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">2 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">6</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Pembayaran</h4>
+                <p>Finance mentransfer ke rekening karyawan lewat Monit, supaya bukti pendukung ikut tercatat.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">2 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step flow-step--final">
+              <div class="flow-left"><div class="flow-num">7</div></div>
+              <div class="flow-content">
+                <h4>Arsip dokumen</h4>
+                <p>Dokumen disimpan sebagai arsip perusahaan.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance &amp; HRGA</span><span class="badge badge-orange">1 hari kerja</span></div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="alert alert-warn">
+        <div class="alert-text"><strong>Perlu diperhatikan</strong>Limit Rp 1.000.000 tidak bisa diakumulasi atau diuangkan kalau tidak dipakai. Kalau sudah klaim di periode berjalan, klaim berikutnya baru bisa di periode selanjutnya (mulai 1 Juni).</div>
+      </div>
+
+      <p class="sop-footer">Pemilik SOP: <strong>HRGA &amp; Finance</strong> · Cek slot dan pertanyaan: HRGA.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SURAT & DOKUMEN ═══════════════ -->
+  <section class="page" id="page-surat-dokumen" data-title="Surat &amp; Dokumen">
+    <div class="page-inner">
+      <div class="section-header">
+        <div class="section-tag">HRGA</div>
+        <h2>Surat &amp; Dokumen</h2>
+        <p>Cara meminta surat atau dokumen resmi, dari request sampai dikirim ke tujuan.</p>
+      </div>
+
+      <div class="sop-summary">
+        <dl>
+          <div><dt>Untuk</dt><dd>Semua karyawan</dd></div>
+          <div><dt>Request lewat</dt><dd>ClickUp</dd></div>
+          <div><dt>Dibuat oleh</dt><dd>Septi (HRGA)</dd></div>
+        </dl>
+        <div class="sop-actions">
+          <a class="btn-action" href="https://app.clickup.com/90181448152/v/li/901810786646" target="_blank" rel="noopener">Request di ClickUp ↗</a>
+        </div>
+      </div>
+
+      <div class="alert alert-info">
+        <div class="alert-text"><strong>Isi request selengkap mungkin</strong>Data yang kurang bikin dokumen tertunda. Daftar yang perlu diisi ada di langkah 1.</div>
+      </div>
+
+      <div class="links-section">
+        <h3>Jenis dokumen</h3>
+        <table class="info-table">
+          <thead><tr><th>No.</th><th>Jenis surat</th><th>SOP terkait</th></tr></thead>
+          <tbody>
+            <tr><td>1–5</td><td>Surat Penawaran Kerja, Kontrak, SPK Freelance, SPK Intern, SPK KOL</td><td><span class="badge badge-blue">SOP Hiring</span></td></tr>
+            <tr><td>6–7</td><td>Surat Penawaran Kerja Sama (proposal), Perjanjian Kerja Sama</td><td><span class="badge badge-purple">SOP BD &amp; Partnerships</span></td></tr>
+            <tr><td>8–10</td><td>Surat Pernyataan, Surat Kuasa, Surat Permohonan</td><td><span class="badge badge-gray">Umum</span></td></tr>
+            <tr><td>11–13</td><td>Bukti Pembayaran, Invoice, Referensi Pajak</td><td><span class="badge badge-green">SOP Finance</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="links-section">
+        <h3>Siapa yang menandatangani?</h3>
+        <table class="info-table">
+          <thead><tr><th>Jenis dokumen</th><th>Penandatangan</th></tr></thead>
+          <tbody>
+            <tr><td>Dokumen untuk divisi tertentu</td><td>Lead divisi masing-masing</td></tr>
+            <tr><td>Dokumen atas nama perusahaan</td><td>Bu Galih</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flowchart-wrapper">
+        <div class="flowchart-header">
+          <h3>Alur surat &amp; dokumen</h3>
+          <span class="fh-sub">5 langkah</span>
+        </div>
+        <div class="flowchart-body">
+          <ol class="flow">
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Request di ClickUp</h4>
+                <p>Buat task berisi: (1) jenis surat, (2) institusi tujuan, (3) nama penerima, (4) detail isi surat, (5) target tanggal kirim.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Pengaju</span><span class="badge badge-gray">ClickUp</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Pembuatan dokumen</h4>
+                <p>Dokumen dibuat sesuai data request, mengikuti SLA tiap jenis surat.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Septi (HRGA)</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Approval &amp; tanda tangan</h4>
+                <p>Ditandatangani lewat Privy atau tanda tangan basah, oleh penandatangan sesuai tabel di atas.</p>
+                <div class="flow-meta"><span class="badge badge-purple">PIC: Penandatangan</span><span class="badge badge-orange">1–2 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Diserahkan ke pengaju</h4>
+                <p>Dokumen jadi dikirim balik lewat task ClickUp yang sama.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Septi (HRGA)</span><span class="badge badge-orange">1 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step flow-step--final">
+              <div class="flow-left"><div class="flow-num">5</div></div>
+              <div class="flow-content">
+                <h4>Pengiriman ke tujuan</h4>
+                <p>Dikirim oleh pengaju atau HRGA, sesuai kesepakatan. Kalau HRGA yang kirim, sertakan email pengirim, isi email, dan alamat tujuan.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Pengaju/HRGA</span><span class="badge badge-orange">1–7 hari</span></div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <p class="sop-footer">Pemilik SOP: <strong>HRGA</strong> · Pertanyaan: Septi (HRGA).</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ REFUND ═══════════════ -->
+  <section class="page" id="page-refund" data-title="Refund Pelanggan">
+    <div class="page-inner">
+      <div class="section-header">
+        <div class="section-tag">Finance</div>
+        <h2>Refund Pelanggan</h2>
+        <p>Pengembalian dana langganan pelanggan yang akurat, transparan, dan tepat waktu.</p>
+      </div>
+
+      <div class="sop-summary">
+        <dl>
+          <div><dt>Untuk</dt><dd>Tim CS &amp; Finance</dd></div>
+          <div><dt>Waktu proses</dt><dd>Maks. 3 hari kerja</dd></div>
+          <div><dt>Jam proses</dt><dd>09.00–17.00</dd></div>
+        </dl>
+        <div class="sop-actions">
+          <a class="btn-action" href="https://docs.google.com/spreadsheets/d/1wepLNmngTNPC8XERKWS1U4Bk4cbvlonDE6PBjrFDc50/edit?usp=sharing" target="_blank" rel="noopener">Buka Form Refund ↗</a>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="alert alert-tip">
+          <div class="alert-text"><strong>Bisa refund</strong>Pelanggan terdaftar dengan langganan aktif (termasuk langganan 1 tahun), atau yang tidak sengaja transfer tanpa memakai layanan apa pun.</div>
+        </div>
+        <div class="alert alert-warn">
+          <div class="alert-text"><strong>Tidak bisa refund (kecuali ada pertimbangan khusus)</strong>Kontrak sudah habis · pembeli buku · peserta Live Class · penerima diskon 70% ke atas.</div>
+        </div>
+      </div>
+
+      <div class="flowchart-wrapper">
+        <div class="flowchart-header">
+          <h3>Alur refund</h3>
+          <span class="fh-sub">6 langkah · maks. 3 hari kerja</span>
+        </div>
+        <div class="flowchart-body">
+          <ol class="flow">
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Terima permintaan</h4>
+                <p>CS memastikan syarat terpenuhi, lalu mengirim template data via WA: nama pelanggan/anak, email Smartick, paket langganan, alasan refund, nominal, dan rekening tujuan. Kalau alasannya tidak melanjutkan langganan, tambahkan tanggal kontrak.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Tim CS</span><span class="badge badge-gray">09.00–17.00</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Validasi awal</h4>
+                <p>Cek status langganan dan riwayat pembayaran lewat WA atau email dari Xendit. Kalau tidak sesuai, permintaan ditolak.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Tim CS</span><span class="badge badge-orange">60 menit</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Ajukan di ClickUp</h4>
+                <p>CS melampirkan Form Refund di ClickUp.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Tim CS</span><span class="badge badge-orange">Maks. 1 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Hitung &amp; approval Finance</h4>
+                <p>Finance menghitung nominal refund (prorata, masa pemakaian, biaya admin) dan mengecek kelengkapan data. Kalau tidak sesuai, dikembalikan ke CS.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Fira (Finance)</span><span class="badge badge-orange">Maks. 1 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">5</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Ajukan pembayaran di Monit</h4>
+                <p>Finance membuat pengajuan di Monit dengan lampiran Form Refund dan perhitungannya. Pembayaran diproses H+1 dari tanggal pengajuan.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">1 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step flow-step--final">
+              <div class="flow-left"><div class="flow-num">6</div></div>
+              <div class="flow-content">
+                <h4>Release &amp; konfirmasi</h4>
+                <p>COO me-release refund. Finance mengirim bukti transfer ke CS untuk diteruskan ke pelanggan.</p>
+                <div class="flow-meta"><span class="badge badge-purple">Release: COO</span><span class="badge badge-green">Konfirmasi: segera</span></div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <p class="sop-footer">Pemilik SOP: <strong>Finance</strong> · Pertanyaan: Fira (Finance).</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ PROCUREMENT ═══════════════ -->
+  <section class="page" id="page-procurement" data-title="Procurement">
+    <div class="page-inner">
+      <div class="section-header">
+        <div class="section-tag">Finance · HRGA</div>
+        <h2>Procurement</h2>
+        <p>Pengadaan barang dan jasa yang efisien, transparan, dan akuntabel. Berjalan dalam siklus bulanan.</p>
+      </div>
+
+      <div class="sop-summary">
+        <dl>
+          <div><dt>Untuk</dt><dd>Lead divisi, Tim GA, Finance</dd></div>
+          <div><dt>Siklus</dt><dd>Bulanan</dd></div>
+          <div><dt>Pembelian oleh</dt><dd>Tim GA (kartu HRGA)</dd></div>
+        </dl>
+        <div class="sop-actions">
+          <a class="btn-action" href="https://docs.google.com/spreadsheets/d/1ahB-zjiLALdOb0UlmjAZHxh4e8p2dwCxOJRdMGMhwV4/edit?usp=sharing" target="_blank" rel="noopener">Spreadsheet Procurement ↗</a>
+        </div>
+      </div>
+
+      <div class="links-section">
+        <h3>Kalender siklus</h3>
+        <ol class="timeline">
+          <li><span class="date-chip">Tgl 20</span><span>Budget bulan depan dikunci</span><small>bulan sebelumnya</small></li>
+          <li><span class="date-chip">Tgl 28–30</span><span>Rencana pengeluaran disetujui</span><small>akhir bulan sebelumnya</small></li>
+          <li><span class="date-chip">Tgl 1</span><span>Top up Monit</span><small>bulan berjalan</small></li>
+          <li><span class="date-chip">Tgl 15</span><span>Rekap &amp; audit</span><small>bulan berikutnya</small></li>
+        </ol>
+      </div>
+
+      <div class="flowchart-wrapper">
+        <div class="flowchart-header">
+          <h3>Alur procurement</h3>
+          <span class="fh-sub">7 langkah · bulanan</span>
+        </div>
+        <div class="flowchart-body">
+          <ol class="flow">
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Tetapkan budget</h4>
+                <p>Finance dan COO menetapkan budget bulanan.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: COO &amp; Finance</span><span class="badge badge-orange">Tgl 20 bulan sebelumnya</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Susun rencana pengeluaran</h4>
+                <p>Tiap Lead menerima pos budget divisinya, lalu menyusun rencana pengeluaran (biaya rutin + project). Kalau melebihi budget, perlu approval COO dan CEO.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: COO, CMO, Head of Engineering</span><span class="badge badge-orange">Tgl 28–30 bulan sebelumnya</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Top up Monit</h4>
+                <p>Saldo Monit diisi sesuai budget bulan itu, lalu dibagi ke akun/kartu sesuai kebutuhan transaksi.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">Tgl 1 bulan berjalan</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Procurement request</h4>
+                <p>HRGA dan Finance meeting budgeting dengan tiap divisi, lalu rencana pembelian disubmit di Spreadsheet Procurement.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: HRGA &amp; Finance</span><span class="badge badge-gray">Spreadsheet Procurement</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">5</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Cari &amp; konfirmasi vendor</h4>
+                <p>Tim GA mencari vendor/toko yang sesuai.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Tim GA</span><span class="badge badge-orange">Maks. 7 hari (vendor baru: maks. 1 bulan)</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">6</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Pembelian</h4>
+                <p>Tim GA membeli dengan kartu HRGA. Kalau budget kurang, penambahan dana perlu approval COO dan CEO.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Tim GA</span><span class="badge badge-gray">Kartu HRGA</span></div>
+              </div>
+            </li>
+            <li class="flow-step flow-step--final">
+              <div class="flow-left"><div class="flow-num">7</div></div>
+              <div class="flow-content">
+                <h4>Rekap &amp; audit</h4>
+                <p>Finance merekap transaksi akhir bulan. COO dan Finance mengevaluasi pos anggaran.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance &amp; COO</span><span class="badge badge-orange">Tgl 15 bulan berikutnya</span></div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <p class="sop-footer">Pemilik SOP: <strong>Finance &amp; HRGA</strong> · Pertanyaan pembelian: Tim GA.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ INVOICE MASUK ═══════════════ -->
+  <section class="page" id="page-invoice-masuk" data-title="Invoice Masuk">
+    <div class="page-inner">
+      <div class="section-header">
+        <div class="section-tag">Finance</div>
+        <h2>Invoice Masuk</h2>
+        <p>Verifikasi dan pembayaran tagihan jasa dan sewa dari vendor, termasuk pemotongan pajak.</p>
+      </div>
+
+      <div class="sop-summary">
+        <dl>
+          <div><dt>Untuk</dt><dd>Finance &amp; pengguna jasa vendor</dd></div>
+          <div><dt>Diproses oleh</dt><dd>Fira (Finance)</dd></div>
+          <div><dt>Bukti potong</dt><dd>Maks. akhir bulan berikutnya</dd></div>
+        </dl>
+      </div>
+
+      <div class="links-section">
+        <h3>Dokumen yang dibutuhkan</h3>
+        <ul class="list-check">
+          <li>Invoice dari vendor</li>
+          <li>Kontrak/SPK</li>
+          <li>NPWP (badan usaha) atau NIK (individu)</li>
+          <li>Data rekening vendor</li>
+          <li>Email vendor untuk pengiriman bukti potong</li>
+        </ul>
+      </div>
+
+      <div class="links-section">
+        <h3>Tarif pajak</h3>
+        <table class="info-table">
+          <thead><tr><th>Tipe vendor</th><th>Transaksi</th><th>Pajak</th><th>Tarif</th></tr></thead>
+          <tbody>
+            <tr><td>Badan usaha</td><td>Jasa</td><td>PPh 23</td><td><span class="badge badge-orange">2%</span></td></tr>
+            <tr><td>Badan usaha</td><td>Sewa</td><td>PPh 4 ayat 2</td><td><span class="badge badge-orange">10%</span></td></tr>
+            <tr><td>Individu</td><td>Jasa/sewa</td><td>PPh 21</td><td><span class="badge badge-orange">2,5%</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flowchart-wrapper">
+        <div class="flowchart-header">
+          <h3>Alur invoice masuk</h3>
+          <span class="fh-sub">7 langkah</span>
+        </div>
+        <div class="flowchart-body">
+          <ol class="flow">
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Invoice masuk</h4>
+                <p>Vendor mengirim invoice beserta dokumen pendukung.</p>
+                <div class="flow-meta"><span class="badge badge-gray">PIC: Vendor/pengguna jasa</span><span class="badge badge-orange">1–3 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Identifikasi vendor &amp; data pajak</h4>
+                <p>Badan usaha: NPWP. Individu: NIK.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Fira (Finance)</span><span class="badge badge-orange">1 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Hitung pajak</h4>
+                <p>Hitung PPh sesuai tipe vendor (lihat tabel). Cek DPP dan PPh dengan teliti supaya tidak selisih.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Fira (Finance)</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Verifikasi &amp; approval</h4>
+                <p>Cek nominal, pajak, dan kesesuaian invoice dengan kontrak.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Fira (Finance)</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">5</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Bayar vendor</h4>
+                <p>Transfer nilai bersih setelah pajak: perusahaan memotong PPh, vendor menerima nilai dikurangi pajak.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Fira (Finance)</span><span class="badge badge-gray">Sesuai termin</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">6</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Kirim bukti potong</h4>
+                <p>Buat dan kirim bukti potong pajak ke vendor.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Fira (Finance)</span><span class="badge badge-orange">Maks. akhir bulan berikutnya</span></div>
+              </div>
+            </li>
+            <li class="flow-step flow-step--final">
+              <div class="flow-left"><div class="flow-num">7</div></div>
+              <div class="flow-content">
+                <h4>Pencatatan &amp; arsip</h4>
+                <p>Jurnal dicatat dan semua dokumen transaksi diarsipkan.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Fira (Finance)</span></div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <p class="sop-footer">Pemilik SOP: <strong>Finance</strong> · Pertanyaan: Fira (Finance).</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ INVOICE KELUAR ═══════════════ -->
+  <section class="page" id="page-invoice-keluar" data-title="Invoice Keluar">
+    <div class="page-inner">
+      <div class="section-header">
+        <div class="section-tag">Finance</div>
+        <h2>Invoice Keluar</h2>
+        <p>Membuat dan mengirim tagihan ke sekolah, brand, dan lembaga mitra secara akurat dan tepat waktu.</p>
+      </div>
+
+      <div class="sop-summary">
+        <dl>
+          <div><dt>Untuk</dt><dd>Finance &amp; pemilik kerja sama</dd></div>
+          <div><dt>Tanda tangan</dt><dd>Digital via Privy</dd></div>
+          <div><dt>Follow-up bayar</dt><dd>H-7 · jatuh tempo · H+7</dd></div>
+        </dl>
+        <div class="sop-actions">
+          <a class="btn-action" href="https://privy.id/id" target="_blank" rel="noopener">Buka Privy ↗</a>
+        </div>
+      </div>
+
+      <div class="links-section">
+        <h3>Dokumen yang dibutuhkan</h3>
+        <ul class="list-check">
+          <li>Kontrak MOU/SPK</li>
+          <li>Periode penagihan dan termin pembayaran</li>
+          <li>NPWP (untuk badan usaha)</li>
+          <li>Jumlah siswa aktif (untuk invoice bulanan)</li>
+        </ul>
+      </div>
+
+      <div class="flowchart-wrapper">
+        <div class="flowchart-header">
+          <h3>Alur invoice keluar</h3>
+          <span class="fh-sub">8 langkah</span>
+        </div>
+        <div class="flowchart-body">
+          <ol class="flow">
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Terima MOU/SPK</h4>
+                <p>Finance menerima dasar penagihan sesuai MOU atau SPK.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: HRGA &amp; Finance</span><span class="badge badge-orange">Maks. 1 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Verifikasi data tagihan</h4>
+                <p>Cek kelengkapan dokumen, periode penagihan, termin, harga per siswa (jika ada), dan data dari sekolah/brand.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">Maks. 1 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Buat invoice</h4>
+                <p>Untuk skema bulanan, nilai tagihan dihitung dari jumlah siswa aktif dan tarif yang berlaku, sesuai termin MOU.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">Maks. 1 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Review &amp; approval</h4>
+                <p>Finance, pemilik kerja sama, dan COO mengecek nominal, periode, termin, dan info penagihan. Invoice lalu ditandatangani digital via Privy.</p>
+                <div class="flow-meta"><span class="badge badge-purple">PIC: COO, Finance, pemilik kerja sama</span><span class="badge badge-orange">Maks. 2 hari kerja</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">5</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Kirim invoice</h4>
+                <p>Invoice yang sudah ditandatangani dikirim ke sekolah/brand/lembaga.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance/pemilik kerja sama</span><span class="badge badge-orange">Maks. 1 hari kerja setelah TTD</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">6</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Pantau pembayaran</h4>
+                <p>Finance memantau jatuh tempo dan melakukan follow-up H-7, tepat di hari jatuh tempo, dan H+7 kalau belum dibayar.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span><span class="badge badge-orange">H-7 · jatuh tempo · H+7</span></div>
+              </div>
+            </li>
+            <li class="flow-step">
+              <div class="flow-left"><div class="flow-num">7</div><div class="flow-line"></div></div>
+              <div class="flow-content">
+                <h4>Buat &amp; kirim receipt</h4>
+                <p>Pemilik kerja sama request receipt ke Finance via ClickUp. Finance membuatnya sesuai pembayaran yang diterima dan menandatangani via Privy. Pemilik kerja sama mengirimkannya ke mitra.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance/pemilik kerja sama</span><span class="badge badge-orange">Maks. 3 hari kerja setelah dana masuk</span></div>
+              </div>
+            </li>
+            <li class="flow-step flow-step--final">
+              <div class="flow-left"><div class="flow-num">8</div></div>
+              <div class="flow-content">
+                <h4>Arsip dokumen</h4>
+                <p>Invoice, receipt, bukti bayar, dan dokumen pendukung diarsipkan digital.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Finance</span></div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <p class="sop-footer">Pemilik SOP: <strong>Finance</strong> · Pertanyaan: Fira (Finance).</p>
+    </div>
+  </section>
+
+  </main>
 </div><!-- end .main -->
 
 <script>
-  function showPage(id, navEl) {
-    // Hide all pages
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    // Show target
-    const target = document.getElementById('page-' + id);
-    if (target) target.classList.add('active');
+  // ─── Routing berbasis hash: tiap halaman punya URL sendiri (mis. #cuti) ───
+  var DEFAULT_PAGE = 'beranda';
 
-    // Update nav active state
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    if (navEl) {
-      navEl.classList.add('active');
-    } else {
-      // Find by onclick
-      document.querySelectorAll('.nav-item').forEach(n => {
-        if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'")) {
-          n.classList.add('active');
-        }
-      });
-    }
+  function currentSlug() {
+    var s = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
+    return document.getElementById('page-' + s) ? s : DEFAULT_PAGE;
+  }
 
-    // Update breadcrumb
-    const labels = {
-      'home': 'Home',
-      'links': 'Link Penting',
-      'sop-dokumen': 'SOP Surat & Dokumen',
-      'sop-cuti': 'SOP Cuti',
-      'sop-refund': 'SOP Refund',
-      'sop-reimbursement': 'SOP Reimbursement',
-      'sop-reimburse-kacamata': 'Reimburse Kacamata',
-      'sop-procurement': 'SOP Procurement',
-      'sop-invoice': 'SOP Invoice Vendor',
-      'sop-payroll': 'SOP Payroll',
-    };
-    document.getElementById('breadcrumb-current').textContent = labels[id] || id;
-
-    // Scroll to top
+  function render() {
+    var slug = currentSlug();
+    var page = document.getElementById('page-' + slug);
+    document.querySelectorAll('.page').forEach(function (p) { p.classList.toggle('active', p === page); });
+    document.querySelectorAll('.nav-item[data-page]').forEach(function (n) {
+      var on = n.getAttribute('data-page') === slug;
+      n.classList.toggle('active', on);
+      if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
+    });
+    var title = page.getAttribute('data-title') || 'Beranda';
+    document.getElementById('breadcrumb-current').textContent = title;
+    document.title = (slug === DEFAULT_PAGE ? '' : title + ' · ') + 'Life at Smartick Indonesia';
     window.scrollTo(0, 0);
-
-    // Close sidebar on mobile
-    if (window.innerWidth <= 768) {
-      document.getElementById('sidebar').classList.remove('open');
-    }
+    closeSidebar();
   }
+  window.addEventListener('hashchange', render);
 
-  function switchTab(btn, targetId) {
-    const parent = btn.closest('.page-inner') || btn.closest('.page') || document;
-    // Reset all tab buttons in this group
-    btn.closest('.tabs').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    // Find tab contents that are siblings
-    const tabsEl = btn.closest('.tabs');
-    const container = tabsEl.parentElement;
-    container.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
-    const target = document.getElementById(targetId);
-    if (target) target.classList.add('active');
+  // ─── Sidebar (drawer di layar kecil) ───
+  function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('sidebar-backdrop').hidden = false;
+    document.getElementById('menu-toggle').setAttribute('aria-expanded', 'true');
+    document.body.classList.add('no-scroll');
   }
-
-  function toggleCollapsible(el) {
-    el.closest('.collapsible').classList.toggle('open');
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-backdrop').hidden = true;
+    document.getElementById('menu-toggle').setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('no-scroll');
   }
-
   function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('open');
+    if (document.getElementById('sidebar').classList.contains('open')) closeSidebar(); else openSidebar();
   }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSidebar(); });
+  document.querySelectorAll('.sidebar a').forEach(function (a) { a.addEventListener('click', closeSidebar); });
+
+  // ─── Pencarian SOP di beranda ───
+  document.getElementById('sop-search').addEventListener('input', function (e) {
+    var q = e.target.value.trim().toLowerCase();
+    var any = false;
+    document.querySelectorAll('#sop-directory .dir-group').forEach(function (g) {
+      var shown = 0;
+      g.querySelectorAll('.card').forEach(function (c) {
+        var hay = (c.textContent + ' ' + (c.getAttribute('data-keywords') || '')).toLowerCase();
+        var ok = !q || hay.indexOf(q) !== -1;
+        c.hidden = !ok;
+        if (ok) shown++;
+      });
+      g.hidden = shown === 0;
+      if (shown) any = true;
+    });
+    document.getElementById('search-empty').hidden = any;
+  });
+
+  // ─── Tabel jadi kartu di layar kecil: label kolom ditempel ke tiap sel ───
+  document.querySelectorAll('.info-table').forEach(function (t) {
+    var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent; });
+    t.querySelectorAll('tbody tr').forEach(function (tr) {
+      Array.prototype.forEach.call(tr.children, function (td, i) { if (heads[i]) td.setAttribute('data-label', heads[i]); });
+    });
+  });
 
   // ─── Login Google (khusus @smartick.id) ───
   try { sessionStorage.removeItem('lifeatsmartick_auth'); } catch (e) {} // sisa login password lama
@@ -1486,6 +1315,7 @@
     document.getElementById('login-overlay').style.display = on ? 'none' : 'flex';
     document.getElementById('sidebar').style.display = on ? '' : 'none';
     document.getElementById('main-content').style.display = on ? '' : 'none';
+    if (on) render();
   }
 
   SmartickAuth.init({
