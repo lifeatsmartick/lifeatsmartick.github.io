@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Smartick Indonesia | Pengajuan Cuti</title>
+<script>document.documentElement.classList.add('auth-pending')</script>
+<script src="../assets/auth.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F8FAFD; --surface:#FFFFFF; --grid:#E9EDF4; --line:#DCD6CF; --ink:#2A2D5C; --body:#3D3838; --muted:#6E6766; --faint:#A0A0A0;
+  --a1:#2F9EEA; --a2:#9C77CF; --a3:#F0960F; --a4:#F36D21;
+  --warn:#D9561B; --warn-bg:#FDEBDF; --mid:#1E86CF; --mid-bg:#E3F3FE; --good:#2E8B3E; --good-bg:#E6F5E8; --bad:#C2334D; --bad-bg:#FBE6EA;
+  --ctl:#F3F0EC; --btn:#F36D21; --btn-ink:#FFFFFF;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--body);font:400 15px/1.6 Raleway,"Segoe UI",system-ui,sans-serif;font-variant-numeric:lining-nums;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--a1);outline-offset:2px}
+h1,h2,h3{color:var(--ink)}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 64px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:20px}
+.panel-top img{height:34px;width:auto}
+.panel h1{font-size:1.3rem;font-weight:800;margin:8px 0 4px;letter-spacing:-.01em}
+.panel h2{font-size:1.02rem;font-weight:700;margin:0 0 12px}
+.lead{margin:0;color:var(--muted);font-size:.92rem}
+.lead a{color:var(--ink);font-weight:600}
+
+/* saldo */
+.who{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px}
+.who label{flex:1 1 260px}
+.who small{color:var(--muted);font-size:.8rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper)}
+.stat b{display:block;font-size:1.75rem;line-height:1.1;font-weight:800;color:var(--ink)}
+.stat span{font-size:.8rem;color:var(--muted)}
+.stat.main{background:var(--ink);border-color:var(--ink)}
+.stat.main b,.stat.main span{color:#fff}
+.stat.main span{opacity:.85}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* form */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.full{grid-column:1/-1}
+@media (max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+label.f{min-width:0}
+label.f select,label.f input,label.f textarea{width:100%}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:.82rem;color:var(--muted);font-weight:600}
+label.f .req{color:var(--warn)}
+label.f input,label.f select,label.f textarea{background:var(--ctl);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:.95rem;color:var(--ink);min-width:0;font-weight:500}
+label.f textarea{min-height:84px;resize:vertical}
+.inline{display:flex;gap:10px;align-items:center}
+.inline input[type=number]{width:100%}
+.chk{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);font-weight:500;white-space:nowrap}
+.hints{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.hint{font-size:.85rem;border-radius:9px;padding:8px 12px;background:var(--mid-bg);color:#124D78}
+.hint.warn{background:var(--warn-bg);color:#7A2E08}
+.hint.bad{background:var(--bad-bg);color:#7A1528;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.btn{border:0;border-radius:999px;padding:10px 24px;font-weight:700;cursor:pointer;background:var(--btn);color:var(--btn-ink)}
+.btn.ghost{background:transparent;color:var(--ink);font-weight:600;border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.msg{font-size:.9rem;color:var(--muted)}
+.msg.ok{color:var(--good);font-weight:600}
+.msg.err{color:var(--bad);font-weight:600}
+.notice{background:var(--warn-bg);color:#7A2E08;border-radius:12px;padding:14px 16px;font-size:.9rem;margin-bottom:20px}
+.notice code{background:#fff6;padding:1px 5px;border-radius:5px}
+
+/* riwayat */
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;font-size:.78rem;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--grid)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:700;white-space:nowrap;background:var(--ctl);color:var(--muted)}
+.chip.Approved{background:var(--good-bg);color:var(--good)}
+.chip.Rejected{background:var(--bad-bg);color:var(--bad)}
+.chip.Requested{background:#EEEEEE;color:#555}
+.chip.In-Review{background:#FFF3C4;color:#7A5B00}
+.empty{color:var(--muted);font-size:.9rem;padding:8px 0}
+.skel{color:var(--faint)}
+
+/* login gate (sama dengan okr-2027) */
+html.auth-pending body>:not(#authGate){display:none!important}
+#authGate{display:none}
+html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:24px}
+.gate-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:32px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.gate-card h1{font:800 1.35rem Raleway,sans-serif;color:var(--ink);margin:0 0 8px}
+.gate-card p{color:var(--muted);font-size:.92rem;line-height:1.5;margin:0 0 20px}
+#gateBtn{display:flex;justify-content:center;min-height:44px}
+#gateErr{color:#D2405A;font-size:.85rem;font-weight:600;line-height:1.5;margin:14px 0 0}
+.authbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-bottom:12px}
+.authbar a{color:var(--ink);font-weight:600;text-decoration:none}
+.authbar b{color:var(--ink);font-weight:600}
+.authbar button{font:inherit;font-size:.8rem;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body>
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <h1 id="gateTitle">Pengajuan Cuti</h1>
+    <p>Halaman ini khusus tim Smartick Indonesia. Masuk dengan akun Google @smartick.id kamu.</p>
+    <div id="gateBtn"></div>
+    <p id="gateErr" role="alert" hidden></p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="authbar"><a href="../">← Kembali ke beranda</a><span>Masuk sebagai <b id="authName"></b> <button type="button" onclick="SmartickAuth.signOut()">Keluar</button></span></div>
+
+  <div class="notice" id="setupNotice" hidden>
+    Form ini belum tersambung ke Google Sheet. Admin perlu memasang <code>cuti/apps-script.gs</code> sebagai Web App lalu mengisi <code>LEAVE_API</code> di halaman ini. Langkahnya ada di <code>cuti/README.md</code>.
+  </div>
+
+  <section class="panel" aria-labelledby="saldoTitle">
+    <div class="panel-top"><img src="../Smartick-Blue.png" alt="Smartick Indonesia"></div>
+    <h1 id="saldoTitle">Pengajuan Cuti</h1>
+    <p class="lead" style="margin-bottom:18px">Cek saldo cuti, lalu ajukan cuti. Pengajuan masuk ke Leave Tracker dengan status <b>Requested</b> dan saldo baru terpotong setelah disetujui. Aturan lengkap ada di <a href="../#cuti">SOP Cuti</a>.</p>
+
+    <div class="who">
+      <label class="f"><span>Nama karyawan <span class="req">*</span></span>
+        <select id="name" required><option value="">Memuat data…</option></select>
+      </label>
+      <small id="nameHint"></small>
+    </div>
+
+    <div class="stats" aria-live="polite">
+      <div class="stat main"><b id="sCan">–</b><span>Bisa diajukan (Annual)</span></div>
+      <div class="stat"><b id="sAvail">–</b><span id="sAvailLbl">Sisa cuti tahunan</span></div>
+      <div class="stat"><b id="sUsed">–</b><span>Sudah terpakai</span></div>
+      <div class="stat"><b id="sPend">–</b><span>Menunggu persetujuan</span></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="formTitle">
+    <h2 id="formTitle">Form pengajuan</h2>
+    <form id="form" novalidate>
+      <div class="grid">
+        <label class="f full"><span>Jenis cuti <span class="req">*</span></span>
+          <select id="type" required>
+            <option value="">Pilih jenis cuti…</option>
+          </select>
+        </label>
+        <label class="f"><span>Tanggal mulai <span class="req">*</span></span>
+          <input type="date" id="start" required>
+        </label>
+        <label class="f"><span>Tanggal selesai <span class="req">*</span></span>
+          <input type="date" id="end" required>
+        </label>
+        <label class="f"><span>Jumlah hari cuti <span class="req">*</span></span>
+          <span class="inline">
+            <input type="number" id="days" min="0.5" step="0.5" inputmode="decimal" required>
+            <span class="chk"><input type="checkbox" id="half"> Setengah hari</span>
+          </span>
+        </label>
+        <div class="f" style="align-self:end;font-size:.8rem;color:var(--muted)" id="daysNote">Dihitung otomatis dari hari kerja Senin–Jumat. Kurangi manual kalau ada tanggal merah.</div>
+        <label class="f full">Alasan cuti
+          <textarea id="reason" maxlength="1000" placeholder="Contoh: acara keluarga di luar kota. Handover ke …"></textarea>
+        </label>
+      </div>
+      <div class="hints" id="hints"></div>
+      <div class="row">
+        <button class="btn" id="submit" type="submit" disabled>Ajukan cuti</button>
+        <span class="msg" id="msg" role="status"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="histTitle">
+    <h2 id="histTitle">Riwayat cuti <span id="histYear"></span></h2>
+    <div id="hist"><p class="empty skel">Memuat…</p></div>
+  </section>
+</div>
+
+<script>
+// URL Web App dari cuti/apps-script.gs (Deploy → Web app → URL berakhiran /exec)
+const LEAVE_API = 'https://script.google.com/macros/s/AKfycbwqLWww1XRUS3vjVyUUjA7Ys2SY3PMFh6sjA18gQ9WhRWfZk__fFiMEUwdfw3FRpFnc/exec';
+
+const $ = id => document.getElementById(id);
+const KEY_NAME = 'smartick_cuti_name';
+const TYPE_LABEL = {
+  'Annual Leave':'Cuti Tahunan (Annual Leave)',
+  'Sick Leave':'Cuti Sakit (Sick Leave)',
+  'Menstrual Leave':'Cuti Haid (Menstrual Leave)',
+  'Wedding Leave':'Cuti Menikah (Wedding Leave)',
+  'Maternal/Miscarriage Leave':'Cuti Melahirkan/Keguguran (Maternal/Miscarriage Leave)',
+  'Urgent Matter Leave':'Cuti Khusus/Mendesak (Urgent Matter Leave)'
+};
+let DATA = null;
+
+function store(k, v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k, v) }catch(e){} }
+function recall(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
+function fmtNum(n){ return (Math.round(n*2)/2).toLocaleString('id-ID') }
+function fmtDate(iso){
+  if(!iso) return '–';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); if(!m) return iso;
+  return new Date(+m[1], +m[2]-1, +m[3]).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+}
+function parse(iso){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); return m?new Date(+m[1],+m[2]-1,+m[3]):null }
+function todayIso(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') }
+function workdays(a,b){ let n=0; for(const d=new Date(a); d<=b; d.setDate(d.getDate()+1)){ const w=d.getDay(); if(w!==0&&w!==6) n++ } return n }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
+function norm(s){ return String(s||'').toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim() }
+
+async function api(body){
+  const tok = SmartickAuth.token(); if(!tok) throw new Error('Sesi login habis. Masuk lagi.');
+  const r = body
+    ? await fetch(LEAVE_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(Object.assign({token:tok}, body))})
+    : await fetch(LEAVE_API + (LEAVE_API.includes('?')?'&':'?') + 'token=' + encodeURIComponent(tok));
+  const j = await r.json();
+  if(!j.ok){ if(/^auth/.test(j.error||'')) SmartickAuth.signOut(); throw new Error((j.error||'Gagal').replace(/^auth:\s*/,'')) }
+  return j.data;
+}
+
+async function load(){
+  if(!LEAVE_API){ $('setupNotice').hidden=false; $('name').innerHTML='<option value="">Belum tersambung</option>'; $('hist').innerHTML='<p class="empty">Belum tersambung ke Google Sheet.</p>'; return }
+  try{
+    DATA = await api();
+    renderTypes(); renderNames(); renderAll();
+  }catch(e){
+    $('name').innerHTML='<option value="">Gagal memuat</option>';
+    $('hist').innerHTML='<p class="empty">Data cuti belum bisa dimuat: '+esc(e.message)+'. Muat ulang halaman untuk mencoba lagi.</p>';
+  }
+}
+
+function renderTypes(){
+  const cur = $('type').value;
+  $('type').innerHTML = '<option value="">Pilih jenis cuti…</option>' + DATA.types.map(t=>`<option value="${esc(t)}">${esc(TYPE_LABEL[t]||t)}</option>`).join('');
+  $('type').value = cur;
+}
+
+function renderNames(){
+  const sel = $('name');
+  const names = DATA.employees.map(p=>p.name).sort((a,b)=>a.localeCompare(b,'id'));
+  sel.innerHTML = '<option value="">Pilih nama kamu…</option>' + names.map(n=>`<option>${esc(n)}</option>`).join('');
+  let pick = DATA.me || recall(KEY_NAME) || guessName();
+  if(pick && names.includes(pick)) sel.value = pick;
+  if(DATA.me){ sel.disabled = true; $('nameHint').textContent = 'Terhubung otomatis dari email kamu.' }
+  else $('nameHint').textContent = sel.value ? 'Bukan kamu? Pilih nama yang benar.' : 'Nama tidak ada? Hubungi HR.';
+}
+
+function guessName(){
+  const u = SmartickAuth.user(); if(!u) return '';
+  const full = norm(u.name), first = full.split(' ')[0];
+  const emp = DATA.employees.map(p=>p.name);
+  const exact = emp.filter(n=>norm(n)===full); if(exact.length===1) return exact[0];
+  const byFirst = emp.filter(n=>norm(n).split(' ')[0]===first); return byFirst.length===1 ? byFirst[0] : '';
+}
+
+function person(){ return DATA && DATA.employees.find(p=>p.name===$('name').value) }
+
+function renderAll(){
+  const p = person();
+  $('histYear').textContent = DATA ? DATA.year : '';
+  $('sAvailLbl').textContent = 'Sisa cuti tahunan ' + (DATA ? DATA.year : '');
+  if(!p){ ['sCan','sAvail','sUsed','sPend'].forEach(i=>$(i).textContent='–'); $('hist').innerHTML='<p class="empty">Pilih nama untuk melihat saldo dan riwayat.</p>'; validate(); return }
+  $('sAvail').textContent = fmtNum(p.available);
+  $('sUsed').textContent = fmtNum(p.used);
+  $('sPend').textContent = fmtNum(p.pending);
+  $('sCan').textContent = fmtNum(Math.max(0, p.available - p.pending));
+  const rows = DATA.history.filter(r=>r.name.toLowerCase()===p.name.toLowerCase()).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
+  $('hist').innerHTML = rows.length ? `<table><thead><tr><th>Tanggal mulai</th><th>Jenis</th><th style="text-align:right">Hari</th><th>Status</th></tr></thead><tbody>${
+    rows.map(r=>`<tr><td>${fmtDate(r.start)}</td><td>${esc(r.type)}</td><td class="n">${fmtNum(r.days)}</td><td><span class="chip ${esc(r.status.replace(/\s+/g,'-'))}">${esc(r.status||'–')}</span></td></tr>`).join('')
+  }</tbody></table>` : '<p class="empty">Belum ada cuti tercatat tahun ini.</p>';
+  validate();
+}
+
+function autoDays(){
+  const a = parse($('start').value), b = parse($('end').value);
+  const half = $('half');
+  const single = a && b && +a === +b;
+  half.disabled = !single; if(!single) half.checked = false;
+  if(a && b && b >= a) $('days').value = half.checked ? 0.5 : workdays(a,b);
+}
+
+function validate(){
+  const hints = [], p = person();
+  const type = $('type').value, a = parse($('start').value), b = parse($('end').value), days = Number($('days').value);
+  let block = '';
+  if(a && b && b < a) block = 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
+  else if(a && b && a.getFullYear() !== b.getFullYear()) block = 'Pengajuan yang melewati pergantian tahun perlu dipisah per tahun.';
+  else if(a && b && (!(days >= 0.5) || Math.round(days*2) !== days*2 || days > Math.round((b-a)/864e5)+1)) block = 'Jumlah hari cuti tidak valid (minimal 0,5 dan kelipatan setengah hari).';
+  if(!block && p && type === 'Annual Leave' && days > 0 && a && DATA && a.getFullYear() === DATA.year){
+    const can = p.available - p.pending;
+    if(days > can) block = `Saldo cuti tahunan tidak cukup: bisa diajukan ${fmtNum(Math.max(0,can))} hari. Hubungi HR untuk unpaid leave.`;
+  }
+  if(!block && a){
+    const lead = Math.round((a - parse(todayIso()))/864e5);
+    if(lead < 0) hints.push(['warn','Tanggal mulai sudah lewat. Pastikan Lead sudah menyetujui cuti ini.']);
+    else if(type === 'Annual Leave' && days >= 2 && lead < 7) hints.push(['warn','Sesuai SOP, cuti ≥2 hari diajukan minimal H-7.']);
+    else if(type === 'Annual Leave' && days > 0 && days < 2 && lead < 3) hints.push(['warn','Sesuai SOP, cuti <2 hari diajukan minimal H-3.']);
+    if(type === 'Wedding Leave' && lead < 30) hints.push(['warn','Cuti menikah diajukan minimal 30 hari sebelumnya, dengan undangan atau akta.']);
+  }
+  if(!block){
+    if(type === 'Annual Leave' && days > 5) hints.push(['warn','Cuti tahunan lebih dari 5 hari berturut-turut perlu alasan jelas dan persetujuan Lead.']);
+    if(type === 'Sick Leave' && days > 3) hints.push(['info','Cuti sakit lebih dari 3 hari wajib melampirkan surat dokter. Kirim ke HR.']);
+    if(type === 'Wedding Leave' && days > 3) hints.push(['warn','Jatah cuti menikah 3 hari. Selebihnya pakai cuti tahunan.']);
+    if(type === 'Menstrual Leave' && days > 2) hints.push(['warn','Jatah cuti haid 2 hari.']);
+    if(type && type !== 'Annual Leave') hints.push(['info','Jenis cuti ini tidak memotong saldo cuti tahunan.']);
+    hints.push(['info','Pastikan kamu sudah mengajukan ke Lead dulu, sesuai alur di SOP Cuti.']);
+  }
+  if(block) hints.unshift(['bad', block]);
+  $('hints').innerHTML = (type || a || b) ? hints.map(([k,t])=>`<div class="hint ${k==='info'?'':k}">${esc(t)}</div>`).join('') : '';
+  const ready = !!(LEAVE_API && DATA && p && type && a && b && days > 0 && !block);
+  $('submit').disabled = !ready;
+  return ready;
+}
+
+async function submit(ev){
+  ev.preventDefault();
+  if(!validate()) return;
+  const btn = $('submit'), p = person();
+  const body = {action:'submit', name:p.name, type:$('type').value, start:$('start').value, end:$('end').value, days:Number($('days').value), reason:$('reason').value.trim()};
+  if(!confirm(`Ajukan ${TYPE_LABEL[body.type]||body.type} untuk ${p.name}, ${fmtDate(body.start)} s.d. ${fmtDate(body.end)} (${fmtNum(body.days)} hari)?`)) return;
+  btn.disabled = true; btn.textContent = 'Mengirim…'; msg('');
+  try{
+    const r = await api(body);
+    msg(`Pengajuan terkirim (ID ${r.id}). Status: Requested. Saldo terpotong setelah disetujui.`, 'ok');
+    $('form').reset(); $('hints').innerHTML='';
+    DATA = await api(); renderAll();
+  }catch(e){ msg('Pengajuan gagal: ' + e.message, 'err') }
+  finally{ btn.textContent = 'Ajukan cuti'; validate() }
+}
+function msg(t, kind){ const m=$('msg'); m.textContent=t; m.className='msg'+(kind?' '+kind:'') }
+
+$('name').addEventListener('change', ()=>{ store(KEY_NAME, $('name').value || null); $('nameHint').textContent = $('name').value ? 'Bukan kamu? Pilih nama yang benar.' : ''; renderAll() });
+$('start').addEventListener('change', ()=>{ if($('start').value && (!$('end').value || $('end').value < $('start').value)) $('end').value = $('start').value; $('end').min = $('start').value; autoDays(); validate() });
+$('end').addEventListener('change', ()=>{ autoDays(); validate() });
+$('half').addEventListener('change', ()=>{ autoDays(); validate() });
+['type','days','reason'].forEach(id=>$(id).addEventListener('input', validate));
+$('form').addEventListener('submit', submit);
+
+let started = false;
+SmartickAuth.init({
+  buttonEl:'gateBtn',
+  errorEl:'gateErr',
+  onSignIn:function(u){
+    document.documentElement.classList.remove('auth-pending');
+    const n=$('authName'); n.textContent=u.name; n.title=u.email;
+    if(!started){ started = true; load() }
+  },
+  onSignOut:function(){ started = false; document.documentElement.classList.add('auth-pending'); window.scrollTo(0,0) }
+});
+</script>
+</body>
+</html>

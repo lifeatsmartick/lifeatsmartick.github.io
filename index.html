@@ -63,6 +63,7 @@
 
   <div class="sidebar-section">
     <div class="sidebar-section-label">Tools</div>
+    <a class="nav-item" href="cuti/"><span class="nav-icon">📝</span> Pengajuan Cuti</a>
     <a class="nav-item" href="okr-2027/"><span class="nav-icon">🎯</span> OKR Planning 2027</a>
     <a class="nav-item" href="laporan-progres/"><span class="nav-icon">📈</span> Laporan Progres Siswa</a>
   </div>
@@ -112,7 +113,7 @@
         <div class="dir-group">
           <h2 class="group-title">Untuk semua karyawan</h2>
           <div class="cards-grid">
-            <a class="card" href="#cuti" data-keywords="cuti tahunan khusus sakit melahirkan haid izin libur unpaid saldo carry-over resign">
+            <a class="card" href="#cuti" data-keywords="cuti tahunan khusus sakit melahirkan haid izin libur unpaid saldo carry-over resign form pengajuan ajukan">
               <div class="card-icon tint-green">🏖️</div>
               <h3>Cuti</h3>
               <p>Jatah cuti, jenis cuti khusus, dan cara mengajukannya.</p>
@@ -217,6 +218,9 @@
       <div class="links-section">
         <h3>Untuk semua karyawan</h3>
         <div class="links-grid">
+          <a class="link-item" href="cuti/">
+            <span class="link-icon">📝</span><span class="link-text"><strong>Form Pengajuan Cuti</strong><small>SOP Cuti</small></span>
+          </a>
           <a class="link-item" href="https://docs.google.com/spreadsheets/d/1LbjGs7dCP97Oa0ymLx71f4y0rL-DX7zssE8TOGp7-Yk/edit?usp=sharing" target="_blank" rel="noopener">
             <span class="link-icon">📊</span><span class="link-text"><strong>Tracker Saldo Cuti</strong><small>SOP Cuti</small></span>
           </a>
@@ -267,11 +271,12 @@
       <div class="sop-summary">
         <dl>
           <div><dt>Untuk</dt><dd>Karyawan PKWT &amp; PKWTT</dd></div>
-          <div><dt>Ajukan ke</dt><dd>Lead, lalu input di ClickUp</dd></div>
+          <div><dt>Ajukan ke</dt><dd>Lead, lalu isi Form Pengajuan Cuti</dd></div>
           <div><dt>Pencatatan</dt><dd>HR</dd></div>
         </dl>
         <div class="sop-actions">
-          <a class="btn-action" href="https://docs.google.com/spreadsheets/d/1LbjGs7dCP97Oa0ymLx71f4y0rL-DX7zssE8TOGp7-Yk/edit?usp=sharing" target="_blank" rel="noopener">Cek saldo cuti ↗</a>
+          <a class="btn-action" href="cuti/">Cek saldo &amp; ajukan cuti →</a>
+          <a class="btn-action btn-action--secondary" href="https://docs.google.com/spreadsheets/d/1LbjGs7dCP97Oa0ymLx71f4y0rL-DX7zssE8TOGp7-Yk/edit?usp=sharing" target="_blank" rel="noopener">Leave Tracker ↗</a>
         </div>
       </div>
 
@@ -382,16 +387,16 @@
             <li class="flow-step">
               <div class="flow-left"><div class="flow-num">4</div><div class="flow-line"></div></div>
               <div class="flow-content">
-                <h4>Input di ClickUp</h4>
-                <p>Setelah disetujui, input pengajuan cuti di ClickUp.</p>
-                <div class="flow-meta"><span class="badge badge-blue">PIC: Karyawan</span><span class="badge badge-gray">ClickUp</span></div>
+                <h4>Isi Form Pengajuan Cuti</h4>
+                <p>Setelah disetujui, ajukan lewat <a href="cuti/">Form Pengajuan Cuti</a>. Pengajuan otomatis masuk ke Leave Tracker dengan status Requested.</p>
+                <div class="flow-meta"><span class="badge badge-blue">PIC: Karyawan</span><span class="badge badge-gray">Form Pengajuan Cuti</span></div>
               </div>
             </li>
             <li class="flow-step flow-step--final">
               <div class="flow-left"><div class="flow-num">5</div></div>
               <div class="flow-content">
-                <h4>HR mencatat &amp; memperbarui saldo</h4>
-                <p>Saldo terbaru bisa dicek di Tracker Saldo Cuti.</p>
+                <h4>HR menyetujui di Leave Tracker</h4>
+                <p>HR mengubah status menjadi Approved atau Rejected. Saldo cuti tahunan otomatis terpotong setelah Approved.</p>
                 <div class="flow-meta"><span class="badge badge-blue">PIC: HR</span></div>
               </div>
             </li>
