@@ -124,6 +124,7 @@ table.data tr:hover td{background:#FFF7ED}
 .prog-note{font-size:12.5px;color:var(--muted);margin-top:8px}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.prog-steps li.active::before{animation:none}}
+.sv-q{margin:12px 0 0}.sv-q b{display:block;font-size:13px;color:var(--blue);margin-bottom:4px}.sv-row{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:8px;align-items:center;font-size:12.5px;margin:2px 0}.sv-bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden}.sv-bar i{display:block;height:100%;background:var(--blue-2)}
 .gs-embed{position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;margin-top:10px}
 .gs-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #chartStage{position:fixed;left:-99999px;top:0;width:1600px;height:900px}
@@ -305,6 +306,11 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
         <button class="btn right" id="q_tpl">Download template</button></div>
       <div class="drop" data-slot="qual" style="margin-top:10px"><input type="file" accept=".xlsx,.csv,.json,.txt,.md"><div class="status"></div></div>
     </div>
+    <div class="card" style="margin:12px 0;border-color:#F97316">
+      <div class="row"><div><h3 style="margin:0">Hasil survei (Google Form)</h3><div style="color:var(--muted);font-size:12.5px">Upload ekspor respons Google Form (xlsx/csv). Pertanyaan pilihan dihitung persentasenya. Jawaban terbuka dikelompokkan per tema, dan kutipan diambil dengan nama anak disamarkan. Hasilnya mengisi kolom-kolom di bawah, yang tetap bisa diedit. Hanya sheet respons yang dibaca, dan semua diolah di browser ini.</div></div></div>
+      <div class="drop" id="q_survey_drop" style="margin-top:10px"><input type="file" id="q_survey_file" accept=".xlsx,.xls,.csv"><div class="status" id="q_survey_status"></div></div>
+      <div id="q_survey_summary"></div>
+    </div>
     <div class="grid g2">
       <div class="card"><h3>Sorotan</h3>
         <label>Bentuk kegiatan <span class="hint">how the school uses Smartick</span></label><textarea id="q_kegiatan" rows="3"></textarea>
@@ -314,12 +320,16 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
       <div class="card"><h3>Lini masa kolaborasi</h3>
         <label>One per line: <code>tanggal | kegiatan</code></label><textarea id="q_timeline" rows="8" placeholder="16 April 2025 | Pertemuan pertama&#10;23 April 2025 | Sesi Percobaan Guru"></textarea></div>
       <div class="card"><h3>Analisis tematik</h3>
-        <label>Perspektif guru: <code>judul | deskripsi</code></label><textarea id="q_guru" rows="4"></textarea>
-        <label>Perspektif murid: <code>judul | deskripsi</code></label><textarea id="q_murid" rows="4"></textarea></div>
+        <div class="grid g2"><div><label>Label perspektif 1</label><input type="text" id="q_lbl_a" placeholder="Guru"></div><div><label>Label perspektif 2</label><input type="text" id="q_lbl_b" placeholder="Murid"></div></div>
+        <label>Judul slide <span class="hint">opsional</span></label><input type="text" id="q_lbl_title" placeholder="Apa yang guru dan murid rasakan?">
+        <label>Subjudul slide <span class="hint">opsional</span></label><input type="text" id="q_lbl_sub" placeholder="Tema yang muncul dari wawancara dan survei kepada guru dan murid">
+        <label>Perspektif 1: <code>judul | deskripsi</code> <span class="hint">maks. 4</span></label><textarea id="q_guru" rows="4"></textarea>
+        <label>Perspektif 2: <code>judul | deskripsi</code> <span class="hint">maks. 2</span></label><textarea id="q_murid" rows="4"></textarea></div>
       <div class="card"><h3>Dampak &amp; rekomendasi</h3>
         <label>Dampak: <code>judul | deskripsi</code> <span class="hint">blank "Dampak Kognitif" is filled from the data</span></label><textarea id="q_dampak" rows="4"></textarea>
-        <label>Rekomendasi untuk sekolah <span class="hint">one per line</span></label><textarea id="q_rek_sekolah" rows="3"></textarea>
-        <label>Rekomendasi untuk guru <span class="hint">one per line</span></label><textarea id="q_rek_guru" rows="3"></textarea></div>
+        <div class="grid g2"><div><label>Judul kolom rekomendasi 1</label><input type="text" id="q_lbl_ra" placeholder="Untuk Sekolah"></div><div><label>Judul kolom rekomendasi 2</label><input type="text" id="q_lbl_rb" placeholder="Untuk Guru"></div></div>
+        <label>Rekomendasi kolom 1 <span class="hint">one per line, maks. 3</span></label><textarea id="q_rek_sekolah" rows="3"></textarea>
+        <label>Rekomendasi kolom 2 <span class="hint">one per line, maks. 3</span></label><textarea id="q_rek_guru" rows="3"></textarea></div>
     </div>
     <div class="card" style="margin-top:16px"><h3>Other notes <span class="tag">not placed on slides</span></h3><textarea id="q_notes" rows="3"></textarea></div>
   </div>
@@ -751,6 +761,206 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
     startEnd, computeUsers, sessionSeries, progressionChart, groupStats, studentTable, fmtDate, dayOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SmkEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Google Form survey → qualitative report fields (no AI: counts + Indonesian keyword themes + quotes).
+   Input: rows = array of arrays, first row = headers (the Form "Responses" sheet).
+   Output: { n, questions, fields } where fields fills step 3 (quote, themes, impacts, recommendations, labels). */
+(function (root) {
+'use strict';
+const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
+const nf1 = (v) => Number(v).toLocaleString('id-ID', { maximumFractionDigits: 1 });
+const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+
+/* Themes in open answers. Keywords include common chat abbreviations (dlm, bljr, mtk, pede). */
+const CHILD_THEMES = [
+  { key: 'pede', title: 'Lebih Percaya Diri', phrase: 'lebih percaya diri', re: /percaya ?diri|\bpede\b|lebih yakin|berani/i },
+  { key: 'mandiri', title: 'Lebih Mandiri', phrase: 'lebih mandiri dan bertanggung jawab', re: /mandiri|tanggung ?jawab|sendiri tanpa|tanpa disuruh/i },
+  { key: 'rutin', title: 'Belajar Lebih Rutin', phrase: 'lebih rutin dan disiplin belajar', re: /rutin|disiplin|konsisten|terbiasa|kebiasaan|setiap hari|tiap hari/i },
+  { key: 'suka', title: 'Makin Suka Matematika', phrase: 'lebih menyukai dan semangat belajar matematika', re: /suka|senang|semangat|antusias|menikmati|tertarik|giat|tertantang|excited/i },
+  { key: 'paham', title: 'Pemahaman Meningkat', phrase: 'lebih paham dan kemampuan matematikanya meningkat', re: /paham|pemahaman|mengerti|kemampuan|meningkat|peningkatan|berkembang|lebih cepat|lancar|pengetahuan baru/i, quoteRe: /paham|pemahaman|mengerti|kemampuan (matematika|berhitung|berpikir)|pengetahuan baru|lebih cepat/i },
+  { key: 'logis', title: 'Berpikir Logis & Teliti', phrase: 'lebih teliti dan logis dalam berpikir', re: /logis|nalar|penalaran|teliti|analisa|analisis|berpikir kritis|psikotes/i },
+  { key: 'sekolah', title: 'Dampak di Sekolah', phrase: 'lebih baik di pelajaran sekolah', re: /nilai|di sekolah|ulangan|ujian|olimpiade|lomba|prestasi|juara|ranking|rangking|rapor/i },
+];
+const PARENT_THEMES = [
+  { key: 'terbantu', re: /terbantu|membantu (saya|kami)|sangat membantu|ortu|orang ?tua|saya (pun|juga)|ikut belajar|mendampingi/i },
+  { key: 'manfaat', re: /bermanfaat|manfaat|berkesan|positif|senang|puas|terima ?kasih/i },
+];
+const NEED_THEMES = [
+  { key: 'video', title: 'Video & penjelasan materi', re: /video|tutorial|penjelasan|materi baru|kurang dipahami|dijelaskan|pembahasan/i,
+    rekP: 'Menambah video penjelasan dan sesi pembahasan untuk materi baru yang sulit dipahami anak.' },
+  { key: 'teknis', title: 'Bantuan teknis & akses', re: /login|log in|akun|sinyal|internet|aplikasi|error|bug|loading|jawaban.{0,30}(tidak sesuai|salah)|soal.{0,30}(tidak sesuai|salah)/i,
+    rekP: 'Menyediakan jalur bantuan teknis yang cepat untuk kendala akun, akses, atau soal yang keliru.' },
+  { key: 'pengingat', title: 'Pengingat & pemantauan', re: /ingat|reminder|jadwal|notifikasi|pantau|monitor|laporan/i,
+    rekP: 'Mengirim pengingat dan laporan progres berkala agar orang tua mudah memantau rutinitas anak.' },
+  { key: 'gadget', title: 'Perangkat & waktu gawai', re: /gadget|\bhp\b|handphone|ponsel|layar|tablet|laptop|device|perangkat/i,
+    rekP: 'Membantu keluarga dengan kendala perangkat dan memberi panduan mengatur waktu gawai di luar sesi.' },
+  { key: 'motivasi', title: 'Motivasi & apresiasi', re: /motivasi|reward|hadiah|apresiasi|semangat/i,
+    rekP: 'Menambah apresiasi dan tantangan berkala agar motivasi anak tetap terjaga.' },
+];
+/* Closed-question options → recommendations */
+const CHALLENGE_REC = [
+  { re: /membagi waktu|waktu/i, rekP: 'Membantu keluarga menyusun jadwal tetap: satu sesi Smartick ±15 menit di jam yang sama setiap hari.',
+    rekO: 'Menetapkan jam belajar Smartick yang tetap setiap hari, terpisah dari tugas sekolah dan kegiatan lain.' },
+  { re: /konsisten|rutinitas/i, rekP: 'Memantau anak yang mulai jarang mengerjakan sesi dan menghubungi keluarganya lebih awal.',
+    rekO: 'Mendampingi di awal sesi dan memberi apresiasi saat anak konsisten atau naik level.' },
+  { re: /bosan|kurang bersemangat/i, rekP: 'Menambah variasi tantangan dan apresiasi (lencana, sertifikat, tantangan mingguan) agar anak tidak bosan.',
+    rekO: 'Mengajak anak menetapkan target kecil setiap minggu dan merayakannya bersama.' },
+  { re: /mengingat jadwal|tenggat/i, rekP: 'Mengirim pengingat jadwal sesi dan tenggat tugas secara berkala kepada orang tua.',
+    rekO: 'Memasang pengingat harian di ponsel orang tua untuk jam sesi Smartick.' },
+  { re: /informasi|instruksi/i, rekP: 'Memperjelas informasi dan instruksi kegiatan melalui satu kanal komunikasi yang konsisten.',
+    rekO: 'Membaca pengumuman program bersama anak dan bertanya ke tim bila ada instruksi yang kurang jelas.' },
+  { re: /materi|soal/i, rekP: 'Menambah video penjelasan dan sesi pembahasan untuk materi baru yang sulit dipahami anak.',
+    rekO: 'Mendorong anak mengulang soal yang salah dan mencatat materi yang perlu ditanyakan.' },
+];
+
+function splitMulti(v) { return String(v).split(/(?<=\.)\s*,\s+/).map(norm).filter(Boolean); }
+function shortLabel(opt) { const t = norm(opt).replace(/\.$/, '').split(/;\s|\.\s/)[0]; return t.length > 90 ? t.slice(0, 87) + '…' : t; }
+
+function classify(header, values) {
+  const h = String(header || '').toLowerCase();
+  if (/timestamp|stempel waktu|tanda waktu/.test(h)) return 'timestamp';
+  if (/^nama|nama anak|nama siswa|nama murid/.test(h)) return 'name';
+  if (/email|e-mail|telepon|whatsapp|no\.? ?hp|nomor/.test(h)) return 'contact';
+  const vals = values.map(norm).filter(Boolean);
+  if (!vals.length) return 'empty';
+  const nums = vals.filter((v) => /^\d+(\.0+)?$/.test(v)).map(Number);
+  if (nums.length / vals.length >= 0.9 && Math.max(...nums) <= 10) return 'rating';
+  const cnt = new Map(); vals.forEach((v) => splitMulti(v).forEach((o) => cnt.set(o, (cnt.get(o) || 0) + 1)));
+  const canon = [...cnt.entries()].filter(([, c]) => c >= 2);
+  const covered = vals.filter((v) => splitMulti(v).some((o) => (cnt.get(o) || 0) >= 2)).length;
+  if (canon.length && canon.length <= 12 && covered / vals.length >= 0.6) return 'choice';
+  return 'text';
+}
+
+function scrubNames(text, nameTokens) {
+  let t = String(text);
+  for (const tok of nameTokens) t = t.replace(new RegExp(`(^|[^\\p{L}])${tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}])`, 'giu'), '$1ananda');
+  return t.replace(/\b(ananda)(\s+ananda)+\b/gi, '$1');
+}
+function firstSentences(text, max) {
+  const t = norm(text);
+  if (t.length <= max) return t;
+  const parts = t.match(/[^.!?]+[.!?]+/g) || [t];
+  let out = '';
+  for (const p of parts) { if ((out + p).length > max) break; out += p; }
+  return (out || t.slice(0, max - 1) + '…').trim();
+}
+const positive = /bermanfaat|manfaat|terbantu|membantu|senang|suka|semangat|percaya diri|paham|mandiri|berkesan|positif|meningkat/i;
+const negative = /kurang|belum|tidak|kendala|sulit|masalah|error|salah/i;
+/* Quote quality: prefer well-written sentences (no chat abbreviations, proper start and end) of a useful length. */
+const ABBR = /\b(sy|sya|bsa|bs|dy|dia2|krna|krn|tba2|tb2|dlm|yg|utk|jd|jdi|ank|n|mtk|bljr|blm|sdh|udh|aja|gak|ga|nggak|tdk|dgn|sm|bgt|lbh|bnyk|trs|tp|kalo|klo|mksh|makasih)\b|\w+2\b|:\)|\.\.|!!|\?\?/gi;
+function quality(t, target) {
+  const abbr = (t.match(ABBR) || []).length;
+  return -Math.abs(t.length - target) / 8 - 18 * abbr - (/[.!]$/.test(t) ? 0 : 8) - (/^[A-ZÀ-Ý]/.test(t) ? 0 : 6) + 4 * (t.match(new RegExp(positive.source, 'gi')) || []).length;
+}
+function pickQuotes(texts, re, n, maxLen, nameTokens) {
+  const c = texts.filter((t) => re.test(t) && positive.test(t) && !negative.test(t)).map((t) => scrubNames(firstSentences(t, maxLen), nameTokens));
+  const good = [...new Set(c.filter((t) => t.length >= 40))];
+  good.sort((a, b) => quality(b, maxLen * 0.65) - quality(a, maxLen * 0.65));
+  return good.slice(0, n);
+}
+
+function analyzeSurvey(rows, opt) {
+  opt = opt || {};
+  const head = rows[0].map((h) => norm(h));
+  const data = rows.slice(1).filter((r) => r && r.some((v) => norm(v) !== ''));
+  const n = data.length;
+  const cols = head.map((h, i) => ({ i, header: h, values: data.map((r) => r[i]) }));
+  cols.forEach((c) => { c.type = classify(c.header, c.values); });
+  const nameCol = cols.find((c) => c.type === 'name');
+  const nameTokens = nameCol ? [...new Set(nameCol.values.flatMap((v) => norm(v).split(/\s+/)).filter((t) => t.length >= 3 && !/^(muhammad|mohammad|ahmad|putri|putra|nur|binti|bin)$/i.test(t)))] : [];
+  const H = (re, type) => cols.find((c) => (!type || c.type === type) && re.test(c.header.toLowerCase()));
+  const questions = [];
+  for (const c of cols) {
+    if (['timestamp', 'name', 'contact', 'empty'].includes(c.type)) continue;
+    const vals = c.values.map(norm).filter(Boolean);
+    const q = { header: c.header, type: c.type, n: vals.length };
+    if (c.type === 'rating') {
+      const nums = vals.map(Number).filter((x) => isFinite(x)); const max = Math.max(...nums) > 5 ? 10 : 5;
+      q.mean = nums.reduce((s, x) => s + x, 0) / nums.length; q.max = max;
+      q.dist = Array.from({ length: max }, (_, k) => ({ label: String(k + 1), count: nums.filter((x) => Math.round(x) === k + 1).length }));
+      q.top2 = pct(nums.filter((x) => x >= max - 1).length, nums.length);
+    } else if (c.type === 'choice') {
+      const cnt = new Map(); let other = 0;
+      vals.forEach((v) => splitMulti(v).forEach((o) => cnt.set(o, (cnt.get(o) || 0) + 1)));
+      q.options = [...cnt.entries()].filter(([, k]) => k >= 2).sort((a, b) => b[1] - a[1]).map(([o, k]) => ({ label: shortLabel(o), full: o, count: k, pct: pct(k, vals.length) }));
+      other = vals.filter((v) => !splitMulti(v).some((o) => (cnt.get(o) || 0) >= 2)).length;
+      if (other) q.options.push({ label: 'Jawaban lain', full: '', count: other, pct: pct(other, vals.length) });
+    } else {
+      q.themes = (/dukungan|bantuan|butuh/i.test(c.header) ? NEED_THEMES : CHILD_THEMES).map((t) => ({ ...t, count: vals.filter((v) => t.re.test(v)).length }))
+        .map((t) => ({ ...t, pct: pct(t.count, vals.length) })).sort((a, b) => b.count - a.count);
+      q.texts = vals;
+    }
+    questions.push(q);
+  }
+
+  /* ---------------- map to report fields */
+  const qBenefit = questions.find((q) => q.type === 'rating' && /manfaat|puas|nilai/i.test(q.header)) || questions.find((q) => q.type === 'rating');
+  const qRoutine = questions.find((q) => q.type === 'choice' && /rutin/i.test(q.header));
+  const qChallenge = questions.find((q) => q.type === 'choice' && /tantangan|kendala|kesulitan/i.test(q.header));
+  const qExperience = questions.find((q) => q.type === 'choice' && /pengalaman/i.test(q.header));
+  const qReady = questions.find((q) => q.type === 'choice' && /kesiapan|melanjutkan|lanjut/i.test(q.header));
+  const qContact = H(/dihubungi/);
+  const qObserve = questions.find((q) => q.type === 'text' && /amati|perubahan|perkembangan|hal-hal apa|hal apa/i.test(q.header));
+  const qImpress = questions.find((q) => q.type === 'text' && /kesan|pesan|testimoni/i.test(q.header) && q !== qObserve);
+  const qNeed = questions.find((q) => q.type === 'text' && /dukungan|bantuan|butuh/i.test(q.header));
+  const sumPct = (q, re) => (q ? pct(q.options.filter((o) => re.test(o.full)).reduce((s, o) => s + o.count, 0), q.n) : null);
+  const optPct = (q, re) => { const o = q && q.options.find((x) => re.test(x.full)); return o ? o.pct : null; };
+
+  const parents = [];
+  if (qBenefit) parents.push({ title: 'Program Bermanfaat', text: `${qBenefit.top2}% orang tua menilai program bermanfaat (skor ${qBenefit.max - 1}–${qBenefit.max} dari ${qBenefit.max}), rata-rata ${nf1(qBenefit.mean)}.` });
+  if (qExperience) { const p = sumPct(qExperience, /sangat positif|cukup positif/i), ps = sumPct(qExperience, /sangat positif/i);
+    parents.push({ title: 'Pengalaman Positif', text: `${p}% menilai pengalaman anak positif, ${ps}% di antaranya sangat positif: anak terbantu dan menikmati program.` }); }
+  if (qReady) { const p = sumPct(qReady, /siap|ingin melanjutkan/i), pr = sumPct(qReady, /siap melanjutkan/i);
+    parents.push({ title: 'Siap Melanjutkan', text: `${p}% anak siap atau ingin melanjutkan program; ${pr}% siap mengikuti kegiatan secara rutin.` }); }
+  if (qChallenge) { const top = qChallenge.options.filter((o) => !/tidak mengalami|tidak ada|jawaban lain/i.test(o.full + o.label)).slice(0, 2); const none = sumPct(qChallenge, /tidak mengalami|tidak ada kendala/i);
+    parents.push({ title: 'Tantangan Utama', text: (top.length ? `Tantangan terbanyak: ${top.map((o) => `${o.label.replace(/^kesulitan /i, '').replace(/^./, (c) => c.toLowerCase())} (${o.pct}%)`).join(', lalu ')}.` : 'Tidak ada tantangan yang dominan.') + ` ${none}% tidak mengalami kendala berarti.` }); }
+
+  const child = [];
+  if (qObserve) for (const t of qObserve.themes.filter((x) => x.count > 0).slice(0, 2)) {
+    const qt = pickQuotes(qObserve.texts, t.quoteRe || t.re, 1, 110, nameTokens)[0];
+    child.push({ title: t.title, text: `${t.pct}% orang tua melihat anak ${t.phrase}.${qt ? ` “${qt}”` : ''}` });
+  }
+
+  const th = (key) => (qObserve ? (qObserve.themes.find((t) => t.key === key) || {}).pct || 0 : 0);
+  const parentHelped = qImpress ? pct(qImpress.texts.filter((v) => PARENT_THEMES[0].re.test(v)).length, qImpress.n) : 0;
+  const contactYes = qContact ? pct(qContact.values.map(norm).filter((v) => /^ya|bersedia/i.test(v)).length, qContact.values.map(norm).filter(Boolean).length) : null;
+  const dampak = [];
+  if (qObserve) dampak.push({ title: 'Dampak Afektif', text: `${th('pede')}% orang tua melihat anak lebih percaya diri dan ${th('suka')}% melihat anak lebih menyukai serta semangat belajar matematika.` });
+  if (qImpress || contactYes != null) dampak.push({ title: 'Dampak Komunitas', text: `${parentHelped}% orang tua merasa terbantu atau ikut belajar saat mendampingi anak${contactYes != null ? `; ${contactYes}% bersedia dihubungi untuk diskusi lanjutan` : ''}.` });
+  if (qObserve) dampak.push({ title: 'Dampak Performa', text: `${th('paham')}% orang tua melihat pemahaman dan kemampuan matematika anak meningkat${th('sekolah') ? `, dan ${th('sekolah')}% menyebut dampaknya di sekolah atau lomba` : ''}.` });
+
+  const recP = [], recO = [];
+  if (qChallenge) for (const o of qChallenge.options) { const r = CHALLENGE_REC.find((x) => x.re.test(o.full)); if (r && o.count >= 2) { if (!recP.includes(r.rekP)) recP.push(r.rekP); if (!recO.includes(r.rekO)) recO.push(r.rekO); } }
+  if (qNeed) for (const t of qNeed.themes.filter((x) => x.count >= 2)) if (!recP.includes(t.rekP)) recP.push(t.rekP);
+  if (!recO.some((r) => /apresiasi/.test(r))) recO.push('Memberi apresiasi saat anak konsisten mengerjakan sesi atau naik level.');
+
+  let quote = '', quoteBy = '';
+  if (qImpress) { const qs = pickQuotes(qImpress.texts, /./, 1, 240, nameTokens); if (qs.length) { quote = qs[0]; quoteBy = `Orang tua awardee${opt.program ? ' ' + opt.program : ''}`; } }
+
+  const lines = [`Survei: ${n} respons`];
+  for (const q of questions) {
+    lines.push('', `■ ${q.header.split('\n')[0]}`);
+    if (q.type === 'rating') lines.push(`  rata-rata ${nf1(q.mean)} / ${q.max} · ${q.top2}% skor ${q.max - 1}–${q.max} · ` + q.dist.map((d) => `${d.label}: ${d.count}`).join(', '));
+    if (q.type === 'choice') q.options.forEach((o) => lines.push(`  ${o.pct}%  ${o.label} (${o.count})`));
+    if (q.type === 'text') q.themes.filter((t) => t.count).forEach((t) => lines.push(`  ${t.pct}%  ${t.title || t.key} (${t.count})`));
+  }
+  return {
+    n, questions, nameTokens: nameTokens.length,
+    fields: {
+      quote, quoteBy,
+      guru: parents.slice(0, 4), murid: child.slice(0, 2), dampak,
+      rekSekolah: recP.slice(0, 3), rekGuru: recO.slice(0, 3),
+      labels: { a: 'Orang Tua', b: 'Anak', title: 'Apa yang orang tua dan anak rasakan?', subtitle: `Tema yang muncul dari survei refleksi kepada ${n} orang tua`, ra: 'Untuk Program', rb: 'Untuk Orang Tua' },
+      notes: lines.join('\n'),
+    },
+  };
+}
+const api = { analyzeSurvey, scrubNames, classify };
+if (typeof module !== 'undefined') module.exports = api; else root.SmkSurvey = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1231,11 +1441,50 @@ async function handleQual(file) {
   }
   setVal('q_on', true);
 }
+/* Google Form responses -> qualitative fields */
+async function handleSurvey(file) {
+  const stEl = $('#q_survey_status');
+  try {
+    busy(true, `Reading ${file.name}…`); await tick();
+    const buf = await file.arrayBuffer();
+    const wb = /\.csv$/i.test(file.name) ? XLSX.read(new TextDecoder().decode(buf), { type: 'string', raw: true }) : XLSX.read(buf, { type: 'array' });
+    // the responses sheet: first row has a Timestamp column (other tabs, e.g. a contact database, are not read)
+    let name = wb.SheetNames.find((n) => { const r = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, range: 0, defval: null })[0] || []; return r.some((c) => /timestamp|stempel waktu|tanda waktu/i.test(String(c || ''))); }) || wb.SheetNames[0];
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: null, raw: false });
+    const r = window.SmkSurvey.analyzeSurvey(rows, { program: val('r_short') });
+    if (!r.n) throw new Error('No responses found.');
+    const f = r.fields, L = f.labels, pipe = (arr) => arr.map((x) => `${x.title} | ${x.text}`).join('\n');
+    setVal('q_on', true);
+    if (f.quote) { setVal('q_quote', f.quote); setVal('q_quote_by', f.quoteBy); }
+    setVal('q_guru', pipe(f.guru)); setVal('q_murid', pipe(f.murid)); setVal('q_dampak', pipe(f.dampak));
+    setVal('q_rek_sekolah', f.rekSekolah.join('\n')); setVal('q_rek_guru', f.rekGuru.join('\n'));
+    setVal('q_lbl_a', L.a); setVal('q_lbl_b', L.b); setVal('q_lbl_title', L.title); setVal('q_lbl_sub', L.subtitle); setVal('q_lbl_ra', L.ra); setVal('q_lbl_rb', L.rb);
+    setVal('q_notes', f.notes);
+    stEl.className = 'status ok';
+    stEl.innerHTML = `✓ ${esc(file.name)} · sheet "${esc(name)}" · <b>${fmt(r.n)} respons</b> · ${r.questions.length} pertanyaan diringkas. Kolom-kolom di bawah sudah terisi, silakan periksa dan edit.`;
+    $('#q_survey_summary').innerHTML = r.questions.map((q) => {
+      const rowsH = q.type === 'rating' ? q.dist.slice().reverse().map((d) => ({ label: `Skor ${d.label}`, pct: Math.round(d.count / q.n * 100), count: d.count }))
+        : q.type === 'choice' ? q.options : q.themes.filter((t) => t.count).map((t) => ({ label: t.title || t.key, pct: t.pct, count: t.count }));
+      const head = q.type === 'rating' ? ` · rata-rata ${fmt1(q.mean)}/${q.max}` : q.type === 'text' ? ' · tema dari jawaban terbuka' : '';
+      return `<div class="sv-q"><b>${esc(q.header.split('\n')[0].slice(0, 140))}${head}</b>${rowsH.map((o) => `<div class="sv-row"><span>${esc(o.label)}</span><div class="sv-bar"><i style="width:${o.pct}%"></i></div><span>${o.pct}%</span></div>`).join('')}</div>`;
+    }).join('');
+    toast('Survei diringkas ke kolom kualitatif');
+  } catch (e) { console.error(e); stEl.className = 'status err'; stEl.textContent = 'Survei tidak terbaca: ' + e.message; }
+  finally { busy(false); }
+}
+(() => {
+  const inp = $('#q_survey_file'), d = $('#q_survey_drop');
+  inp.onchange = () => inp.files[0] && handleSurvey(inp.files[0]);
+  d.addEventListener('dragover', (e) => { e.preventDefault(); d.classList.add('over'); });
+  d.addEventListener('dragleave', () => d.classList.remove('over'));
+  d.addEventListener('drop', (e) => { e.preventDefault(); d.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) handleSurvey(f); });
+})();
 function readQual() {
   if (!val('q_on')) return null;
   const pairs = (id) => val(id).split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf('|'); return i < 0 ? { title: '', text: l } : { title: l.slice(0, i).trim(), text: l.slice(i + 1).trim() }; });
   const lines = (id) => val(id).split('\n').map((l) => l.trim()).filter(Boolean);
-  return { kegiatan: val('q_kegiatan'), quote: val('q_quote'), quoteBy: val('q_quote_by'), timeline: pairs('q_timeline'),
+  return { labels: { a: val('q_lbl_a'), b: val('q_lbl_b'), title: val('q_lbl_title'), subtitle: val('q_lbl_sub'), ra: val('q_lbl_ra'), rb: val('q_lbl_rb') },
+    kegiatan: val('q_kegiatan'), quote: val('q_quote'), quoteBy: val('q_quote_by'), timeline: pairs('q_timeline'),
     guru: pairs('q_guru'), murid: pairs('q_murid'), dampak: pairs('q_dampak'), rekSekolah: lines('q_rek_sekolah'), rekGuru: lines('q_rek_guru') };
 }
 
@@ -1605,12 +1854,13 @@ async function buildSlides() {
   // qualitative analysis
   if (Q) {
     if (Q.guru.length || Q.murid.length) {
-      const els = [...title(`Apa yang guru dan ${N} rasakan?`, 'Tema yang muncul dari wawancara dan survei kepada guru dan murid')];
+      const L = Q.labels || {}, spaced = (t) => t.toUpperCase().split(' ').map((w) => w.split('').join(' ')).join('   ');
+      const els = [...title(L.title || `Apa yang guru dan ${N} rasakan?`, L.subtitle || 'Tema yang muncul dari wawancara dan survei kepada guru dan murid')];
       const rowOf = (items, y, lbl, col) => { els.push(T(0.5, y, 12.3, 0.35, lbl, { size: 11, bold: true, color: col, font: 'Raleway' }));
         const it = items.slice(0, 4); const w = (12.33 - 0.25 * (it.length - 1)) / Math.max(1, it.length);
         it.forEach((x, i) => { const xx = 0.5 + i * (w + 0.25); els.push(card(xx, y + 0.4, w, 1.85), T(xx + 0.2, y + 0.52, w - 0.4, 0.45, x.title, { size: 14, bold: true, color: C.blue, font: 'Raleway' }), T(xx + 0.2, y + 0.98, w - 0.4, 1.2, x.text, { size: 11.5 })); }); };
-      if (Q.guru.length) rowOf(Q.guru, 1.95, 'P E R S P E K T I F   G U R U', C.orange);
-      if (Q.murid.length) rowOf(Q.murid, Q.guru.length ? 4.3 : 1.95, `P E R S P E K T I F   ${N.toUpperCase().split('').join(' ')}`, C.blue2);
+      if (Q.guru.length) rowOf(Q.guru, 1.95, spaced('Perspektif ' + (L.a || 'Guru')), C.orange);
+      if (Q.murid.length) rowOf(Q.murid, Q.guru.length ? 4.3 : 1.95, spaced('Perspektif ' + (L.b || N)), C.blue2);
       add(chrome(els, ['Analisis Tematik'], page));
     }
     const dampak = [...Q.dampak];
@@ -1626,7 +1876,7 @@ async function buildSlides() {
     }
     if (Q.rekSekolah.length || Q.rekGuru.length) {
       const els = [...title(`Rekomendasi Fokus Program`, 'Berdasarkan temuan dari data kuantitatif dan kualitatif')];
-      [['01', 'Untuk Sekolah', Q.rekSekolah], ['02', 'Untuk Guru', Q.rekGuru]].forEach(([n, t, items], i) => { const x = 0.5 + i * 6.25;
+      [['01', (Q.labels && Q.labels.ra) || 'Untuk Sekolah', Q.rekSekolah], ['02', (Q.labels && Q.labels.rb) || 'Untuk Guru', Q.rekGuru]].forEach(([n, t, items], i) => { const x = 0.5 + i * 6.25;
         els.push(card(x, 1.95, 5.95, 4.75), T(x + 0.3, 2.1, 1.2, 0.8, n, { size: 34, bold: true, color: C.orange, font: 'Raleway' }), T(x + 1.4, 2.25, 4.3, 0.5, t, { size: 20, bold: true, color: C.blue, font: 'Raleway' }),
           T(x + 0.35, 3.05, 5.3, 3.5, items.map((s) => '•  ' + s).join('\n\n'), { size: 13 })); });
       add(chrome(els, ['Rekomendasi'], page));
