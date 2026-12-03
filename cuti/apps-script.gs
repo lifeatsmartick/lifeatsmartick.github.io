@@ -58,6 +58,10 @@ function doPost(e) {
     if (body.action === 'decide') return decide_(body.id, body.t, body.decision, body.note);
     var user = verify_(body.token);
     if (body.action === 'submit') return submit_(body, user);
+    if (body.action === 'adminFixes') {
+      if (!isAdmin_(user.email)) throw new Error('Khusus admin.');
+      return oneTimeFixes();
+    }
     throw new Error('Aksi tidak dikenal.');
   });
 }
@@ -572,6 +576,7 @@ function oneTimeFixes() {
     if (e && !String(cell.getValue()).trim()) { cell.setValue(e); filled.push(p.name + ' → ' + e); }
   });
   console.log('Nama diganti: ' + n + ' sel. Email diisi: ' + filled.length + '\n' + filled.join('\n'));
+  return { renamed: n, emailFilled: filled, emailColumn: col };
 }
 
 function matchByEmail_(emp, email) {
