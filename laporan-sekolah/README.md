@@ -12,6 +12,8 @@ Membuat laporan penggunaan Smartick untuk klien sekolah (seperti laporan triwula
 2. **Data**: klik **Run queries now** untuk menarik data langsung dari database Smartick lewat Apps Script. Bisa juga upload hasil query (CSV/XLSX) atau workbook `SKS_*.xlsx` yang sudah ada.
    Section dan level tiap unit diambil dari sheet **Kurikulum Smartick** (tab *Complete Units*).
 3. **Kualitatif** (opsional): testimoni, lini masa, tema guru/murid, dampak, dan rekomendasi.
+   Ekspor respons **Google Form** (survei/refleksi orang tua) bisa langsung di-upload. Pertanyaan pilihan dihitung persentasenya. Jawaban terbuka dikelompokkan per tema dengan kata kunci, dan kutipan dipilih dengan nama anak disamarkan. Hasilnya mengisi kolom kualitatif.
+   Hanya sheet respons (yang punya kolom Timestamp) yang dibaca. Semua diolah di browser.
 4. **Report**:
    - preview slide, unduh `.pptx`, tabel murid `.xlsx`/`.csv`, workbook `SKS_*.xlsx` untuk skrip Python, dan `stats.txt`;
    - **Create Google Slides + Sheet**: menyalin deck Google Slides asli lalu hanya mengganti isinya, jadi tampilannya sama persis dengan laporan sebelumnya. Tabel capaian dibuat sebagai Google Sheet.
