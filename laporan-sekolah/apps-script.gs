@@ -86,6 +86,19 @@ function requireOwn_(fileId) {
   if (!who || (USER && who !== USER.email)) throw new Error('This file was not created by this generator in your session. Start again with "Create Google Slides + Sheet".');
 }
 
+/* A rerun of the same report (same user, same file name) updates the files made last time instead of
+   making new ones. The ids live in script properties, keyed by user + kind + name. */
+function outKey_(kind, name) {
+  var d = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, (USER ? USER.email : '-') + '|' + kind + '|' + name);
+  return 'out_' + kind + '_' + Utilities.base64EncodeWebSafe(d).replace(/=+$/, '');
+}
+function prevFile_(kind, name) {
+  var id = P.getProperty(outKey_(kind, name));
+  if (!id) return null;
+  try { var f = DriveApp.getFileById(id); return f.isTrashed() ? null : f; } catch (e) { return null; }
+}
+function rememberFile_(kind, name, id) { P.setProperty(outKey_(kind, name), id); }
+
 function getSetup_() {
   return {
     db: !!P.getProperty('DB_URL'),
@@ -227,11 +240,22 @@ function saveFile_(name, b64, mime) {
   return { url: f.getUrl(), id: f.getId(), name: f.getName() };
 }
 function sheetCreate_(name) {
+  var prev = prevFile_('sheet', name);
+  if (prev) {
+    // same report as before: empty the old spreadsheet and write into it again (same link)
+    var old = SpreadsheetApp.openById(prev.getId()), tabs = old.getSheets();
+    var first = tabs[0];
+    for (var i = tabs.length - 1; i > 0; i--) old.deleteSheet(tabs[i]);
+    first.clear(); first.setFrozenRows(0); first.setName('Students');
+    shareWithUser_(prev.getId());
+    return { id: prev.getId(), url: old.getUrl(), replaced: true };
+  }
   var ss = SpreadsheetApp.create(name);
   var file = DriveApp.getFileById(ss.getId());
   if (P.getProperty('OUTPUT_FOLDER_ID')) file.moveTo(folder_());
   shareWithUser_(ss.getId());
-  return { id: ss.getId(), url: ss.getUrl() };
+  rememberFile_('sheet', name, ss.getId());
+  return { id: ss.getId(), url: ss.getUrl(), replaced: false };
 }
 function sheetWrite_(id, tab, rows, startRow, isFirstTab) {
   requireOwn_(id);
@@ -328,6 +352,26 @@ function classify_(pres, roles) {
     return { id: s.getObjectId(), index: i, role: hit ? hit.role : null };
   });
 }
+/** Chart-sized pictures / Sheets charts on a slide, top to bottom. */
+function chartCands_(pres, slide) {
+  var W = pres.getPageWidth(), H = pres.getPageHeight(), out = [];
+  walk_(slide.getPageElements(), function (el, t) {
+    if ((t === SlidesApp.PageElementType.IMAGE || t === SlidesApp.PageElementType.SHEETS_CHART) && el.getWidth() * el.getHeight() >= 0.04 * W * H) out.push(el);
+  });
+  return out.sort(function (a, b) { return a.getTop() - b.getTop() || a.getLeft() - b.getLeft(); });
+}
+function swapImage_(slide, c, dataUrl) {
+  var b64 = String(dataUrl).replace(/^data:image\/\w+;base64,/, '');
+  var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/png', 'chart.png');
+  if (c.getPageElementType() === SlidesApp.PageElementType.IMAGE) c.asImage().replace(blob, true);
+  else { slide.insertImage(blob, c.getLeft(), c.getTop(), c.getWidth(), c.getHeight()); c.remove(); }
+}
+/** charts: [{rank, data}] — rank 0 = the top chart on the slide. */
+function replaceRanked_(pres, slide, charts) {
+  var cands = chartCands_(pres, slide);
+  var picks = charts.map(function (c) { return cands[c.rank] || null; }); // pick all first: swapping changes the list
+  return charts.map(function (c, i) { if (!picks[i] || !c.data) return false; swapImage_(slide, picks[i], c.data); return true; });
+}
 function pickChart_(pres, slide, anchor) {
   var W = pres.getPageWidth(), H = pres.getPageHeight(), cands = [], anchors = [];
   walk_(slide.getPageElements(), function (el, t) {
@@ -357,10 +401,7 @@ function chartInfo_(pres, slide, anchor) {
 function replaceChart_(pres, slide, anchor, dataUrl) {
   var c = pickChart_(pres, slide, anchor);
   if (!c) return false;
-  var b64 = String(dataUrl).replace(/^data:image\/\w+;base64,/, '');
-  var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/png', 'chart.png');
-  if (c.getPageElementType() === SlidesApp.PageElementType.IMAGE) c.asImage().replace(blob, true);
-  else { slide.insertImage(blob, c.getLeft(), c.getTop(), c.getWidth(), c.getHeight()); c.remove(); }
+  swapImage_(slide, c, dataUrl);
   return true;
 }
 function applyRules_(slide, rules) {
@@ -382,7 +423,11 @@ function tplInspect_(template, roles, anchors) {
   var pres = SlidesApp.openById(tplId_(template));
   var slides = classify_(pres, roles);
   slides.forEach(function (s) {
-    if (s.role && anchors[s.role] !== undefined) s.chart = chartInfo_(pres, pres.getSlideById(s.id), anchors[s.role]);
+    if (s.role && anchors[s.role] !== undefined) {
+      var sl = pres.getSlideById(s.id);
+      s.chart = chartInfo_(pres, sl, anchors[s.role]);
+      s.charts = chartCands_(pres, sl).map(function (c) { return { w: c.getWidth(), h: c.getHeight(), left: c.getLeft(), top: c.getTop() }; });
+    }
   });
   return { id: pres.getId(), name: pres.getName(), url: pres.getUrl(), slides: slides };
 }
@@ -412,7 +457,8 @@ function deckApply_(deckId, ops) {
     if (!s) return { slideId: op.slideId, missing: true };
     var counts = applyRules_(s, op.rules || []);
     var chart = op.chart ? replaceChart_(pres, s, op.chart.anchor, op.chart.data) : null;
-    return { slideId: op.slideId, counts: counts, chart: chart };
+    var charts = op.charts ? replaceRanked_(pres, s, op.charts) : null;
+    return { slideId: op.slideId, counts: counts, chart: chart, charts: charts };
   });
   pres.saveAndClose();
   return rep;
@@ -436,6 +482,16 @@ function deckGroups_(deckId, o) {
   pres.saveAndClose();
   return rep;
 }
+/** Put the slides of deck srcId into deck dstId (replacing all its slides). Masters and layouts that the old
+    deck already has (it was copied from the same template) are reused, so the look stays identical. */
+function swapInto_(dstId, srcId) {
+  var dst = SlidesApp.openById(dstId), src = SlidesApp.openById(srcId);
+  var old = dst.getSlides(), add = src.getSlides();
+  if (!add.length) throw new Error('empty deck');
+  add.forEach(function (sl) { dst.appendSlide(sl); });
+  old.forEach(function (sl) { sl.remove(); });
+  dst.saveAndClose();
+}
 /** Remove the original group slides and prototypes, then renumber page numbers. */
 function deckFinish_(deckId, o) {
   requireOwn_(deckId);
@@ -456,5 +512,19 @@ function deckFinish_(deckId, o) {
     });
   }
   pres.saveAndClose();
-  return { url: 'https://docs.google.com/presentation/d/' + deckId + '/edit', renumbered: renumbered };
+  var finalId = deckId, replaced = false, note = '';
+  if (o.name) {
+    var prev = prevFile_('deck', o.name);
+    if (prev && prev.getId() !== deckId) {
+      try { swapInto_(prev.getId(), deckId); finalId = prev.getId(); replaced = true; }
+      catch (e) {
+        // could not rewrite the old deck: keep the new one and put the old one in the bin, so there is still one file
+        note = String(e && e.message || e);
+        try { prev.setTrashed(true); } catch (e2) { /* not ours any more */ }
+      }
+    }
+    rememberFile_('deck', o.name, finalId);
+  }
+  if (finalId !== deckId) { shareWithUser_(finalId); try { DriveApp.getFileById(deckId).setTrashed(true); } catch (e) { /* ignore */ } }
+  return { deckId: finalId, url: 'https://docs.google.com/presentation/d/' + finalId + '/edit', renumbered: renumbered, replaced: replaced, note: note };
 }
