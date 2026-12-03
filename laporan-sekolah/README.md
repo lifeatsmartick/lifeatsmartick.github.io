@@ -1,0 +1,49 @@
+# Generator Laporan Sekolah
+
+Membuat laporan penggunaan Smartick untuk klien sekolah (seperti laporan triwulan YBKI atau laporan tahunan Alkhairiyah), plus tabel capaian per murid.
+
+- Halaman: https://lifeatsmartick.github.io/laporan-sekolah/
+- Akses: khusus akun Google @smartick.id (pakai `assets/auth.js`, sama dengan laporan-progres)
+- Data murid diolah di browser pengguna. Hasil query hanya dikirim dari Apps Script ke browser yang sudah login, dan tidak ada data murid yang disimpan di repo ini.
+
+## Alur
+
+1. **Scope & SQL**: pilih subset murid (sekolah/tutor, tag beasiswa, atau minimal jumlah sesi). Tiga query SQL (`student_list`, `units_overcome`, `monthly_session_count`) dibuat otomatis.
+2. **Data**: klik **Run queries now** untuk menarik data langsung dari database Smartick lewat Apps Script. Bisa juga upload hasil query (CSV/XLSX) atau workbook `SKS_*.xlsx` yang sudah ada.
+   Section dan level tiap unit diambil dari sheet **Kurikulum Smartick** (tab *Complete Units*).
+3. **Kualitatif** (opsional): testimoni, lini masa, tema guru/murid, dampak, dan rekomendasi.
+4. **Report**:
+   - preview slide, unduh `.pptx`, tabel murid `.xlsx`/`.csv`, workbook `SKS_*.xlsx` untuk skrip Python, dan `stats.txt`;
+   - **Create Google Slides + Sheet**: menyalin deck Google Slides asli lalu hanya mengganti isinya, jadi tampilannya sama persis dengan laporan sebelumnya. Tabel capaian dibuat sebagai Google Sheet.
+
+Level dihitung dengan aturan v2 yang sama dengan `generate_learning_progression_v2.py` dan `generate_student_table_v2.py`. Hasilnya sudah dicek sama dengan kedua skrip tersebut.
+
+## Backend (Apps Script)
+
+`apps-script.gs` adalah salinan kode Apps Script-nya. Polanya sama dengan `/cuti/`: halaman mengirim token login Google, lalu Apps Script memverifikasi token ke Google (khusus @smartick.id) sebelum menjalankan apa pun.
+
+File **`templates`** (HTML file di project Apps Script) berisi aturan isi template. Isinya mengutip teks deck asli, termasuk nama murid, jadi file ini **sengaja tidak disimpan di repo publik ini** dan hanya ada di project Apps Script.
+
+### Pemasangan
+
+1. Di project Apps Script, isi `Code.gs` dengan `apps-script.gs`, tambahkan HTML file bernama `templates`, lalu atur `appsscript.json`.
+2. Isi Script properties:
+
+   | Property | Isi |
+   |---|---|
+   | `DB_URL` | `jdbc:google:mysql://PROJECT:REGION:INSTANCE/smartick` (Cloud SQL) |
+   | `DB_USER`, `DB_PASS` | user MySQL read-only |
+   | `UNIT_CATALOG_SHEET_ID` | ID sheet Kurikulum Smartick |
+   | `OUTPUT_FOLDER_ID` | opsional: folder shared drive untuk hasil deck/sheet |
+
+3. Pilih **Deploy → Manage deployments → Edit**, lalu atur:
+   - Execute as: **Me**
+   - Who has access: **Anyone**. Diperlukan agar halaman bisa memanggilnya. Setiap request tetap diverifikasi: hanya token Google @smartick.id yang diterima.
+   - Version: **New version**
+
+   URL `/exec` tetap sama.
+4. URL itu ada di `window.SMK_REPORT_API` di `index.html`.
+
+Kalau kode Apps Script diubah, pilih **Deploy → Manage deployments → Edit → New version** agar URL tetap sama.
+
+Diakses dari homepage lewat menu **Tools → Laporan Sekolah** di sidebar.
