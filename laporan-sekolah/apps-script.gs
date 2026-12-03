@@ -10,6 +10,7 @@
  *   UNIT_LEVEL_EXPR   optional, e.g.  un.nivel
  *   UNIT_CATALOG_SHEET_ID   optional Google Sheet: Kurikulum Smartick (tab "Complete Units") or any tab with units | section | level (ordinal)
  *   UNIT_CATALOG_SHEET_NAME optional tab name (default: "Complete Units", else the first tab)
+ *   (file templates.gs holds the template rules; it is not in the public repo)
  *   TEMPLATE_TRIWULAN optional Slides id (default: "Laporan Smartick ke YBKI")
  *   TEMPLATE_TAHUNAN  optional Slides id (default: "Laporan Smartick ke Sekolah Alkhairiyah")
  *   OUTPUT_FOLDER_ID  optional Drive folder for generated decks / sheets / files
@@ -33,7 +34,7 @@ var USER = null; // the verified @smartick.id user of the current request
    Every request is verified with Google before anything runs. All other
    functions end with "_" so they cannot be called any other way. */
 var API = {
-  getSetup: getSetup_, runQueries: runQueries_, getTemplatesJs: getTemplatesJs_,
+  getSetup: getSetup_, queryStudents: queryStudents_, queryBatch: queryBatch_, getCatalog: getCatalog_, getTemplatesJs: getTemplatesJs_,
   saveFile: saveFile_, sheetCreate: sheetCreate_, sheetWrite: sheetWrite_,
   tplInspect: tplInspect_, tplDryRun: tplDryRun_, deckStart: deckStart_, deckApply: deckApply_, deckGroups: deckGroups_, deckFinish: deckFinish_,
 };
@@ -70,10 +71,19 @@ function verify_(token) {
   if (ttl > 0) cache.put(key, JSON.stringify(user), ttl);
   return user;
 }
-/** Give the person who asked edit access to a file the script created (the script runs as its owner). */
+/** Give the person who asked edit access to a file the script created (the script runs as its owner),
+    and remember that this user may edit it through the API. */
 function shareWithUser_(fileId) {
+  own_(fileId);
   if (!USER || !USER.email) return;
   try { DriveApp.getFileById(fileId).addEditor(USER.email); } catch (e) { /* already has access through the folder */ }
+}
+/* The script runs as its owner, so the edit actions must only touch files this script created for the
+   same user (within 6 hours). Otherwise anyone signed in could edit any file the owner can edit. */
+function own_(fileId) { CacheService.getScriptCache().put('own_' + fileId, USER ? USER.email : '-', 21600); }
+function requireOwn_(fileId) {
+  var who = CacheService.getScriptCache().get('own_' + String(fileId));
+  if (!who || (USER && who !== USER.email)) throw new Error('This file was not created by this generator in your session. Start again with "Create Google Slides + Sheet".');
 }
 
 function getSetup_() {
@@ -86,8 +96,11 @@ function getSetup_() {
   };
 }
 /** Template rules (they quote the original decks, which contain children's names) live only in this
-    project, in the HTML file "templates", never in the public repository. */
-function getTemplatesJs_() { return HtmlService.createHtmlOutputFromFile('templates').getContent(); }
+    project, in the script file "templates.gs" (TEMPLATES_B64), never in the public repository. */
+function getTemplatesJs_() {
+  if (typeof TEMPLATES_B64 === 'undefined') throw new Error('Script file "templates" is missing in the Apps Script project.');
+  return Utilities.newBlob(Utilities.base64Decode(TEMPLATES_B64)).getDataAsString('UTF-8');
+}
 
 /* =============================================================== MySQL */
 /** Cloud SQL URLs (jdbc:google:mysql://project:region:instance/db) need getCloudSqlConnection; anything else uses getConnection. */
@@ -125,57 +138,64 @@ function q_(conn, sql, params) {
   rs.close(); st.close();
   return { cols: cols, rows: rows };
 }
-function runQueries_(scope) {
-  var w = where_(scope);
-  var conn = conn_();
-  var t0 = Date.now();
+/* Queries run in steps so the page can show progress and big scopes never hit the 6-minute limit:
+   1. queryStudents  : the students in scope (light: no aggregates over the whole sesion table)
+   2. queryBatch     : for a batch of curriculo ids: session totals, units total, units overcome (packed), sessions per month
+   3. getCatalog     : the unit catalog (Kurikulum Smartick) */
+function sqlMode_(conn) {
+  // GROUP BY a.id with joined columns (as in student_list.sql) is refused under ONLY_FULL_GROUP_BY
+  var st = conn.createStatement(); st.execute("SET SESSION sql_mode = (SELECT REPLACE(@@SESSION.sql_mode, 'ONLY_FULL_GROUP_BY', ''))"); st.close();
+}
+function queryStudents_(scope) {
+  var w = where_(scope), conn = conn_(), t0 = Date.now();
   try {
+    sqlMode_(conn);
     var students = q_(conn, [
       'SELECT a.id AS id, a.nombre AS name, a.fecha_nacimiento AS birthdate, a.genero AS sex, a.usuario AS username,',
-      '  t.nombre AS schools, c.grupo AS class_name, COALESCE(ses.session_count_completed, 0) AS completed_sessions,',
-      '  cu.fecha_primera_sesion AS first_session, cu.fecha_ultima_sesion AS last_session, COALESCE(ses.attendance_rate, 0) AS pctg_attendance,',
-      '  cu.calificacion_global AS overall_performance, cu.efectividad_media AS avg_effectiveness,',
-      '  COALESCE(ses.total_duration, 0) AS total_duration, COALESCE(ses.total_sessions, 0) AS started_sessions, COALESCE(uni.total_units, 0) AS total_units',
+      '  t.nombre AS schools, c.grupo AS class_name, cu.id AS curriculo,',
+      '  cu.fecha_primera_sesion AS first_session, cu.fecha_ultima_sesion AS last_session,',
+      '  cu.calificacion_global AS overall_performance, cu.efectividad_media AS avg_effectiveness',
       'FROM alumno a',
       'LEFT JOIN curriculo cu ON a.id = cu.alumno',
       'LEFT JOIN tutor t ON a.tutor_principal = t.id',
       'LEFT JOIN alumno_clase ac ON a.id = ac.alumno',
       'LEFT JOIN clase c ON ac.clase = c.id' + w.tagJoin,
-      'LEFT JOIN (SELECT curriculo, COUNT(*) AS total_sessions, SUM(duracion_segundos)/3600 AS total_duration,',
-      "   SUM(CASE WHEN estado='REALIZADA' THEN 1.0 ELSE 0.0 END) AS session_count_completed,",
-      "   SUM(CASE WHEN estado='REALIZADA' THEN 1.0 ELSE 0.0 END)/SUM(CASE WHEN estado<>'ANULADA' THEN 1.0 ELSE 0.0 END) AS attendance_rate",
-      "   FROM sesion GROUP BY curriculo HAVING COUNT(*)>0 AND SUM(CASE WHEN estado<>'ANULADA' THEN 1.0 ELSE 0.0 END)>0) ses ON cu.id = ses.curriculo",
-      "LEFT JOIN (SELECT curriculo, COUNT(DISTINCT unidad) AS total_units FROM curriculo_unidad WHERE razon_superacion <> 'INICIO' AND superada = 1 GROUP BY curriculo) uni ON cu.id = uni.curriculo",
       'WHERE ' + w.sql,
       'GROUP BY a.id'].join('\n'), w.params);
-
-    // One row per student with all units packed into one string: far fewer JDBC round trips.
-    var st = conn.createStatement(); st.execute('SET SESSION group_concat_max_len = 16777216'); st.close();
-    var uj = P.getProperty('UNIT_JOIN') && P.getProperty('UNIT_SECTION_EXPR') && P.getProperty('UNIT_LEVEL_EXPR');
-    var fields = "DATE_FORMAT(cuu.fecha_superacion, '%Y-%m-%d %H:%i:%s'), IFNULL(cuu.razon_superacion, ''), IFNULL(cuu.unidad, '')" +
-      (uj ? ', IFNULL(' + P.getProperty('UNIT_SECTION_EXPR') + ", ''), IFNULL(" + P.getProperty('UNIT_LEVEL_EXPR') + ", '')" : '');
-    var units = q_(conn, [
-      "SELECT a.usuario AS username, GROUP_CONCAT(DISTINCT CONCAT_WS('~^~', " + fields + ") ORDER BY cuu.fecha_superacion SEPARATOR '|~|') AS packed",
-      'FROM curriculo_unidad cuu',
-      'LEFT JOIN curriculo cu ON cu.id = cuu.curriculo',
-      'LEFT JOIN alumno a ON a.id = cu.alumno',
-      'LEFT JOIN tutor t ON a.tutor_principal = t.id' + w.tagJoin + (uj ? '\n' + P.getProperty('UNIT_JOIN') : ''),
-      'WHERE cuu.superada = 1 AND ' + w.sql,
-      'GROUP BY a.usuario'].join('\n'), w.params);
-
-    var monthly = q_(conn, [
-      'SELECT YEAR(s.fecha) AS year, MONTH(s.fecha) AS month, COUNT(DISTINCT s.id) AS sessions, COUNT(DISTINCT a.id) AS active_students',
-      'FROM alumno a',
-      'LEFT JOIN curriculo cu ON a.id = cu.alumno',
-      'LEFT JOIN tutor t ON a.tutor_principal = t.id' + w.tagJoin,
-      'LEFT JOIN sesion s ON cu.id = s.curriculo',
-      'WHERE s.duracion_segundos > 0 AND ' + w.sql,
-      'GROUP BY YEAR(s.fecha), MONTH(s.fecha)',
-      'ORDER BY year, month'].join('\n'), w.params);
-
-    return { students: students, units: units, unitsHaveLevel: !!uj, monthly: monthly, catalog: catalog_(), seconds: Math.round((Date.now() - t0) / 1000) };
+    students.seconds = Math.round((Date.now() - t0) / 1000);
+    return students;
   } finally { conn.close(); }
 }
+function queryBatch_(curIds) {
+  var ids = (curIds || []).map(function (x) { return parseInt(x, 10); }).filter(function (x) { return isFinite(x); });
+  if (!ids.length) return { agg: { cols: [], rows: [] }, uni: { cols: [], rows: [] }, units: { cols: [], rows: [] }, monthly: { cols: [], rows: [] } };
+  if (ids.length > 1000) throw new Error('Batch too large.');
+  var inList = ids.map(function () { return '?'; }).join(','), conn = conn_();
+  try {
+    var agg = q_(conn, [
+      'SELECT curriculo, COUNT(*) AS total_sessions, SUM(duracion_segundos)/3600 AS total_duration,',
+      "  SUM(CASE WHEN estado='REALIZADA' THEN 1.0 ELSE 0.0 END) AS completed_sessions,",
+      "  SUM(CASE WHEN estado='REALIZADA' THEN 1.0 ELSE 0.0 END)/SUM(CASE WHEN estado<>'ANULADA' THEN 1.0 ELSE 0.0 END) AS pctg_attendance",
+      'FROM sesion WHERE curriculo IN (' + inList + ')',
+      "GROUP BY curriculo HAVING COUNT(*)>0 AND SUM(CASE WHEN estado<>'ANULADA' THEN 1.0 ELSE 0.0 END)>0"].join('\n'), ids);
+    var uni = q_(conn, "SELECT curriculo, COUNT(DISTINCT unidad) AS total_units FROM curriculo_unidad WHERE curriculo IN (" + inList +
+      ") AND razon_superacion <> 'INICIO' AND superada = 1 GROUP BY curriculo", ids);
+    var st = conn.createStatement(); st.execute('SET SESSION group_concat_max_len = 16777216'); st.close();
+    var uj = P.getProperty('UNIT_JOIN') && P.getProperty('UNIT_SECTION_EXPR') && P.getProperty('UNIT_LEVEL_EXPR');
+    // every field wrapped in IFNULL: CONCAT_WS drops NULLs, which would shift the fields
+    var fields = "IFNULL(DATE_FORMAT(cuu.fecha_superacion, '%Y-%m-%d %H:%i:%s'), ''), IFNULL(cuu.razon_superacion, ''), IFNULL(cuu.unidad, '')" +
+      (uj ? ', IFNULL(' + P.getProperty('UNIT_SECTION_EXPR') + ", ''), IFNULL(" + P.getProperty('UNIT_LEVEL_EXPR') + ", '')" : '');
+    var units = q_(conn, [
+      "SELECT cuu.curriculo AS curriculo, GROUP_CONCAT(DISTINCT CONCAT_WS('~^~', " + fields + ") SEPARATOR '|~|') AS packed",
+      'FROM curriculo_unidad cuu' + (uj ? '\n' + P.getProperty('UNIT_JOIN') : ''),
+      'WHERE cuu.superada = 1 AND cuu.curriculo IN (' + inList + ')',
+      'GROUP BY cuu.curriculo'].join('\n'), ids);
+    var monthly = q_(conn, 'SELECT YEAR(fecha) AS year, MONTH(fecha) AS month, COUNT(DISTINCT id) AS sessions, COUNT(DISTINCT curriculo) AS active_students ' +
+      'FROM sesion WHERE duracion_segundos > 0 AND curriculo IN (' + inList + ') GROUP BY YEAR(fecha), MONTH(fecha)', ids);
+    return { agg: agg, uni: uni, units: units, unitsHaveLevel: !!uj, monthly: monthly };
+  } finally { conn.close(); }
+}
+function getCatalog_() { return catalog_(); }
 function catalog_() {
   var id = P.getProperty('UNIT_CATALOG_SHEET_ID'); if (!id) return null;
   var ss = SpreadsheetApp.openById(id);
@@ -211,6 +231,7 @@ function sheetCreate_(name) {
   return { id: ss.getId(), url: ss.getUrl() };
 }
 function sheetWrite_(id, tab, rows, startRow, isFirstTab) {
+  requireOwn_(id);
   var ss = SpreadsheetApp.openById(id);
   var sh = ss.getSheetByName(tab);
   if (!sh) { if (isFirstTab) { sh = ss.getSheets()[0]; sh.setName(tab); } else sh = ss.insertSheet(tab); }
@@ -381,6 +402,7 @@ function deckStart_(o) {
 }
 /** Edit single slides: text rules + chart. */
 function deckApply_(deckId, ops) {
+  requireOwn_(deckId);
   var pres = SlidesApp.openById(deckId);
   var rep = ops.map(function (op) {
     var s = pres.getSlideById(op.slideId);
@@ -394,6 +416,7 @@ function deckApply_(deckId, ops) {
 }
 /** For each item, duplicate the prototype slides, put the copies before the prototypes, and edit them. */
 function deckGroups_(deckId, o) {
+  requireOwn_(deckId);
   var pres = SlidesApp.openById(deckId);
   var protos = o.protoIds.map(function (id) { return pres.getSlideById(id); });
   var rep = [];
@@ -412,6 +435,7 @@ function deckGroups_(deckId, o) {
 }
 /** Remove the original group slides and prototypes, then renumber page numbers. */
 function deckFinish_(deckId, o) {
+  requireOwn_(deckId);
   var pres = SlidesApp.openById(deckId);
   (o.removeIds || []).forEach(function (id) { var s = pres.getSlideById(id); if (s) s.remove(); });
   var renumbered = 0;
