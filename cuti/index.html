@@ -19,6 +19,7 @@
   color-scheme:light;
 }
 *,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--body);font:400 15px/1.6 Raleway,"Segoe UI",system-ui,sans-serif;font-variant-numeric:lining-nums;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -37,6 +38,10 @@ h1,h2,h3{color:var(--ink)}
 .who{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px}
 .who label{flex:1 1 260px}
 .who small{color:var(--muted);font-size:.8rem}
+.me{flex:1 1 240px;display:flex;flex-direction:column;gap:2px}
+.me-lbl{font-size:.78rem;color:var(--muted);font-weight:600}
+.me b{font-size:1.1rem;color:var(--ink);font-weight:800}
+p.hint{margin:0 0 14px}
 .approver{margin:-6px 0 16px;font-size:.88rem;color:var(--muted)}
 .approver b{color:var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -126,11 +131,13 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
     <p class="lead" style="margin-bottom:18px">Cek saldo cuti, lalu ajukan cuti. Lead kamu akan menerima email untuk menyetujui. Status di Leave Tracker berubah otomatis, dan saldo terpotong setelah disetujui. Aturan lengkap ada di <a href="../#cuti">SOP Cuti</a>.</p>
 
     <div class="who">
-      <label class="f"><span>Nama karyawan <span class="req">*</span></span>
-        <select id="name" required><option value="">Memuat data…</option></select>
+      <div class="me" id="meBox"><span class="me-lbl">Karyawan</span><b id="meName" class="skel">Memuat data…</b><small id="meDiv"></small></div>
+      <label class="f" id="adminPick" hidden><span>Lihat saldo karyawan (HR)</span>
+        <select id="name"><option value="">Memuat data…</option></select>
       </label>
-      <small id="nameHint"></small>
     </div>
+    <p class="hint warn" id="viewOnly" hidden></p>
+    <p class="hint bad" id="notReg" hidden></p>
     <p class="approver" id="approver" hidden></p>
 
     <div class="stats" aria-live="polite">
@@ -186,7 +193,6 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
 const LEAVE_API = 'https://script.google.com/macros/s/AKfycbwqLWww1XRUS3vjVyUUjA7Ys2SY3PMFh6sjA18gQ9WhRWfZk__fFiMEUwdfw3FRpFnc/exec';
 
 const $ = id => document.getElementById(id);
-const KEY_NAME = 'smartick_cuti_name';
 const TYPE_LABEL = {
   'Annual Leave':'Cuti Tahunan (Annual Leave)',
   'Sick Leave':'Cuti Sakit (Sick Leave)',
@@ -240,20 +246,22 @@ function renderTypes(){
 
 function renderNames(){
   const sel = $('name');
-  const names = DATA.employees.map(p=>p.name).sort((a,b)=>a.localeCompare(b,'id'));
-  sel.innerHTML = '<option value="">Pilih nama kamu…</option>' + names.map(n=>`<option>${esc(n)}</option>`).join('');
-  let pick = DATA.me || recall(KEY_NAME) || guessName();
-  if(pick && names.includes(pick)) sel.value = pick;
-  if(DATA.me){ sel.disabled = true; $('nameHint').textContent = 'Terhubung otomatis dari email kamu.' }
-  else $('nameHint').textContent = sel.value ? 'Bukan kamu? Pilih nama yang benar.' : 'Nama tidak ada? Hubungi HR.';
-}
-
-function guessName(){
-  const u = SmartickAuth.user(); if(!u) return '';
-  const full = norm(u.name), first = full.split(' ')[0];
-  const emp = DATA.employees.map(p=>p.name);
-  const exact = emp.filter(n=>norm(n)===full); if(exact.length===1) return exact[0];
-  const byFirst = emp.filter(n=>norm(n).split(' ')[0]===first); return byFirst.length===1 ? byFirst[0] : '';
+  const me = DATA.employees.find(p=>p.name===DATA.me);
+  $('meName').classList.remove('skel');
+  $('meName').textContent = me ? me.name : (SmartickAuth.user()||{}).name || '–';
+  $('meDiv').textContent = me ? me.division : '';
+  $('notReg').hidden = !!me;
+  if(!me) $('notReg').textContent = 'Akun ' + ((SmartickAuth.user()||{}).email||'kamu') + ' belum terhubung ke data cuti di Leave Tracker. Hubungi HR (Septi) untuk menambahkan email kamu di kolom Email.';
+  if(DATA.admin){
+    const names = DATA.employees.map(p=>p.name).sort((a,b)=>a.localeCompare(b,'id'));
+    sel.innerHTML = names.map(n=>`<option>${esc(n)}${n===DATA.me?' (kamu)':''}</option>`).join('');
+    [...sel.options].forEach(o=>o.value=o.value.replace(/ \(kamu\)$/,''));
+    sel.value = me ? me.name : (names[0]||'');
+    $('adminPick').hidden = false;
+  } else {
+    sel.innerHTML = me ? `<option>${esc(me.name)}</option>` : '<option value=""></option>';
+    sel.value = me ? me.name : '';
+  }
 }
 
 function person(){ return DATA && DATA.employees.find(p=>p.name===$('name').value) }
@@ -262,9 +270,16 @@ function renderAll(){
   const p = person();
   $('histYear').textContent = DATA ? DATA.year : '';
   $('sAvailLbl').textContent = 'Sisa cuti tahunan ' + (DATA ? DATA.year : '');
+  const self = !!(p && DATA && p.name === DATA.me);
+  const nm = p ? p.name.split(' ')[0] : '';
   $('approver').hidden = !p;
-  if(p) $('approver').innerHTML = p.notifyOnly ? 'Cutimu langsung tercatat <b>Approved</b>. Pemberitahuan dikirim lewat email.' : (p.lead ? 'Disetujui oleh: <b>' + esc(p.lead) + '</b> (lewat email)' : 'Disetujui oleh: <b>HR</b> (lewat email)');
-  if(!p){ ['sCan','sAvail','sUsed','sPend'].forEach(i=>$(i).textContent='–'); $('hist').innerHTML='<p class="empty">Pilih nama untuk melihat saldo dan riwayat.</p>'; validate(); return }
+  if(p) $('approver').innerHTML = p.notifyOnly ? (self ? 'Cutimu' : 'Cuti ' + esc(nm)) + ' langsung tercatat <b>Approved</b>. Pemberitahuan dikirim lewat email.' : 'Disetujui oleh: <b>' + esc(p.lead || 'HR') + '</b> (lewat email)';
+  $('viewOnly').hidden = !p || self;
+  if(p && !self) $('viewOnly').textContent = 'Kamu sedang melihat saldo ' + p.name + '. Form pengajuan hanya untuk cutimu sendiri.';
+  $('form').querySelectorAll('input,select,textarea').forEach(el=>el.disabled = !self || (el.id==='half' && el.disabled));
+  $('formTitle').textContent = self || !p ? 'Form pengajuan' : 'Form pengajuan (hanya untuk cutimu sendiri)';
+  $('histTitle').firstChild.textContent = self || !p ? 'Riwayat cuti ' : 'Riwayat cuti ' + nm + ' ';
+  if(!p){ ['sCan','sAvail','sUsed','sPend'].forEach(i=>$(i).textContent='–'); $('hist').innerHTML='<p class="empty">Belum ada data cuti untuk akun ini.</p>'; validate(); return }
   $('sAvail').textContent = fmtNum(p.available);
   $('sUsed').textContent = fmtNum(p.used);
   $('sPend').textContent = fmtNum(p.pending);
@@ -312,7 +327,8 @@ function validate(){
   }
   if(block) hints.unshift(['bad', block]);
   $('hints').innerHTML = (type || a || b) ? hints.map(([k,t])=>`<div class="hint ${k==='info'?'':k}">${esc(t)}</div>`).join('') : '';
-  const ready = !!(LEAVE_API && DATA && p && type && a && b && days > 0 && !block);
+  const self = !!(p && p.name === DATA.me);
+  const ready = !!(LEAVE_API && DATA && self && type && a && b && days > 0 && !block);
   $('submit').disabled = !ready;
   return ready;
 }
@@ -336,7 +352,7 @@ async function submit(ev){
 }
 function msg(t, kind){ const m=$('msg'); m.textContent=t; m.className='msg'+(kind?' '+kind:'') }
 
-$('name').addEventListener('change', ()=>{ store(KEY_NAME, $('name').value || null); $('nameHint').textContent = $('name').value ? 'Bukan kamu? Pilih nama yang benar.' : ''; renderAll() });
+$('name').addEventListener('change', renderAll);
 $('start').addEventListener('change', ()=>{ if($('start').value && (!$('end').value || $('end').value < $('start').value)) $('end').value = $('start').value; $('end').min = $('start').value; autoDays(); validate() });
 $('end').addEventListener('change', ()=>{ autoDays(); validate() });
 $('half').addEventListener('change', ()=>{ autoDays(); validate() });

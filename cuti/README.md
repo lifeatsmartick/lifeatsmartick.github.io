@@ -8,7 +8,10 @@ Form pengajuan cuti karyawan (pengganti form ClickUp) yang tersambung langsung k
 
 ## Cara kerja
 
-1. Karyawan login, memilih nama, lalu melihat saldo dari tab **Annual Leave Budget <tahun>**.
+1. Karyawan login dengan Google @smartick.id dan langsung dikenali lewat kolom **Email** di Annual Leave Budget.
+   Kalau email belum ada, nama akun Google dicocokkan dengan kolom Name. Kalau tepat satu nama yang cocok, emailnya otomatis disimpan ke kolom Email.
+   Karyawan hanya melihat saldo dan riwayat cutinya sendiri, dan hanya bisa mengajukan untuk dirinya sendiri.
+   Email di `ADMIN_EMAILS` (Septi) bisa melihat saldo dan riwayat semua karyawan.
 2. Pengajuan ditambahkan ke **Leave Tracker <tahun>** dengan status `Requested`. Detail lengkapnya (email, tanggal selesai, alasan, Lead, token, keputusan) dicatat di tab **Pengajuan Web**.
 3. Lead diambil dari kolom **Lead** dan **Email Lead** di Annual Leave Budget. Lead menerima email dengan tombol **Setujui** dan **Tolak**.
    Tombol membuka `/cuti/approval/` untuk konfirmasi satu klik. Konfirmasi ini mencegah link tersetujui otomatis oleh pemindai email.
