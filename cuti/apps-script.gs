@@ -1,40 +1,51 @@
 /**
  * Backend Pengajuan Cuti — lifeatsmartick.github.io/cuti/
+ * Sumber: repo lifeatsmartick.github.io, file cuti/apps-script.gs
  *
- * Pasang sebagai proyek Apps Script (script.google.com → New project, atau
- * Extensions → Apps Script di spreadsheet Leave Tracker), lalu
- * Deploy → New deployment → Web app:
- *   Execute as: Me   ·   Who has access: Anyone
- * Salin URL /exec ke konstanta LEAVE_API di cuti/index.html.
+ * Deploy → Web app: Execute as Me · Who has access: Anyone.
+ * Kalau kode diubah: Deploy → Manage deployments → Edit → Version: New version
+ * (URL /exec tetap sama).
  *
- * Yang dilakukan:
- *  GET  ?token=…            → daftar karyawan + saldo, riwayat cuti tahun ini
- *  POST {token, action:'submit', …} → tambah baris status "Requested" ke
- *       "Leave Tracker <tahun>" + catat detail lengkap di tab "Pengajuan Web".
- * Saldo tetap dihitung oleh rumus di "Annual Leave Budget <tahun>"
- * (hanya Annual Leave berstatus Approved yang memotong saldo).
+ * Alur:
+ *  1. Karyawan login @smartick.id di /cuti/ dan mengajukan cuti.
+ *  2. Baris baru masuk ke "Leave Tracker <tahun>" (status Requested) dan
+ *     detailnya ke tab "Pengajuan Web".
+ *  3. Lead (kolom "Lead" + "Email Lead" di "Annual Leave Budget <tahun>")
+ *     menerima email dengan tombol Setujui / Tolak → halaman /cuti/approval/.
+ *  4. Keputusan Lead mengubah Status di Leave Tracker menjadi Approved/Rejected,
+ *     dan karyawan menerima email hasilnya.
+ *  Karyawan tanpa Lead (kolom Lead kosong, mis. CEO): status langsung Approved
+ *  dan "Email Lead" hanya menerima email pemberitahuan.
  *
- * Keamanan: setiap request memverifikasi ID token Google ke server Google
- * dan hanya menerima akun @smartick.id yang terverifikasi.
+ * Keamanan: pengajuan memverifikasi ID token Google (@smartick.id).
+ * Keputusan Lead memakai token acak per pengajuan yang hanya dikirim ke email Lead.
  */
 
 var SHEET_ID = '1LbjGs7dCP97Oa0ymLx71f4y0rL-DX7zssE8TOGp7-Yk'; // spreadsheet Leave Tracker
 var CLIENT_ID = '664611921919-urkvj5d2hn1bagrm3mbt9qpdt1pkm6gc.apps.googleusercontent.com';
 var DOMAIN = 'smartick.id';
 var TZ = 'Asia/Jakarta';
+var SITE = 'https://lifeatsmartick.github.io/cuti/';
 var LOG_SHEET = 'Pengajuan Web';
-// Opsional: email yang dikabari setiap ada pengajuan baru, pisahkan dengan koma.
-var NOTIFY_EMAILS = '';
+// Approver cadangan kalau karyawan belum punya Lead maupun Email Lead.
+var FALLBACK_APPROVERS = 'septi.kurnia@smartick.id';
+// Opsional: email yang ikut dikabari (CC) setiap ada pengajuan baru, pisahkan dengan koma.
+var CC_EMAILS = '';
+var SENDER_NAME = 'Life at Smartick';
 
 var TYPES = ['Annual Leave', 'Sick Leave', 'Menstrual Leave', 'Wedding Leave',
              'Maternal/Miscarriage Leave', 'Urgent Matter Leave'];
 var ANNUAL = 'Annual Leave';
 var PENDING = ['Requested', 'In Review'];
+var LOG_HEAD = ['Dikirim', 'ID', 'Email', 'Nama', 'Jenis Cuti', 'Mulai', 'Selesai', 'Hari', 'Alasan', 'Baris Tracker',
+                'Lead', 'Email Lead', 'Status', 'Token', 'Diputuskan', 'Catatan Lead'];
 
 function doGet(e) {
+  var p = e.parameter || {};
   return respond_(function () {
-    var user = verify_(e.parameter.token);
-    var year = Number(e.parameter.year) || currentYear_();
+    if (p.review) return review_(p.review, p.t);
+    var user = verify_(p.token);
+    var year = Number(p.year) || currentYear_();
     return loadData_(year, user);
   });
 }
@@ -42,6 +53,7 @@ function doGet(e) {
 function doPost(e) {
   return respond_(function () {
     var body = JSON.parse((e.postData && e.postData.contents) || '{}');
+    if (body.action === 'decide') return decide_(body.id, body.t, body.decision, body.note);
     var user = verify_(body.token);
     if (body.action === 'submit') return submit_(body, user);
     throw new Error('Aksi tidak dikenal.');
@@ -51,8 +63,7 @@ function doPost(e) {
 /* ---------- data ---------- */
 
 function loadData_(year, user) {
-  var budget = budgetSheet_(year);
-  var emp = readEmployees_(budget, year);
+  var emp = readEmployees_(budgetSheet_(year), year);
   var track = readTracker_(trackerSheet_(year));
   emp.forEach(function (p) {
     p.pending = 0;
@@ -65,7 +76,8 @@ function loadData_(year, user) {
     year: year,
     types: TYPES,
     employees: emp.map(function (p) {
-      return { name: p.name, division: p.division, available: p.available, used: p.used, pending: p.pending };
+      return { name: p.name, division: p.division, available: p.available, used: p.used, pending: p.pending,
+               lead: p.lead, notifyOnly: isNotifyOnly_(p) };
     }),
     me: mine ? mine.name : '',
     history: track.map(function (r) {
@@ -89,43 +101,269 @@ function submit_(b, user) {
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
+  var req;
   try {
-    var data = loadData_(year, user);
-    var name = data.me || String(b.name || '');
+    var emp = readEmployees_(budgetSheet_(year), year);
+    var track = readTracker_(trackerSheet_(year));
+    var mine = matchByEmail_(emp, user.email);
+    var name = mine ? mine.name : String(b.name || '');
     var p = null;
-    data.employees.forEach(function (x) { if (same_(x.name, name)) p = x; });
+    emp.forEach(function (x) { if (same_(x.name, name)) p = x; });
     if (!p) throw new Error('Nama "' + name + '" tidak ada di Annual Leave Budget ' + year + '. Hubungi HR.');
-    if (type === ANNUAL) {
-      var can = p.available - p.pending;
-      if (days > can) {
-        throw new Error('Saldo cuti tahunan tidak cukup: sisa ' + p.available + ' hari' +
-          (p.pending ? ', ' + p.pending + ' hari sedang menunggu persetujuan' : '') +
-          '. Hubungi HR untuk unpaid leave.');
-      }
+    var pending = 0;
+    track.forEach(function (r) {
+      if (same_(r.name, p.name) && r.type === ANNUAL && PENDING.indexOf(r.status) > -1) pending += r.days;
+    });
+    if (type === ANNUAL && days > p.available - pending) {
+      throw new Error('Saldo cuti tahunan tidak cukup: sisa ' + p.available + ' hari' +
+        (pending ? ', ' + pending + ' hari sedang menunggu persetujuan' : '') +
+        '. Hubungi HR untuk unpaid leave.');
     }
+
+    var notifyOnly = isNotifyOnly_(p);
+    var approvers = notifyOnly ? p.leadEmails : (p.leadEmails.length ? p.leadEmails : splitEmails_(FALLBACK_APPROVERS));
+    var status = notifyOnly ? 'Approved' : 'Requested';
 
     var sh = trackerSheet_(year);
     var col = headerMap_(sh);
-    var row = [];
     var width = sh.getLastColumn();
+    var row = [];
     for (var i = 0; i < width; i++) row.push('');
-    var today = dateOnly_(new Date());
-    put_(row, col, 'date requested', today);
+    put_(row, col, 'date requested', dateOnly_(new Date()));
     put_(row, col, 'date leave', start);
     put_(row, col, 'name', p.name);
-    put_(row, col, 'status', 'Requested');
+    put_(row, col, 'status', status);
     put_(row, col, 'duration', days);
     put_(row, col, 'types', type);
     var at = lastDataRow_(sh, col.name) + 1;
     sh.getRange(at, 1, 1, width).setValues([row]);
 
-    var id = Utilities.getUuid().slice(0, 8).toUpperCase();
-    logSheet_().appendRow([new Date(), id, user.email, p.name, type, start, end, days, reason, 'Leave Tracker ' + year + ' baris ' + at]);
-    notify_(id, user, p.name, type, start, end, days, reason);
-    return { id: id, row: at, name: p.name };
+    req = {
+      id: Utilities.getUuid().slice(0, 8).toUpperCase(),
+      token: Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''),
+      email: user.email, name: p.name, type: type, start: start, end: end, days: days, reason: reason,
+      year: year, row: at, lead: p.lead, approvers: approvers, status: status,
+      available: p.available, pending: pending
+    };
+    var log = logSheet_();
+    log.appendRow([new Date(), req.id, req.email, req.name, type, start, end, days, reason,
+      'Leave Tracker ' + year + ' baris ' + at, p.lead || '(tanpa Lead)', approvers.join(', '),
+      notifyOnly ? 'Approved (pemberitahuan)' : 'Requested', notifyOnly ? '' : req.token,
+      notifyOnly ? new Date() : '', '']);
   } finally {
     lock.releaseLock();
   }
+
+  var mailed = true;
+  try {
+    if (req.status === 'Approved') mailNotify_(req); else mailApproval_(req);
+  } catch (err) {
+    mailed = false;
+    console.error('Email gagal untuk ' + req.id + ': ' + err);
+  }
+  return { id: req.id, row: req.row, name: req.name, status: req.status,
+           mode: req.status === 'Approved' ? 'notify' : 'approval', lead: req.lead, mailed: mailed };
+}
+
+/* ---------- approval ---------- */
+
+function review_(id, token) {
+  var rec = findRequest_(id, token);
+  var r = rec.req;
+  var emp = null;
+  try {
+    readEmployees_(budgetSheet_(r.year), r.year).forEach(function (x) { if (same_(x.name, r.name)) emp = x; });
+  } catch (e) { /* tab tahun tidak ada */ }
+  var status = r.status;
+  var tr = locateTrackerRow_(r);
+  if (tr && tr.status && tr.status !== status && PENDING.indexOf(tr.status) < 0) status = tr.status;
+  return {
+    id: r.id, name: r.name, email: r.email, type: r.type, start: iso_(r.start), end: iso_(r.end), days: r.days,
+    reason: r.reason, submitted: r.submitted instanceof Date ? Utilities.formatDate(r.submitted, TZ, 'yyyy-MM-dd HH:mm') : String(r.submitted || ''), lead: r.lead,
+    status: status, decided: r.decided ? Utilities.formatDate(r.decided, TZ, 'yyyy-MM-dd HH:mm') : '', note: r.note,
+    available: emp ? emp.available : null, used: emp ? emp.used : null
+  };
+}
+
+function decide_(id, token, decision, note) {
+  if (decision !== 'approve' && decision !== 'reject') throw new Error('Keputusan tidak valid.');
+  note = String(note || '').slice(0, 500);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  var r, status;
+  try {
+    var rec = findRequest_(id, token);
+    r = rec.req;
+    if (PENDING.indexOf(r.status) < 0) {
+      throw new Error('Pengajuan ini sudah diputuskan: ' + r.status + (r.decided ? ' (' + fmt_(r.decided) + ' ' + Utilities.formatDate(r.decided, TZ, 'HH:mm') + ')' : '') + '.');
+    }
+    var tr = locateTrackerRow_(r);
+    if (!tr) throw new Error('Baris pengajuan di Leave Tracker ' + r.year + ' tidak ditemukan. Mungkin sudah diubah atau dihapus HR.');
+    if (PENDING.indexOf(tr.status) < 0) {
+      rec.sheet.getRange(rec.row, rec.col.status + 1).setValue(tr.status);
+      throw new Error('Status di Leave Tracker sudah diubah menjadi ' + tr.status + ' oleh HR.');
+    }
+    status = decision === 'approve' ? 'Approved' : 'Rejected';
+    if (status === 'Approved' && r.type === ANNUAL) {
+      var emp = null;
+      readEmployees_(budgetSheet_(r.year), r.year).forEach(function (x) { if (same_(x.name, r.name)) emp = x; });
+      if (emp && r.days > emp.available) {
+        throw new Error('Saldo cuti tahunan ' + r.name + ' tinggal ' + emp.available + ' hari, kurang dari ' + r.days + ' hari yang diajukan. Hubungi HR.');
+      }
+    }
+    tr.sheet.getRange(tr.row, tr.statusCol + 1).setValue(status);
+    var now = new Date();
+    rec.sheet.getRange(rec.row, rec.col.status + 1).setValue(status);
+    rec.sheet.getRange(rec.row, rec.col.decided + 1).setValue(now);
+    rec.sheet.getRange(rec.row, rec.col.note + 1).setValue(note);
+    r.status = status; r.decided = now; r.note = note;
+  } finally {
+    lock.releaseLock();
+  }
+  try { mailResult_(r); } catch (err) { console.error('Email hasil gagal untuk ' + r.id + ': ' + err); }
+  return { id: r.id, status: status, name: r.name };
+}
+
+function findRequest_(id, token) {
+  id = String(id || '').trim().toUpperCase();
+  token = String(token || '').trim();
+  if (!id || token.length < 32) throw new Error('Link persetujuan tidak valid.');
+  var sh = logSheet_();
+  var col = logCols_(sh);
+  var n = sh.getLastRow();
+  if (n < 2) throw new Error('Pengajuan tidak ditemukan.');
+  var v = sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues();
+  for (var i = 0; i < v.length; i++) {
+    if (String(v[i][col.id]).toUpperCase() !== id) continue;
+    if (!safeEq_(String(v[i][col.token]), token)) throw new Error('Link persetujuan tidak valid.');
+    var m = /(\d{4}) baris (\d+)/.exec(String(v[i][col.trackerRow]));
+    var start = v[i][col.start] instanceof Date ? v[i][col.start] : parseIso_(v[i][col.start]);
+    return {
+      sheet: sh, row: i + 2, col: col,
+      req: {
+        id: id, submitted: v[i][col.submitted], email: String(v[i][col.email]), name: String(v[i][col.name]),
+        type: String(v[i][col.type]), start: start, end: v[i][col.end], days: num_(v[i][col.days]),
+        reason: String(v[i][col.reason]), year: m ? Number(m[1]) : start.getFullYear(), row: m ? Number(m[2]) : 0,
+        lead: String(v[i][col.lead]), status: String(v[i][col.status] || 'Requested'),
+        decided: v[i][col.decided] instanceof Date ? v[i][col.decided] : null, note: String(v[i][col.note] || '')
+      }
+    };
+  }
+  throw new Error('Pengajuan tidak ditemukan.');
+}
+
+// Cari baris tracker: pakai nomor baris yang tercatat, kalau sudah bergeser cari berdasarkan nama+tanggal+durasi+jenis.
+function locateTrackerRow_(r) {
+  var sh;
+  try { sh = trackerSheet_(r.year); } catch (e) { return null; }
+  var col = headerMap_(sh);
+  var n = sh.getLastRow();
+  if (n < 2) return null;
+  var v = sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues();
+  var want = iso_(r.start);
+  function match(x) {
+    return same_(x[col.name], r.name) && iso_(x[col.leave]) === want &&
+      num_(x[col.duration]) === r.days && String(x[col.types]).trim() === r.type;
+  }
+  var cand = [];
+  if (r.row >= 2 && r.row - 2 < v.length && match(v[r.row - 2])) cand.push(r.row);
+  for (var i = v.length - 1; i >= 0 && !cand.length; i--) {
+    if (match(v[i]) && PENDING.indexOf(String(v[i][col.status]).trim()) > -1) cand.push(i + 2);
+  }
+  for (var j = v.length - 1; j >= 0 && !cand.length; j--) if (match(v[j])) cand.push(j + 2);
+  if (!cand.length) return null;
+  var rowNo = cand[0];
+  return { sheet: sh, row: rowNo, statusCol: col.status, status: String(v[rowNo - 2][col.status]).trim() };
+}
+
+/* ---------- email ---------- */
+
+function send_(o) {
+  if (!o.cc) delete o.cc;
+  MailApp.sendEmail(o);
+}
+
+function mailApproval_(r) {
+  var base = SITE + 'approval/?id=' + r.id + '&t=' + r.token;
+  var subject = '[Persetujuan Cuti] ' + r.name + ' · ' + r.type + ' · ' + fmtDays_(r.days) + ' hari';
+  var saldo = r.type === ANNUAL
+    ? 'Saldo cuti tahunan ' + r.name + ': ' + fmtDays_(r.available) + ' hari' + (r.pending ? ' (' + fmtDays_(r.pending) + ' hari lain masih menunggu persetujuan)' : '') + '.'
+    : 'Jenis cuti ini tidak memotong saldo cuti tahunan.';
+  var html = shell_(
+    '<p style="margin:0 0 6px">Halo' + (r.lead ? ' ' + esc_(firstName_(r.lead)) : '') + ',</p>' +
+    '<p style="margin:0 0 16px"><b>' + esc_(r.name) + '</b> mengajukan cuti dan menunggu persetujuanmu.</p>' +
+    detailTable_(r) +
+    '<p style="margin:14px 0 20px;color:#6E6766;font-size:13px">' + esc_(saldo) + '</p>' +
+    '<table role="presentation" cellspacing="0" cellpadding="0"><tr>' +
+      btn_(base + '&d=approve', 'Setujui', '#2E8B3E') + '<td style="width:10px"></td>' +
+      btn_(base + '&d=reject', 'Tolak', '#C2334D') +
+    '</tr></table>' +
+    '<p style="margin:18px 0 0;color:#6E6766;font-size:12px">Tombol membuka halaman konfirmasi. Keputusanmu langsung mengubah status di Leave Tracker dan dikabarkan ke ' + esc_(firstName_(r.name)) + '.</p>'
+  );
+  send_({
+    to: r.approvers.join(','), replyTo: r.email, name: SENDER_NAME, subject: subject,
+    htmlBody: html, cc: CC_EMAILS,
+    body: r.name + ' mengajukan ' + r.type + ' ' + fmt_(r.start) + ' s.d. ' + fmt_(r.end) + ' (' + fmtDays_(r.days) + ' hari).\n' +
+      'Alasan: ' + (r.reason || '-') + '\n\nSetujui: ' + base + '&d=approve\nTolak: ' + base + '&d=reject'
+  });
+}
+
+function mailNotify_(r) {
+  var subject = '[Info Cuti] ' + r.name + ' · ' + r.type + ' · ' + fmt_(r.start) + (iso_(r.start) !== iso_(r.end) ? ' s.d. ' + fmt_(r.end) : '');
+  var html = shell_(
+    '<p style="margin:0 0 16px">Pemberitahuan: <b>' + esc_(r.name) + '</b> mengambil cuti. Ini hanya pemberitahuan, tidak perlu persetujuan.</p>' +
+    detailTable_(r) +
+    '<p style="margin:14px 0 0;color:#6E6766;font-size:13px">Sudah tercatat di Leave Tracker dengan status Approved.</p>'
+  );
+  send_({
+    to: r.approvers.join(','), replyTo: r.email, name: SENDER_NAME, subject: subject,
+    htmlBody: html, cc: CC_EMAILS,
+    body: 'Pemberitahuan: ' + r.name + ' mengambil ' + r.type + ' ' + fmt_(r.start) + ' s.d. ' + fmt_(r.end) + ' (' + fmtDays_(r.days) + ' hari).\nAlasan: ' + (r.reason || '-')
+  });
+}
+
+function mailResult_(r) {
+  if (!r.email) return;
+  var ok = r.status === 'Approved';
+  var subject = '[Cuti ' + (ok ? 'Disetujui' : 'Ditolak') + '] ' + r.type + ' · ' + fmt_(r.start) + (iso_(r.start) !== iso_(r.end) ? ' s.d. ' + fmt_(r.end) : '');
+  var html = shell_(
+    '<p style="margin:0 0 6px">Halo ' + esc_(firstName_(r.name)) + ',</p>' +
+    '<p style="margin:0 0 16px">Pengajuan cutimu <b style="color:' + (ok ? '#2E8B3E' : '#C2334D') + '">' + (ok ? 'disetujui' : 'ditolak') + '</b>' +
+      (r.lead ? ' oleh ' + esc_(r.lead) : '') + '.</p>' +
+    detailTable_(r) +
+    (r.note ? '<p style="margin:14px 0 0"><b>Catatan Lead:</b> ' + esc_(r.note) + '</p>' : '') +
+    '<p style="margin:14px 0 0;color:#6E6766;font-size:13px">' +
+      (ok ? (r.type === ANNUAL ? 'Saldo cuti tahunanmu sudah diperbarui. ' : '') + 'Selamat cuti!' : 'Kalau ditolak, kamu tidak boleh tetap mengambil cuti. Diskusikan jadwal lain dengan Lead.') +
+      ' <a href="' + SITE + '" style="color:#2A2D5C">Lihat riwayat cuti</a></p>'
+  );
+  send_({
+    to: r.email, name: SENDER_NAME, subject: subject, htmlBody: html,
+    body: 'Pengajuan cuti ' + r.type + ' ' + fmt_(r.start) + ' s.d. ' + fmt_(r.end) + ' ' + (ok ? 'disetujui' : 'ditolak') + '.' + (r.note ? '\nCatatan Lead: ' + r.note : '')
+  });
+}
+
+function detailTable_(r) {
+  var rows = [
+    ['Nama', r.name], ['Jenis cuti', r.type],
+    ['Tanggal', fmt_(r.start) + (iso_(r.start) !== iso_(r.end) ? ' s.d. ' + fmt_(r.end) : '')],
+    ['Jumlah hari', fmtDays_(r.days) + ' hari'], ['Alasan', r.reason || '-']
+  ];
+  return '<table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;font-size:14px">' +
+    rows.map(function (x) {
+      return '<tr><td style="padding:8px 12px 8px 0;color:#6E6766;width:110px;vertical-align:top;border-bottom:1px solid #E9EDF4">' + x[0] +
+        '</td><td style="padding:8px 0;color:#2A2D5C;font-weight:600;border-bottom:1px solid #E9EDF4">' + esc_(x[1]).replace(/\n/g, '<br>') + '</td></tr>';
+    }).join('') + '</table>';
+}
+
+function btn_(href, label, color) {
+  return '<td style="border-radius:999px;background:' + color + '"><a href="' + href + '" style="display:inline-block;padding:11px 26px;color:#fff;font-weight:700;font-size:15px;text-decoration:none;border-radius:999px">' + label + '</a></td>';
+}
+
+function shell_(inner) {
+  return '<div style="background:#F8FAFD;padding:24px 12px;font-family:Raleway,Segoe UI,Arial,sans-serif;color:#3D3838">' +
+    '<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #DCD6CF;border-radius:14px;padding:24px">' +
+    '<div style="font-weight:800;color:#2A2D5C;font-size:16px;margin-bottom:16px">Pengajuan Cuti · Smartick Indonesia</div>' +
+    inner + '</div></div>';
 }
 
 /* ---------- sheet helpers ---------- */
@@ -148,10 +386,24 @@ function logSheet_() {
   var sh = ss_().getSheetByName(LOG_SHEET);
   if (!sh) {
     sh = ss_().insertSheet(LOG_SHEET);
-    sh.appendRow(['Dikirim', 'ID', 'Email', 'Nama', 'Jenis Cuti', 'Mulai', 'Selesai', 'Hari', 'Alasan', 'Baris Tracker']);
+    sh.getRange(1, 1, 1, LOG_HEAD.length).setValues([LOG_HEAD]);
     sh.setFrozenRows(1);
+    return sh;
+  }
+  var w = sh.getLastColumn();
+  var h = sh.getRange(1, 1, 1, Math.max(w, 1)).getDisplayValues()[0].map(function (x) { return String(x).trim(); });
+  if (h.length < LOG_HEAD.length || h[LOG_HEAD.length - 1] !== LOG_HEAD[LOG_HEAD.length - 1]) {
+    for (var i = 0; i < LOG_HEAD.length; i++) if (!h[i]) sh.getRange(1, i + 1).setValue(LOG_HEAD[i]);
   }
   return sh;
+}
+
+function logCols_(sh) {
+  var keys = ['submitted', 'id', 'email', 'name', 'type', 'start', 'end', 'days', 'reason', 'trackerRow',
+              'lead', 'leadEmail', 'status', 'token', 'decided', 'note'];
+  var c = {};
+  keys.forEach(function (k, i) { c[k] = i; });
+  return c;
 }
 
 function headerMap_(sh) {
@@ -183,7 +435,9 @@ function readEmployees_(sh, year) {
   var v = sh.getDataRange().getValues();
   var h = v[0].map(function (x) { return String(x).trim().toLowerCase(); });
   var iName = h.indexOf('name'), iDiv = h.indexOf('division'), iEmail = h.indexOf('email');
-  var iAvail = h.indexOf(('available leave ' + year)), iUsed = h.indexOf('used leaves');
+  var iLead = h.indexOf('lead'), iLeadEmail = h.indexOf('email lead');
+  if (iLeadEmail < 0) iLeadEmail = h.indexOf('lead email');
+  var iAvail = h.indexOf('available leave ' + year), iUsed = h.indexOf('used leaves');
   if (iAvail < 0) iAvail = findStart_(h, 'available leave');
   if (iName < 0 || iAvail < 0 || iUsed < 0) throw new Error('Header Annual Leave Budget ' + year + ' tidak sesuai.');
   var out = [];
@@ -194,12 +448,17 @@ function readEmployees_(sh, year) {
       name: name,
       division: iDiv > -1 ? String(v[r][iDiv]).trim() : '',
       email: iEmail > -1 ? String(v[r][iEmail]).trim().toLowerCase() : '',
+      lead: iLead > -1 ? String(v[r][iLead]).trim() : '',
+      leadEmails: iLeadEmail > -1 ? splitEmails_(v[r][iLeadEmail]) : [],
       available: num_(v[r][iAvail]),
       used: num_(v[r][iUsed])
     });
   }
   return out;
 }
+
+// Tanpa nama Lead tapi ada Email Lead → cuti langsung Approved, email hanya pemberitahuan.
+function isNotifyOnly_(p) { return !p.lead && p.leadEmails.length > 0; }
 
 function readTracker_(sh) {
   var col = headerMap_(sh);
@@ -258,32 +517,42 @@ function respond_(fn) {
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function notify_(id, user, name, type, start, end, days, reason) {
-  if (!NOTIFY_EMAILS) return;
-  try {
-    MailApp.sendEmail({
-      to: NOTIFY_EMAILS,
-      replyTo: user.email,
-      subject: '[Cuti] ' + name + ' · ' + type + ' · ' + days + ' hari',
-      body: 'Pengajuan cuti baru (ID ' + id + ')\n\n' +
-        'Nama   : ' + name + ' (' + user.email + ')\n' +
-        'Jenis  : ' + type + '\n' +
-        'Tanggal: ' + fmt_(start) + ' s.d. ' + fmt_(end) + ' (' + days + ' hari)\n' +
-        'Alasan : ' + (reason || '-') + '\n\n' +
-        'Status di Leave Tracker: Requested. Ubah ke Approved/Rejected di spreadsheet.\n' +
-        ss_().getUrl()
-    });
-  } catch (e) { /* email gagal tidak membatalkan pengajuan */ }
-}
-
 function currentYear_() { return Number(Utilities.formatDate(new Date(), TZ, 'yyyy')); }
-function dateOnly_(d) { var s = Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); return parseIso_(s); }
+function dateOnly_(d) { return parseIso_(Utilities.formatDate(d, TZ, 'yyyy-MM-dd')); }
 function parseIso_(s) {
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
 }
 function iso_(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : String(v || ''); }
-function fmt_(d) { return Utilities.formatDate(d, TZ, 'd MMM yyyy'); }
+function fmt_(d) {
+  if (!(d instanceof Date)) return String(d || '');
+  var bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  var p = Utilities.formatDate(d, TZ, 'd-M-yyyy').split('-');
+  return p[0] + ' ' + bln[Number(p[1]) - 1] + ' ' + p[2];
+}
+function fmtDays_(n) { return String(n).replace('.', ','); }
 function num_(v) { var n = Number(v); return isFinite(n) ? n : 0; }
 function same_(a, b) { return String(a).trim().toLowerCase() === String(b).trim().toLowerCase(); }
 function findStart_(arr, prefix) { for (var i = 0; i < arr.length; i++) if (arr[i].indexOf(prefix) === 0) return i; return -1; }
+function splitEmails_(v) {
+  return String(v || '').split(/[\s,;]+/).map(function (s) { return s.trim().toLowerCase(); })
+    .filter(function (s) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s); });
+}
+function firstName_(n) { return String(n || '').trim().split(/\s+/)[0]; }
+function esc_(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function safeEq_(a, b) {
+  if (a.length !== b.length) return false;
+  var x = 0;
+  for (var i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return x === 0;
+}
+
+/** Jalankan sekali dari editor untuk memberi izin kirim email (opsional; deploy juga akan meminta). */
+function authorize() {
+  MailApp.getRemainingDailyQuota();
+  ss_().getName();
+}
