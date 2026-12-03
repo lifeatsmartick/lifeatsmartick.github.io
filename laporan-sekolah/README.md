@@ -22,11 +22,11 @@ Level dihitung dengan aturan v2 yang sama dengan `generate_learning_progression_
 
 `apps-script.gs` adalah salinan kode Apps Script-nya. Polanya sama dengan `/cuti/`: halaman mengirim token login Google, lalu Apps Script memverifikasi token ke Google (khusus @smartick.id) sebelum menjalankan apa pun.
 
-File **`templates`** (HTML file di project Apps Script) berisi aturan isi template. Isinya mengutip teks deck asli, termasuk nama murid, jadi file ini **sengaja tidak disimpan di repo publik ini** dan hanya ada di project Apps Script.
+File **`templates.gs`** (script file di project Apps Script) berisi aturan isi template. Isinya mengutip teks deck asli, termasuk nama murid, jadi file ini **sengaja tidak disimpan di repo publik ini** dan hanya ada di project Apps Script.
 
 ### Pemasangan
 
-1. Di project Apps Script, isi `Code.gs` dengan `apps-script.gs`, tambahkan HTML file bernama `templates`, lalu atur `appsscript.json`.
+1. Di project Apps Script, isi `Code.gs` dengan `apps-script.gs`, tambahkan script file bernama `templates` (isi dari `templates.gs`, tidak ada di repo ini), lalu atur `appsscript.json`.
 2. Isi Script properties:
 
    | Property | Isi |
@@ -43,6 +43,8 @@ File **`templates`** (HTML file di project Apps Script) berisi aturan isi templa
 
    URL `/exec` tetap sama.
 4. URL itu ada di `window.SMK_REPORT_API` di `index.html`.
+
+Keamanan: setiap request diverifikasi tokennya (khusus @smartick.id), hanya aksi yang terdaftar yang bisa dipanggil, dan aksi edit hanya boleh menyentuh deck/sheet yang dibuat generator ini untuk user yang sama.
 
 Kalau kode Apps Script diubah, pilih **Deploy → Manage deployments → Edit → New version** agar URL tetap sama.
 
