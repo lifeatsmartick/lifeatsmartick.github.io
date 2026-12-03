@@ -10,6 +10,7 @@
  *   UNIT_LEVEL_EXPR   optional, e.g.  un.nivel
  *   UNIT_CATALOG_SHEET_ID   optional Google Sheet: Kurikulum Smartick (tab "Complete Units") or any tab with units | section | level (ordinal)
  *   UNIT_CATALOG_SHEET_NAME optional tab name (default: "Complete Units", else the first tab)
+ *   (file templates.gs holds the template rules; it is not in the public repo)
  *   TEMPLATE_TRIWULAN optional Slides id (default: "Laporan Smartick ke YBKI")
  *   TEMPLATE_TAHUNAN  optional Slides id (default: "Laporan Smartick ke Sekolah Alkhairiyah")
  *   OUTPUT_FOLDER_ID  optional Drive folder for generated decks / sheets / files
@@ -70,10 +71,19 @@ function verify_(token) {
   if (ttl > 0) cache.put(key, JSON.stringify(user), ttl);
   return user;
 }
-/** Give the person who asked edit access to a file the script created (the script runs as its owner). */
+/** Give the person who asked edit access to a file the script created (the script runs as its owner),
+    and remember that this user may edit it through the API. */
 function shareWithUser_(fileId) {
+  own_(fileId);
   if (!USER || !USER.email) return;
   try { DriveApp.getFileById(fileId).addEditor(USER.email); } catch (e) { /* already has access through the folder */ }
+}
+/* The script runs as its owner, so the edit actions must only touch files this script created for the
+   same user (within 6 hours). Otherwise anyone signed in could edit any file the owner can edit. */
+function own_(fileId) { CacheService.getScriptCache().put('own_' + fileId, USER ? USER.email : '-', 21600); }
+function requireOwn_(fileId) {
+  var who = CacheService.getScriptCache().get('own_' + String(fileId));
+  if (!who || (USER && who !== USER.email)) throw new Error('This file was not created by this generator in your session. Start again with "Create Google Slides + Sheet".');
 }
 
 function getSetup_() {
@@ -86,8 +96,11 @@ function getSetup_() {
   };
 }
 /** Template rules (they quote the original decks, which contain children's names) live only in this
-    project, in the HTML file "templates", never in the public repository. */
-function getTemplatesJs_() { return HtmlService.createHtmlOutputFromFile('templates').getContent(); }
+    project, in the script file "templates.gs" (TEMPLATES_B64), never in the public repository. */
+function getTemplatesJs_() {
+  if (typeof TEMPLATES_B64 === 'undefined') throw new Error('Script file "templates" is missing in the Apps Script project.');
+  return Utilities.newBlob(Utilities.base64Decode(TEMPLATES_B64)).getDataAsString('UTF-8');
+}
 
 /* =============================================================== MySQL */
 /** Cloud SQL URLs (jdbc:google:mysql://project:region:instance/db) need getCloudSqlConnection; anything else uses getConnection. */
@@ -130,6 +143,8 @@ function runQueries_(scope) {
   var conn = conn_();
   var t0 = Date.now();
   try {
+    // GROUP BY a.id with joined columns (as in student_list.sql) is refused under ONLY_FULL_GROUP_BY
+    var st0 = conn.createStatement(); st0.execute("SET SESSION sql_mode = (SELECT REPLACE(@@SESSION.sql_mode, 'ONLY_FULL_GROUP_BY', ''))"); st0.close();
     var students = q_(conn, [
       'SELECT a.id AS id, a.nombre AS name, a.fecha_nacimiento AS birthdate, a.genero AS sex, a.usuario AS username,',
       '  t.nombre AS schools, c.grupo AS class_name, COALESCE(ses.session_count_completed, 0) AS completed_sessions,',
@@ -152,10 +167,11 @@ function runQueries_(scope) {
     // One row per student with all units packed into one string: far fewer JDBC round trips.
     var st = conn.createStatement(); st.execute('SET SESSION group_concat_max_len = 16777216'); st.close();
     var uj = P.getProperty('UNIT_JOIN') && P.getProperty('UNIT_SECTION_EXPR') && P.getProperty('UNIT_LEVEL_EXPR');
-    var fields = "DATE_FORMAT(cuu.fecha_superacion, '%Y-%m-%d %H:%i:%s'), IFNULL(cuu.razon_superacion, ''), IFNULL(cuu.unidad, '')" +
+    // every field wrapped in IFNULL: CONCAT_WS drops NULLs, which would shift the fields
+    var fields = "IFNULL(DATE_FORMAT(cuu.fecha_superacion, '%Y-%m-%d %H:%i:%s'), ''), IFNULL(cuu.razon_superacion, ''), IFNULL(cuu.unidad, '')" +
       (uj ? ', IFNULL(' + P.getProperty('UNIT_SECTION_EXPR') + ", ''), IFNULL(" + P.getProperty('UNIT_LEVEL_EXPR') + ", '')" : '');
     var units = q_(conn, [
-      "SELECT a.usuario AS username, GROUP_CONCAT(DISTINCT CONCAT_WS('~^~', " + fields + ") ORDER BY cuu.fecha_superacion SEPARATOR '|~|') AS packed",
+      "SELECT a.usuario AS username, GROUP_CONCAT(DISTINCT CONCAT_WS('~^~', " + fields + ") SEPARATOR '|~|') AS packed",
       'FROM curriculo_unidad cuu',
       'LEFT JOIN curriculo cu ON cu.id = cuu.curriculo',
       'LEFT JOIN alumno a ON a.id = cu.alumno',
@@ -211,6 +227,7 @@ function sheetCreate_(name) {
   return { id: ss.getId(), url: ss.getUrl() };
 }
 function sheetWrite_(id, tab, rows, startRow, isFirstTab) {
+  requireOwn_(id);
   var ss = SpreadsheetApp.openById(id);
   var sh = ss.getSheetByName(tab);
   if (!sh) { if (isFirstTab) { sh = ss.getSheets()[0]; sh.setName(tab); } else sh = ss.insertSheet(tab); }
@@ -381,6 +398,7 @@ function deckStart_(o) {
 }
 /** Edit single slides: text rules + chart. */
 function deckApply_(deckId, ops) {
+  requireOwn_(deckId);
   var pres = SlidesApp.openById(deckId);
   var rep = ops.map(function (op) {
     var s = pres.getSlideById(op.slideId);
@@ -394,6 +412,7 @@ function deckApply_(deckId, ops) {
 }
 /** For each item, duplicate the prototype slides, put the copies before the prototypes, and edit them. */
 function deckGroups_(deckId, o) {
+  requireOwn_(deckId);
   var pres = SlidesApp.openById(deckId);
   var protos = o.protoIds.map(function (id) { return pres.getSlideById(id); });
   var rep = [];
@@ -412,6 +431,7 @@ function deckGroups_(deckId, o) {
 }
 /** Remove the original group slides and prototypes, then renumber page numbers. */
 function deckFinish_(deckId, o) {
+  requireOwn_(deckId);
   var pres = SlidesApp.openById(deckId);
   (o.removeIds || []).forEach(function (id) { var s = pres.getSlideById(id); if (s) s.remove(); });
   var renumbered = 0;
