@@ -32,6 +32,8 @@ var FALLBACK_APPROVERS = 'septi.kurnia@smartick.id';
 // Opsional: email yang ikut dikabari (CC) setiap ada pengajuan baru, pisahkan dengan koma.
 var CC_EMAILS = '';
 var SENDER_NAME = 'Life at Smartick';
+// Bisa melihat saldo & riwayat semua karyawan di /cuti/ (pisahkan dengan koma).
+var ADMIN_EMAILS = 'septi.kurnia@smartick.id';
 
 var TYPES = ['Annual Leave', 'Sick Leave', 'Menstrual Leave', 'Wedding Leave',
              'Maternal/Miscarriage Leave', 'Urgent Matter Leave'];
@@ -63,17 +65,24 @@ function doPost(e) {
 /* ---------- data ---------- */
 
 function loadData_(year, user) {
-  var emp = readEmployees_(budgetSheet_(year), year);
+  var budget = budgetSheet_(year);
+  var emp = readEmployees_(budget, year);
   var track = readTracker_(trackerSheet_(year));
+  var mine = identify_(budget, emp, user);
+  var admin = isAdmin_(user.email);
+  if (!admin) {
+    emp = mine ? [mine] : [];
+    track = track.filter(function (r) { return mine && same_(r.name, mine.name); });
+  }
   emp.forEach(function (p) {
     p.pending = 0;
     track.forEach(function (r) {
       if (same_(r.name, p.name) && r.type === ANNUAL && PENDING.indexOf(r.status) > -1) p.pending += r.days;
     });
   });
-  var mine = matchByEmail_(emp, user.email);
   return {
     year: year,
+    admin: admin,
     types: TYPES,
     employees: emp.map(function (p) {
       return { name: p.name, division: p.division, available: p.available, used: p.used, pending: p.pending,
@@ -103,13 +112,11 @@ function submit_(b, user) {
   lock.waitLock(20000);
   var req;
   try {
-    var emp = readEmployees_(budgetSheet_(year), year);
+    var budget = budgetSheet_(year);
+    var emp = readEmployees_(budget, year);
     var track = readTracker_(trackerSheet_(year));
-    var mine = matchByEmail_(emp, user.email);
-    var name = mine ? mine.name : String(b.name || '');
-    var p = null;
-    emp.forEach(function (x) { if (same_(x.name, name)) p = x; });
-    if (!p) throw new Error('Nama "' + name + '" tidak ada di Annual Leave Budget ' + year + '. Hubungi HR.');
+    var p = identify_(budget, emp, user);
+    if (!p) throw new Error('Akun ' + user.email + ' belum terhubung ke nama karyawan di Annual Leave Budget ' + year + '. Hubungi HR (Septi).');
     var pending = 0;
     track.forEach(function (r) {
       if (same_(r.name, p.name) && r.type === ANNUAL && PENDING.indexOf(r.status) > -1) pending += r.days;
@@ -445,6 +452,7 @@ function readEmployees_(sh, year) {
     var name = String(v[r][iName]).trim();
     if (!name) continue;
     out.push({
+      row: r + 1,
       name: name,
       division: iDiv > -1 ? String(v[r][iDiv]).trim() : '',
       email: iEmail > -1 ? String(v[r][iEmail]).trim().toLowerCase() : '',
@@ -479,6 +487,91 @@ function readTracker_(sh) {
     });
   });
   return out;
+}
+
+// Cari karyawan yang sedang login: lewat kolom Email di Annual Leave Budget. Kalau belum ada,
+// cocokkan nama akun Google dengan kolom Name (harus tepat satu yang cocok), lalu simpan emailnya
+// ke kolom Email supaya berikutnya langsung dikenali.
+function identify_(budget, emp, user) {
+  var byEmail = matchByEmail_(emp, user.email);
+  if (byEmail) return byEmail;
+  var g = normName_(user.name);
+  if (!g) return null;
+  var gt = g.split(' ');
+  var taken = {};
+  emp.forEach(function (p) { if (p.email) taken[p.name] = true; });
+  var exact = emp.filter(function (p) { return !taken[p.name] && normName_(p.name) === g; });
+  var cand = exact.length ? exact : emp.filter(function (p) {
+    if (taken[p.name]) return false;
+    var pt = normName_(p.name).split(' ');
+    return gt.length >= 2 && gt.every(function (t) { return pt.indexOf(t) > -1; });
+  });
+  if (cand.length !== 1) return null;
+  var p = cand[0];
+  var col = emailCol_(budget);
+  if (col) {
+    var cell = budget.getRange(p.row, col);
+    if (!String(cell.getValue()).trim()) cell.setValue(user.email);
+  }
+  p.email = user.email;
+  return p;
+}
+
+function emailCol_(sh) {
+  var h = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
+  for (var i = 0; i < h.length; i++) if (String(h[i]).trim().toLowerCase() === 'email') return i + 1;
+  return 0;
+}
+
+function isAdmin_(email) { return splitEmails_(ADMIN_EMAILS).indexOf(String(email || '').toLowerCase()) > -1; }
+
+function normName_(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Perbaikan sekali jalan (jalankan dari editor):
+ *  - ganti nama "Lana Bainatul Husna" → "Lana Banatulhusna" di semua tab (nilai sel & dropdown);
+ *  - tambah kolom "Email" di Annual Leave Budget tahun ini dan isi email yang sudah diketahui
+ *    (dari pasangan Lead → Email Lead dan ADMIN_EMAILS).
+ */
+function oneTimeFixes() {
+  var ss = ss_();
+  var oldN = 'Lana Bainatul Husna', newN = 'Lana Banatulhusna';
+  var n = ss.createTextFinder(oldN).matchCase(true).matchEntireCell(true).replaceAllWith(newN);
+  ss.getSheets().forEach(function (sh) {
+    var w = sh.getLastColumn(), h = sh.getLastRow();
+    if (!w || h < 2) return;
+    var rules = sh.getRange(2, 1, 1, w).getDataValidations()[0];
+    rules.forEach(function (rule, i) {
+      if (!rule || rule.getCriteriaType() !== SpreadsheetApp.DataValidationCriteria.VALUE_IN_LIST) return;
+      var args = rule.getCriteriaValues();
+      var list = args[0];
+      if (list.indexOf(oldN) < 0) return;
+      var fixed = list.map(function (x) { return x === oldN ? newN : x; });
+      var nr = rule.copy().requireValueInList(fixed, args[1] !== false).build();
+      sh.getRange(2, i + 1, h - 1, 1).setDataValidation(nr);
+    });
+  });
+  var year = currentYear_();
+  var budget = budgetSheet_(year);
+  var col = emailCol_(budget);
+  if (!col) { col = budget.getLastColumn() + 1; budget.getRange(1, col).setValue('Email'); }
+  var emp = readEmployees_(budget, year);
+  var known = {};
+  emp.forEach(function (p) { if (p.lead && p.leadEmails.length === 1) known[normName_(p.lead)] = p.leadEmails[0]; });
+  splitEmails_(ADMIN_EMAILS).forEach(function (e) {
+    var local = e.split('@')[0].replace(/[._]/g, ' ');
+    emp.forEach(function (p) { if (normName_(p.name) === normName_(local)) known[normName_(p.name)] = e; });
+  });
+  var filled = [];
+  emp.forEach(function (p) {
+    var e = known[normName_(p.name)];
+    var cell = budget.getRange(p.row, col);
+    if (e && !String(cell.getValue()).trim()) { cell.setValue(e); filled.push(p.name + ' → ' + e); }
+  });
+  console.log('Nama diganti: ' + n + ' sel. Email diisi: ' + filled.length + '\n' + filled.join('\n'));
 }
 
 function matchByEmail_(emp, email) {
