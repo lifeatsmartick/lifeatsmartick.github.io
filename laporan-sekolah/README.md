@@ -16,7 +16,7 @@ Membuat laporan penggunaan Smartick untuk klien sekolah (seperti laporan triwula
    Hanya sheet respons (yang punya kolom Timestamp) yang dibaca. Semua diolah di browser.
 4. **Report**:
    - preview slide, unduh `.pptx`, tabel murid `.xlsx`/`.csv`, workbook `SKS_*.xlsx` untuk skrip Python, dan `stats.txt`;
-   - **Create Google Slides + Sheet**: menyalin deck Google Slides asli lalu hanya mengganti isinya, jadi tampilannya sama persis dengan laporan sebelumnya. Tabel capaian dibuat sebagai Google Sheet.
+   - **Create Google Slides + Sheet**: menyalin deck Google Slides asli lalu hanya mengganti isinya, jadi tampilannya sama persis dengan laporan sebelumnya. Tabel capaian dibuat sebagai Google Sheet. Chart dibuat ulang dari data dengan gaya chart Google Sheets di deck asli (sesi per bulan untuk seluruh periode data; distribusi jumlah sesi selesai di atas dan unit yang dikuasai di bawah). Kalau laporan dengan nama yang sama dibuat lagi oleh orang yang sama, Slides dan Sheet lama yang diperbarui (link tetap), bukan file baru.
 
 Level dihitung dengan aturan v2 yang sama dengan `generate_learning_progression_v2.py` dan `generate_student_table_v2.py`. Hasilnya sudah dicek sama dengan kedua skrip tersebut.
 

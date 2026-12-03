@@ -359,6 +359,7 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
           <div><label>Progress slides grouped by</label><select id="t_main"><option value="same">Same groups as the appendix</option><option value="jenjang">Jenjang (SD / SMP / SMA)</option></select></div>
           <div class="row" style="align-self:end"><button class="btn" id="t_check" title="Dry run: checks that every text the generator replaces is still in the original deck">Check template</button><button class="btn accent" id="t_make">Create Google Slides + Sheet</button></div>
         </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px">Kalau laporan dengan nama yang sama (sekolah + bulan) sudah pernah kamu buat, Slides dan Sheet lama yang diperbarui: link tetap sama, tidak ada file baru.</div>
         <div id="t_out" style="margin-top:12px"></div>
       </div>
     </div>
@@ -636,7 +637,7 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
       });
     }
     const nStudents = userList.filter((u) => results.has(u)).length;
-    if (!se.length) return { nStudents, nQual: 0, never, se };
+    if (!se.length) return { nStudents, nQual: 0, never, se, imp: [], stuck: [], top: null, bot: null, pctImp: NaN, secStats: [], transitions: [] };
     const imp = se.filter((x) => x.diff > 0), stuck = se.filter((x) => x.diff === 0);
     const top = [...imp].sort((a, b) => b.diff - a.diff || a.daysToEnd - b.daysToEnd || b.units - a.units)[0] || null;
     const bot = [...stuck].sort((a, b) => b.days - a.days || a.units - b.units)[0] || null;
@@ -1569,7 +1570,7 @@ function usageStats(results, cohort, d) {
   return {
     nActive: active.length, nAll: recs.length, totalHours: hasDur ? totalHours : NaN, hoursPer: hasDur ? totalHours / active.length : NaN,
     totalUnits: units.reduce((s, v) => s + v, 0), unitsPer: meanU, medianU: E.median(units),
-    below: units.filter((v) => v < meanU).length, above: units.filter((v) => v >= meanU).length, units,
+    below: units.filter((v) => v < meanU).length, above: units.filter((v) => v >= meanU).length, units, sessions: active.map((r) => r.finished),
     pct15: active.length ? active.filter((r) => r.finished > 15).length / active.length * 100 : NaN,
     avgWeeks, unitsPerWeek: meanU / avgWeeks, minPerWeek: hasDur ? (totalHours / active.length) * 60 / avgWeeks : NaN,
     monthly, monthlyEstimated,
@@ -1629,21 +1630,71 @@ function progressionChartImg(users, scope, highlight, wIn, hIn, yMax) {
     plugins: { legend: { display: true, labels: { filter: (i) => !!i.text, font: F(22), color: '#1A3A6B', boxWidth: 40 }, align: 'start' }, tooltip: { enabled: false } },
     scales: { y: levelAxis(yMax), x: { title: { display: true, text: 'Sesi ke-n (estimasi dari finished_sessions)', font: F(20) }, ticks: { maxTicksLimit: 12, font: F(20) }, grid: { color: 'rgba(203,213,225,.35)' }, border: { color: '#CBD5E1' } } } } }, wIn, hIn);
 }
+
+/* Charts drawn to look like the Google Sheets charts in the original decks (Arial, light grid, value labels). */
+const GS = { blue: '#46B1F8', orange: '#F26E22', purple: '#9C7BD0', grid: '#D9D9D9', axis: '#333333', font: 'Arial, Helvetica, sans-serif' };
+const gsLabels = { id: 'gsLabels', afterDatasetsDraw: (c) => {
+  const x = c.ctx; x.save(); x.textAlign = 'center';
+  c.data.datasets.forEach((ds, di) => {
+    const o = ds.gsLabel; if (!o) return; const meta = c.getDatasetMeta(di); if (meta.hidden) return;
+    x.font = `${o.size}px ${GS.font}`;
+    meta.data.forEach((b, i) => {
+      const v = ds.data[i]; if (v == null || (!v && !o.zero)) return; const t = o.fmt ? o.fmt(v) : fmt(v);
+      const h = Math.abs(b.base - b.y), tw = x.measureText(t).width, bw = b.width || 0;
+      if (o.mode === 'inside' && bw && tw > bw * 0.92 && h > tw + o.size) { // narrow bar: write the value vertically inside it
+        x.save(); x.translate(b.x, b.y + o.size * 0.5); x.rotate(-Math.PI / 2); x.fillStyle = '#FFFFFF'; x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillText(t, 0, 0); x.restore(); }
+      else if (o.mode === 'inside' && h > o.size * 1.9 && tw <= bw * 0.92) { x.fillStyle = '#FFFFFF'; x.textBaseline = 'top'; x.fillText(t, b.x, b.y + o.size * 0.55); }
+      else { // above the bar; shrink so it does not run into the next bar
+        const f = bw && tw > bw * 1.08 ? Math.max(0.6, bw * 1.08 / tw) : 1; x.font = `${o.size * f}px ${GS.font}`;
+        x.fillStyle = o.mode === 'inside' ? '#222222' : (o.color || ds.backgroundColor); x.textBaseline = 'bottom'; x.fillText(t, b.x, b.y - o.size * 0.4); x.font = `${o.size}px ${GS.font}`; }
+    });
+  });
+  x.restore(); } };
+function gsAxis(title, k, extra) {
+  return Object.assign({ title: title ? { display: true, text: title, font: { family: GS.font, size: 22 * k }, color: GS.axis, padding: { top: 18 * k, bottom: 10 * k } } : { display: false },
+    ticks: { font: { family: GS.font, size: 21 * k }, color: GS.axis, padding: 10 * k, callback: function (v) { return typeof v === 'number' && this.axis !== 'x' ? fmt(v) : this.getLabelForValue(v); } }, grid: { color: GS.grid, lineWidth: 1.5 * k, drawTicks: false }, border: { display: false } }, extra || {});
+}
+const GS_PX = 1600; // pixel width the Sheets-style charts are drawn at
+/** Sesi per bulan: total sessions (left axis) + average sessions per active student (right axis), like the original chart. */
 function monthlyChartImg(monthly, wIn, hIn) {
-  return renderChart({ type: 'bar', data: { labels: monthly.map((m) => `${BLN[m.m - 1]} ${String(m.y).slice(2)}`), datasets: [{ data: monthly.map((m) => m.sessions), backgroundColor: '#1A3A6B', borderRadius: 6, maxBarThickness: 90 }] },
-    options: { plugins: { legend: { display: false }, tooltip: { enabled: false }, barLabels: { on: true, size: 22 } }, layout: { padding: { top: 40 } },
-      scales: { y: { beginAtZero: true, ticks: { font: F(20) }, grid: { color: 'rgba(203,213,225,.6)' }, border: { display: false } }, x: { ticks: { font: F(20) }, grid: { display: false } } } } }, wIn, hIn);
+  const k = GS_PX / 1200, W = GS_PX / 150, H = W * hIn / wIn;
+  const long = monthly.length <= 8;
+  const labels = monthly.map((m) => (long ? `${BULAN[m.m - 1]}/${m.y}` : `${BLN[m.m - 1]}/${String(m.y).slice(2)}`));
+  const avg = monthly.map((m) => (m.students ? Math.round(m.sessions / m.students * 100) / 100 : null));
+  const hasAvg = avg.some((v) => v != null);
+  const maxS = Math.max(1, ...monthly.map((m) => m.sessions)), maxA = Math.max(1, ...avg.filter((v) => v != null));
+  const nice = (v) => { const p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 2.5, 5, 10].map((f) => f * p).find((s) => v / s <= 5); };
+  const stepS = nice(maxS * 1.08), stepA = nice(maxA * 1.08), ticks = Math.max(Math.ceil(maxS * 1.08 / stepS), Math.ceil(maxA * 1.08 / stepA));
+  const lsz = (long ? 22 : monthly.length > 14 ? 15 : 18) * k;
+  const ds = [{ label: 'Total Sesi', data: monthly.map((m) => m.sessions), backgroundColor: GS.blue, yAxisID: 'y', borderRadius: 3 * k, categoryPercentage: 0.62, barPercentage: 0.97, gsLabel: { mode: 'inside', size: lsz } }];
+  if (hasAvg) ds.push({ label: `Rata-rata Sesi Per ${cap(settings().noun)}`, data: avg, backgroundColor: GS.orange, yAxisID: 'y2', borderRadius: 3 * k, categoryPercentage: 0.62, barPercentage: 0.97, gsLabel: { mode: 'above', size: lsz, color: GS.orange, fmt: (v) => v.toFixed(2).replace('.', ',') } });
+  return renderChart({ type: 'bar', data: { labels, datasets: ds }, plugins: [gsLabels], options: {
+    layout: { padding: { top: 10 * k, right: 20 * k, left: 10 * k, bottom: 6 * k } },
+    plugins: { legend: { display: true, position: 'top', labels: { font: { family: GS.font, size: 22 * k }, color: GS.axis, boxWidth: 22 * k, boxHeight: 22 * k, padding: 26 * k } }, tooltip: { enabled: false } },
+    scales: { x: gsAxis('Bulan', k, { grid: { display: false }, ticks: { font: { family: GS.font, size: (long ? 21 : 17) * k }, color: GS.axis, maxRotation: long ? 0 : 45, autoSkip: false } }),
+      y: gsAxis('Jumlah Sesi', k, { min: 0, max: stepS * ticks, ticks: { stepSize: stepS, font: { family: GS.font, size: 21 * k }, color: GS.axis, padding: 10 * k, callback: (v) => fmt(v) } }),
+      ...(hasAvg ? { y2: gsAxis('', k, { position: 'right', min: 0, max: stepA * ticks, grid: { display: false }, ticks: { stepSize: stepA, font: { family: GS.font, size: 21 * k }, color: GS.axis, padding: 10 * k, callback: (v) => fmt2(v) } }) } : {}) } } }, W, H);
 }
-function histChartImg(units, meanU, wIn, hIn) {
-  const max = Math.max(1, ...units); const raw = max / 12; const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200];
-  const bw = steps.find((s) => s >= raw) || 250; const nb = Math.floor(max / bw) + 1;
-  const counts = new Array(nb).fill(0); units.forEach((v) => counts[Math.floor(v / bw)]++);
-  const mb = Math.floor(meanU / bw);
-  return renderChart({ type: 'bar', data: { labels: counts.map((_, i) => `${i * bw}–${(i + 1) * bw - 1}`), datasets: [{ data: counts, backgroundColor: counts.map((_, i) => (i === mb ? '#F97316' : '#1A3A6B')), borderRadius: 4, barPercentage: 0.92, categoryPercentage: 0.95 }] },
-    options: { plugins: { legend: { display: false }, tooltip: { enabled: false }, barLabels: { on: true, size: 18 } }, layout: { padding: { top: 36 } },
-      scales: { y: { beginAtZero: true, title: { display: true, text: `Jumlah ${settings().noun}`, font: F(20) }, ticks: { font: F(18), precision: 0 }, grid: { color: 'rgba(203,213,225,.6)' }, border: { display: false } },
-        x: { title: { display: true, text: 'Unit materi dikuasai (oranye = kelompok rata-rata)', font: F(20) }, ticks: { font: F(17), maxRotation: 45 }, grid: { display: false } } } } }, wIn, hIn);
+/** Bins like the original charts: 5 equal bins and an open last bin (0-5, 5-10, …, >25). */
+function distBins(values) {
+  const v = values.filter((x) => isFinite(x)).sort((a, b) => a - b);
+  const q = v.length ? v[Math.min(v.length - 1, Math.floor(v.length * 0.85))] : 5;
+  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((s) => s * 5 >= q) || 1000;
+  const counts = new Array(6).fill(0);
+  for (const x of v) counts[Math.min(5, Math.floor(x / step))]++;
+  const labels = counts.map((_, i) => (i < 5 ? `${i * step}-${(i + 1) * step}` : `>${5 * step}`));
+  return { step, counts, labels };
 }
+function distChartImg(values, xTitle, wIn, hIn) {
+  const k = GS_PX / 1200, W = GS_PX / 150, H = W * hIn / wIn;
+  const b = distBins(values);
+  return renderChart({ type: 'bar', data: { labels: b.labels, datasets: [{ data: b.counts, backgroundColor: GS.purple, borderRadius: 3 * k, categoryPercentage: 0.66, barPercentage: 1, gsLabel: { mode: 'inside', size: 22 * k } }] }, plugins: [gsLabels], options: {
+    layout: { padding: { top: 14 * k, right: 20 * k, left: 10 * k, bottom: 4 * k } },
+    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+    scales: { x: gsAxis(xTitle, k, { grid: { display: false }, border: { display: true, color: GS.axis, width: 2 * k } }), y: gsAxis(`Jumlah ${cap(settings().noun === 'anak' ? 'murid' : settings().noun)}`, k, { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 5, font: { family: GS.font, size: 21 * k }, color: GS.axis, padding: 10 * k, callback: (v) => fmt(v) } }) } } }, W, H);
+}
+const sessDistImg = (wIn, hIn) => distChartImg(S.result.usage.sessions, 'Jumlah Sesi yang Dikerjakan', wIn, hIn);
+const unitsDistImg = (wIn, hIn) => distChartImg(S.result.usage.units, 'Jumlah Unit Materi yang Sudah Dikuasai', wIn, hIn);
 
 /* ================================================================ NARRATIVE */
 function describeLevel(v) {
@@ -1762,7 +1813,8 @@ async function buildSlides() {
   // distribution
   {
     const rows = [[`Rata-rata unit dikuasai per ${N}`, `${fmt(U.unitsPer)} unit`], [`${NC} di bawah rata-rata`, `${fmt(U.below)} ${N}`], [`${NC} di atas rata-rata`, `${fmt(U.above)} ${N}`], [`Median unit per ${N}`, `${fmt(U.medianU)} unit`]];
-    const els = [...title('Distribusi Penggunaan Smartick', `Sebaran penguasaan unit materi di antara seluruh ${N} aktif`), IMG(0.5, 2.0, 8.4, 4.75, histChartImg(U.units, U.unitsPer, 8.4, 4.75)),
+    const els = [...title('Distribusi Penggunaan Smartick', `Sebaran penggunaan Smartick di antara seluruh ${N} aktif`),
+      IMG(0.5, 1.95, 8.4, 2.35, sessDistImg(8.4, 2.35)), IMG(0.5, 4.45, 8.4, 2.35, unitsDistImg(8.4, 2.35)),
       card(9.15, 2.0, 3.68, 3.05), T(9.4, 2.15, 3.2, 0.4, 'Ringkasan Statistik', { size: 15, bold: true, color: C.blue, font: 'Raleway' })];
     rows.forEach(([l, v], i) => els.push(T(9.4, 2.6 + i * 0.6, 3.2, 0.3, l, { size: 11, color: C.muted }), T(9.4, 2.86 + i * 0.6, 3.2, 0.32, v, { size: 15, bold: true, color: C.blue, font: 'Raleway' })));
     els.push(T(9.15, 5.25, 3.68, 1.5, isFinite(U.pct15) ? `${fmt(U.pct15)}% ${N} ${st.short} sudah mengerjakan lebih dari 15 sesi Smartick sepanjang program.` : '', { size: 14, bold: true, color: C.orange, font: 'Raleway' }));
@@ -2329,8 +2381,13 @@ function opsFor(tpl, insp, V, groupsMain, groupsApp, withCharts) {
     if (GROUP_ROLES.includes(s.role)) continue;
     const own = tpl.single[s.role] ? tpl.single[s.role](V) : [];
     const op = { slideId: s.id, role: s.role, nOwn: own.length, rules: [...own, ...global] };
-    if (withCharts && s.chart && s.role === 'monthly' && R.usage.monthly && R.usage.monthly.length) op.chart = { anchor: tpl.anchors.monthly, data: monthlyChartImg(R.usage.monthly, ...chartBox(s.chart, 16 / 9)) };
-    if (withCharts && s.chart && s.role === 'dist') op.chart = { anchor: tpl.anchors.dist, data: histChartImg(R.usage.units, R.usage.unitsPer, ...chartBox(s.chart, 16 / 9)) };
+    if (withCharts && s.chart && s.role === 'monthly' && R.usage.monthly && R.usage.monthly.length) op.chart = { anchor: tpl.anchors.monthly, data: monthlyChartImg(R.usage.monthly, s.chart.w, s.chart.h) };
+    if (withCharts && s.role === 'dist') {
+      // the original slide has two charts: completed sessions on top, units overcome below (one chart = units)
+      const cs = s.charts || (s.chart ? [s.chart] : []);
+      if (cs.length >= 2) op.charts = [{ rank: 0, data: sessDistImg(cs[0].w, cs[0].h) }, { rank: 1, data: unitsDistImg(cs[1].w, cs[1].h) }];
+      else if (cs.length === 1) op.charts = [{ rank: 0, data: unitsDistImg(cs[0].w, cs[0].h) }];
+    }
     singles.push(op);
   }
   const first = (role) => insp.slides.find((s) => s.role === role);
@@ -2414,15 +2471,16 @@ async function createGoogleReport() {
     addSaved('Student table (Google Sheets)', sheet.url);
     // 2. copy the deck and fill it
     busy(true, 'Copying the original deck…');
-    const deck = await gas('deckStart', { template: tplKey, name: `Laporan Smartick ke ${st.school} (${st.month})` });
+    const deckName = `Laporan Smartick ke ${st.school} (${st.month})`;
+    const deck = await gas('deckStart', { template: tplKey, name: deckName });
     const V = templateValues(sheet.url);
     const groupsMain = mainGroupsFor(val('t_main')), groupsApp = (R.groups.length ? R.groups : [{ name: st.short, users: R.cohort, stats: R.all }]).map(withBest);
     busy(true, 'Drawing charts…'); await tick();
     const o = opsFor(tpl, insp, V, groupsMain, groupsApp, true);
     const results = [];
     busy(true, 'Filling the slides…');
-    const rep1 = await gas('deckApply', deck.deckId, o.singles.map((x) => ({ slideId: x.slideId, rules: x.rules, chart: x.chart || null })));
-    o.singles.forEach((x, i) => results.push({ ...x, counts: rep1[i].counts }));
+    const rep1 = await gas('deckApply', deck.deckId, o.singles.map((x) => ({ slideId: x.slideId, rules: x.rules, chart: x.chart || null, charts: x.charts || null })));
+    o.singles.forEach((x, i) => results.push({ ...x, counts: rep1[i].counts, chartDone: rep1[i].chart, chartsDone: rep1[i].charts }));
     const runGroups = async (items, protoIds, label) => {
       for (let i = 0; i < items.length; i += 2) {
         busy(true, `${label} ${Math.min(i + 2, items.length)}/${items.length}…`);
@@ -2434,11 +2492,21 @@ async function createGoogleReport() {
     if (o.protoMain) await runGroups(o.mainItems, [o.protoMain.id], 'Progress slides');
     if (o.protoAvg && o.protoBest) await runGroups(o.appItems, [o.protoAvg.id, o.protoBest.id], 'Appendix');
     busy(true, 'Removing the original school\'s slides and renumbering…');
-    const fin = await gas('deckFinish', deck.deckId, { removeIds: o.removeIds, noNumberIds: o.noNumberIds, renumber: true });
+    const fin = await gas('deckFinish', deck.deckId, { removeIds: o.removeIds, noNumberIds: o.noNumberIds, renumber: true, name: deckName });
+    const finalId = fin.deckId || deck.deckId;
     addSaved(`Google Slides: Laporan Smartick ke ${st.school}`, fin.url);
-    out.insertAdjacentHTML('beforeend', `<div class="gs-embed"><iframe title="Google Slides" loading="lazy" allowfullscreen src="https://docs.google.com/presentation/d/${encodeURIComponent(deck.deckId)}/embed?start=false&loop=false"></iframe></div>`);
-    out.insertAdjacentHTML('beforeend', renderReview(reviewList(tpl, insp, results, V), 'Review before sending:'));
-    toast('Google Slides and Sheet created');
+    const what = [sheet.replaced ? 'Sheet lama diperbarui (link sama)' : 'Sheet baru dibuat', fin.replaced ? 'Slides lama diperbarui (link sama)' : 'Slides baru dibuat'];
+    out.insertAdjacentHTML('beforeend', `<div class="note" style="margin-top:8px">${what.join(' · ')}.${fin.note ? ` Deck lama tidak bisa ditimpa (${esc(fin.note)}), jadi deck lama dipindah ke Sampah dan diganti yang baru.` : ''}</div>`);
+    out.insertAdjacentHTML('beforeend', `<div class="gs-embed"><iframe title="Google Slides" loading="lazy" allowfullscreen src="https://docs.google.com/presentation/d/${encodeURIComponent(finalId)}/embed?start=false&loop=false&t=${Date.now()}"></iframe></div>`);
+    const extra = [];
+    const mon = insp.slides.find((x) => x.role === 'monthly');
+    if (mon && !(R.usage.monthly && R.usage.monthly.length)) extra.push('Tren bulanan: tidak ada data sesi per bulan, jadi slide ini masih berisi data asli. Tarik ulang data.');
+    for (const r of results) {
+      if (r.chart && r.chartDone === false) extra.push(`${r.role}: chart tidak ditemukan di slide, gambar tidak diganti.`);
+      if (r.charts && r.chartsDone && r.chartsDone.some((x) => !x)) extra.push(`${r.role}: sebagian chart tidak ditemukan di slide.`);
+    }
+    out.insertAdjacentHTML('beforeend', renderReview([...extra, ...reviewList(tpl, insp, results, V)], 'Review before sending:'));
+    toast(fin.replaced || sheet.replaced ? 'Google Slides and Sheet updated' : 'Google Slides and Sheet created');
   } catch (e) { console.error(e); showError('Creating the Google report failed: ' + e.message); }
   finally { busy(false); }
 }
@@ -2466,6 +2534,7 @@ window.addEventListener('smartick-auth', () => initGas());
 initGas();
 
 renderSql(); refreshGroups();
+if (window.__SMK_TEST__) window.__smk = { S, monthlyChartImg, sessDistImg, unitsDistImg, distBins };
 })();
 
 </script>
