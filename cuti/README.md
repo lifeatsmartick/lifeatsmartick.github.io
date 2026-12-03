@@ -8,13 +8,15 @@ Form pengajuan cuti karyawan (pengganti form ClickUp) yang tersambung langsung k
 
 ## Cara kerja
 
-1. Karyawan login, memilih nama, lalu melihat saldo dari tab **Annual Leave Budget <tahun>**:
-   sisa cuti tahunan, yang sudah terpakai, yang masih menunggu persetujuan (Requested/In Review), dan yang masih bisa diajukan.
-2. Pengajuan ditambahkan sebagai baris baru di **Leave Tracker <tahun>**: Date Requested, Date Leave, Name, Status = `Requested`, Duration, dan Types.
-   Detail lengkapnya (email pengaju, tanggal selesai, alasan) dicatat di tab **Pengajuan Web**, yang dibuat otomatis.
-3. HR/Lead mengubah Status menjadi `Approved` atau `Rejected` di spreadsheet. Rumus Used Leaves yang sudah ada otomatis memotong saldo.
-   Hanya Annual Leave berstatus Approved yang memotong saldo.
-4. Pengajuan Annual Leave ditolak otomatis kalau melebihi (sisa − yang masih menunggu persetujuan).
+1. Karyawan login, memilih nama, lalu melihat saldo dari tab **Annual Leave Budget <tahun>**.
+2. Pengajuan ditambahkan ke **Leave Tracker <tahun>** dengan status `Requested`. Detail lengkapnya (email, tanggal selesai, alasan, Lead, token, keputusan) dicatat di tab **Pengajuan Web**.
+3. Lead diambil dari kolom **Lead** dan **Email Lead** di Annual Leave Budget. Lead menerima email dengan tombol **Setujui** dan **Tolak**.
+   Tombol membuka `/cuti/approval/` untuk konfirmasi satu klik. Konfirmasi ini mencegah link tersetujui otomatis oleh pemindai email.
+4. Keputusan Lead mengubah Status di Leave Tracker menjadi `Approved` atau `Rejected`, lalu karyawan menerima email hasilnya.
+   Rumus Used Leaves memotong saldo Annual Leave yang `Approved`.
+5. **Tanpa Lead** (kolom Lead kosong, Email Lead terisi, contohnya CEO): cuti langsung `Approved`, dan Email Lead hanya menerima email pemberitahuan.
+   Kalau Lead dan Email Lead sama-sama kosong, permintaan persetujuan dikirim ke `FALLBACK_APPROVERS`.
+6. Pengajuan Annual Leave ditolak otomatis kalau melebihi (sisa − yang masih menunggu persetujuan). HR tetap bisa mengubah Status langsung di sheet.
 
 ## Pemasangan (sekali saja, oleh pemilik spreadsheet)
 
@@ -32,7 +34,7 @@ Kalau kode Apps Script diubah, pilih **Deploy → Manage deployments → Edit �
 
 ## Opsional
 
-- **Email notifikasi ke HR:** isi `NOTIFY_EMAILS` di `apps-script.gs`, misalnya `'hr@smartick.id'`, lalu deploy versi baru.
+- **CC ke HR:** isi `CC_EMAILS` di `apps-script.gs`, misalnya `'hr@smartick.id'`, lalu deploy versi baru.
 - **Nama terkunci sesuai email:** tambahkan kolom berjudul `Email` di tab Annual Leave Budget.
   Jika email login cocok, nama terpilih otomatis dan tidak bisa diganti, jadi orang tidak bisa mengajukan atas nama orang lain.
 - **Tahun baru:** buat tab `Annual Leave Budget 2027` dan `Leave Tracker 2027` dengan header yang sama. Form otomatis memakai tab sesuai tahun.

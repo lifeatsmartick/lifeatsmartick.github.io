@@ -37,6 +37,8 @@ h1,h2,h3{color:var(--ink)}
 .who{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px}
 .who label{flex:1 1 260px}
 .who small{color:var(--muted);font-size:.8rem}
+.approver{margin:-6px 0 16px;font-size:.88rem;color:var(--muted)}
+.approver b{color:var(--ink)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper)}
 .stat b{display:block;font-size:1.75rem;line-height:1.1;font-weight:800;color:var(--ink)}
@@ -121,7 +123,7 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
   <section class="panel" aria-labelledby="saldoTitle">
     <div class="panel-top"><img src="../Smartick-Blue.png" alt="Smartick Indonesia"></div>
     <h1 id="saldoTitle">Pengajuan Cuti</h1>
-    <p class="lead" style="margin-bottom:18px">Cek saldo cuti, lalu ajukan cuti. Pengajuan masuk ke Leave Tracker dengan status <b>Requested</b> dan saldo baru terpotong setelah disetujui. Aturan lengkap ada di <a href="../#cuti">SOP Cuti</a>.</p>
+    <p class="lead" style="margin-bottom:18px">Cek saldo cuti, lalu ajukan cuti. Lead kamu akan menerima email untuk menyetujui. Status di Leave Tracker berubah otomatis, dan saldo terpotong setelah disetujui. Aturan lengkap ada di <a href="../#cuti">SOP Cuti</a>.</p>
 
     <div class="who">
       <label class="f"><span>Nama karyawan <span class="req">*</span></span>
@@ -129,6 +131,7 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
       </label>
       <small id="nameHint"></small>
     </div>
+    <p class="approver" id="approver" hidden></p>
 
     <div class="stats" aria-live="polite">
       <div class="stat main"><b id="sCan">–</b><span>Bisa diajukan (Annual)</span></div>
@@ -259,6 +262,8 @@ function renderAll(){
   const p = person();
   $('histYear').textContent = DATA ? DATA.year : '';
   $('sAvailLbl').textContent = 'Sisa cuti tahunan ' + (DATA ? DATA.year : '');
+  $('approver').hidden = !p;
+  if(p) $('approver').innerHTML = p.notifyOnly ? 'Cutimu langsung tercatat <b>Approved</b>. Pemberitahuan dikirim lewat email.' : (p.lead ? 'Disetujui oleh: <b>' + esc(p.lead) + '</b> (lewat email)' : 'Disetujui oleh: <b>HR</b> (lewat email)');
   if(!p){ ['sCan','sAvail','sUsed','sPend'].forEach(i=>$(i).textContent='–'); $('hist').innerHTML='<p class="empty">Pilih nama untuk melihat saldo dan riwayat.</p>'; validate(); return }
   $('sAvail').textContent = fmtNum(p.available);
   $('sUsed').textContent = fmtNum(p.used);
@@ -303,7 +308,7 @@ function validate(){
     if(type === 'Wedding Leave' && days > 3) hints.push(['warn','Jatah cuti menikah 3 hari. Selebihnya pakai cuti tahunan.']);
     if(type === 'Menstrual Leave' && days > 2) hints.push(['warn','Jatah cuti haid 2 hari.']);
     if(type && type !== 'Annual Leave') hints.push(['info','Jenis cuti ini tidak memotong saldo cuti tahunan.']);
-    hints.push(['info','Pastikan kamu sudah mengajukan ke Lead dulu, sesuai alur di SOP Cuti.']);
+    const pp = person(); if(pp && !pp.notifyOnly) hints.push(['info','Setelah dikirim, ' + (pp.lead || 'HR') + ' menerima email untuk menyetujui atau menolak. Kamu akan dikabari lewat email.']);
   }
   if(block) hints.unshift(['bad', block]);
   $('hints').innerHTML = (type || a || b) ? hints.map(([k,t])=>`<div class="hint ${k==='info'?'':k}">${esc(t)}</div>`).join('') : '';
@@ -321,7 +326,9 @@ async function submit(ev){
   btn.disabled = true; btn.textContent = 'Mengirim…'; msg('');
   try{
     const r = await api(body);
-    msg(`Pengajuan terkirim (ID ${r.id}). Status: Requested. Saldo terpotong setelah disetujui.`, 'ok');
+    msg(r.mode === 'notify'
+      ? `Cuti tercatat (ID ${r.id}) dengan status Approved. Pemberitahuan sudah dikirim.`
+      : `Pengajuan terkirim (ID ${r.id}). Menunggu persetujuan ${r.lead || 'HR'}` + (r.mailed ? ', email sudah dikirim.' : '. Email gagal terkirim, kabari Lead kamu langsung.'), 'ok');
     $('form').reset(); $('hints').innerHTML='';
     DATA = await api(); renderAll();
   }catch(e){ msg('Pengajuan gagal: ' + e.message, 'err') }

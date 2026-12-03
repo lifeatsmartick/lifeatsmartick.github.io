@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Smartick Indonesia | Persetujuan Cuti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F8FAFD; --surface:#FFFFFF; --grid:#E9EDF4; --line:#DCD6CF; --ink:#2A2D5C; --body:#3D3838; --muted:#6E6766; --faint:#A0A0A0;
+  --good:#2E8B3E; --good-bg:#E6F5E8; --bad:#C2334D; --bad-bg:#FBE6EA; --mid-bg:#E3F3FE; --warn-bg:#FDEBDF; --ctl:#F3F0EC;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--body);font:400 15px/1.6 Raleway,"Segoe UI",system-ui,sans-serif;font-variant-numeric:lining-nums;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2F9EEA;outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:28px 16px 64px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 22px}
+.panel img{height:32px;width:auto}
+h1{color:var(--ink);font-size:1.3rem;font-weight:800;margin:10px 0 4px}
+.lead{margin:0 0 16px;color:var(--muted);font-size:.92rem}
+dl{margin:0;display:grid;grid-template-columns:120px 1fr;font-size:.93rem}
+dt,dd{margin:0;padding:9px 0;border-bottom:1px solid var(--grid)}
+dt{color:var(--muted)}
+dd{color:var(--ink);font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.saldo{margin:14px 0 0;background:var(--mid-bg);color:#124D78;border-radius:10px;padding:10px 12px;font-size:.88rem}
+.saldo.warn{background:var(--warn-bg);color:#7A2E08}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 12px}
+.choice button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-weight:700;cursor:pointer;color:var(--muted)}
+.choice button[aria-pressed=true].ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.choice button[aria-pressed=true].no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+label{display:flex;flex-direction:column;gap:5px;font-size:.82rem;color:var(--muted);font-weight:600}
+textarea{background:var(--ctl);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-height:70px;resize:vertical;font-size:.95rem;color:var(--ink);font-weight:500}
+.go{margin-top:14px;width:100%;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:1rem;cursor:pointer;color:#fff;background:var(--ink)}
+.go.ok{background:var(--good)}.go.no{background:var(--bad)}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.msg{margin-top:12px;font-size:.9rem;font-weight:600}
+.msg.err{color:var(--bad)}
+.done{text-align:center;padding:10px 0 4px}
+.done .big{font-size:2.4rem;line-height:1}
+.done h2{color:var(--ink);font-size:1.15rem;margin:10px 0 4px}
+.done p{color:var(--muted);margin:0;font-size:.92rem}
+.chip{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.8rem;font-weight:700}
+.chip.Approved{background:var(--good-bg);color:var(--good)}
+.chip.Rejected{background:var(--bad-bg);color:var(--bad)}
+.skel{color:var(--faint)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="panel" id="panel" aria-live="polite">
+    <img src="../../Smartick-Blue.png" alt="Smartick Indonesia">
+    <h1>Persetujuan Cuti</h1>
+    <p class="lead skel" id="lead">Memuat pengajuan…</p>
+    <div id="body"></div>
+  </div>
+</main>
+<script>
+const LEAVE_API = 'https://script.google.com/macros/s/AKfycbwqLWww1XRUS3vjVyUUjA7Ys2SY3PMFh6sjA18gQ9WhRWfZk__fFiMEUwdfw3FRpFnc/exec';
+const q = new URLSearchParams(location.search);
+const ID = q.get('id') || '', TOKEN = q.get('t') || '';
+let choice = q.get('d') === 'reject' ? 'reject' : q.get('d') === 'approve' ? 'approve' : '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => (Math.round(n*2)/2).toLocaleString('id-ID');
+function fmtDate(iso){ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||''); return m ? new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'}) : (iso||'–') }
+
+async function call(method, body){
+  const r = method === 'GET'
+    ? await fetch(LEAVE_API + '?review=' + encodeURIComponent(ID) + '&t=' + encodeURIComponent(TOKEN))
+    : await fetch(LEAVE_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)});
+  const j = await r.json();
+  if(!j.ok) throw new Error(j.error || 'Gagal');
+  return j.data;
+}
+
+function detail(d){
+  const range = d.start === d.end ? fmtDate(d.start) : fmtDate(d.start) + ' s.d. ' + fmtDate(d.end);
+  return `<dl>
+    <dt>Nama</dt><dd>${esc(d.name)}</dd>
+    <dt>Jenis cuti</dt><dd>${esc(d.type)}</dd>
+    <dt>Tanggal</dt><dd>${esc(range)}</dd>
+    <dt>Jumlah hari</dt><dd>${num(d.days)} hari</dd>
+    <dt>Alasan</dt><dd>${esc(d.reason || '–')}</dd>
+    <dt>Diajukan</dt><dd>${esc(d.submitted)}</dd>
+  </dl>`;
+}
+
+function render(d){
+  $('lead').classList.remove('skel');
+  if(d.status === 'Approved' || d.status === 'Rejected'){ return showDone(d, true) }
+  $('lead').textContent = (d.lead ? 'Untuk ' + d.lead + '. ' : '') + 'Tinjau pengajuan berikut, lalu pilih keputusanmu.';
+  let saldo = '';
+  if(d.type === 'Annual Leave' && d.available != null){
+    const kurang = d.days > d.available;
+    saldo = `<p class="saldo ${kurang?'warn':''}">Saldo cuti tahunan ${esc(d.name.split(' ')[0])}: <b>${num(d.available)} hari</b> (terpakai ${num(d.used)}). ${kurang ? 'Saldo tidak cukup untuk pengajuan ini. Hubungi HR.' : 'Setelah disetujui, sisa menjadi ' + num(d.available - d.days) + ' hari.'}</p>`;
+  } else if(d.type !== 'Annual Leave'){
+    saldo = '<p class="saldo">Jenis cuti ini tidak memotong saldo cuti tahunan.</p>';
+  }
+  $('body').innerHTML = detail(d) + saldo + `
+    <div class="choice" role="group" aria-label="Keputusan">
+      <button type="button" class="ok" data-v="approve">✓ Setujui</button>
+      <button type="button" class="no" data-v="reject">✕ Tolak</button>
+    </div>
+    <label>Catatan untuk ${esc(d.name.split(' ')[0])} (opsional)
+      <textarea id="note" maxlength="500" placeholder="Contoh: pastikan handover ke tim sudah beres."></textarea>
+    </label>
+    <button class="go" id="go" type="button" disabled>Pilih keputusan</button>
+    <p class="msg" id="msg" role="status"></p>`;
+  document.querySelectorAll('.choice button').forEach(b => b.addEventListener('click', () => { choice = b.dataset.v; sync() }));
+  $('go').addEventListener('click', submit);
+  sync();
+}
+
+function sync(){
+  document.querySelectorAll('.choice button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === choice)));
+  const go = $('go');
+  go.disabled = !choice;
+  go.className = 'go' + (choice === 'approve' ? ' ok' : choice === 'reject' ? ' no' : '');
+  go.textContent = choice === 'approve' ? 'Konfirmasi: setujui cuti' : choice === 'reject' ? 'Konfirmasi: tolak cuti' : 'Pilih keputusan';
+}
+
+async function submit(){
+  const go = $('go'); go.disabled = true; go.textContent = 'Menyimpan…'; $('msg').textContent = ''; $('msg').className = 'msg';
+  try{
+    const r = await call('POST', {action:'decide', id:ID, t:TOKEN, decision:choice, note:$('note').value.trim()});
+    const d = await call('GET');
+    showDone(d, false);
+  }catch(e){
+    $('msg').textContent = e.message; $('msg').className = 'msg err'; sync();
+  }
+}
+
+function showDone(d, earlier){
+  const ok = d.status === 'Approved';
+  $('lead').textContent = earlier ? 'Pengajuan ini sudah diputuskan sebelumnya.' : 'Keputusan tersimpan.';
+  $('body').innerHTML = `<div class="done">
+      <div class="big">${ok ? '✅' : '⛔'}</div>
+      <h2>Cuti ${esc(d.name)} <span class="chip ${esc(d.status)}">${ok ? 'Disetujui' : 'Ditolak'}</span></h2>
+      <p>Status di Leave Tracker sudah ${ok ? 'Approved' : 'Rejected'}${d.decided ? ' (' + esc(d.decided) + ')' : ''}. ${earlier ? '' : esc(d.name.split(' ')[0]) + ' akan menerima email pemberitahuan.'}</p>
+    </div>` + detail(d) + (d.note ? `<p class="saldo">Catatan: ${esc(d.note)}</p>` : '');
+}
+
+(async function(){
+  if(!ID || !TOKEN){ $('lead').textContent = 'Link persetujuan tidak lengkap. Buka lagi tombol di email.'; $('lead').classList.remove('skel'); return }
+  try{ render(await call('GET')) }
+  catch(e){ $('lead').classList.remove('skel'); $('lead').textContent = 'Pengajuan tidak bisa dimuat: ' + e.message }
+})();
+</script>
+</body>
+</html>
