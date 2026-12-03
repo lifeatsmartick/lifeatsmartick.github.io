@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script>document.documentElement.classList.add('auth-pending')</script>
+<script src="../assets/auth.js"></script>
+<script>window.SMK_REPORT_API = 'https://script.google.com/macros/s/AKfycbz4v_YMldJrUpkCgx2V9jlsr_BUfEAfLZbd6F0mE3WcbPwmIdxkbhc42QHBxR-JVj4y/exec'; // Apps Script web app from laporan-sekolah/apps-script.gs</script>
+<title>Smartick Indonesia | Generator Laporan Sekolah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Raleway:wght@400;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<style>
+:root{
+  --blue:#1A3A6B; --blue-2:#24508F; --orange:#F97316; --orange-soft:#FFF1E6; --grey:#8A9BB0; --line:#E2E8F0;
+  --bg:#F4F6FA; --ink:#1E293B; --muted:#64748B; --ok:#15803D; --warn:#B45309; --err:#B91C1C; --card:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Open Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5}
+h1,h2,h3,h4{font-family:'Raleway',sans-serif;color:var(--blue);margin:0}
+header.top{background:var(--blue);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:24px;position:sticky;top:0;z-index:20}
+header.top .brand{font-family:Raleway;font-weight:800;font-size:18px;letter-spacing:.2px;white-space:nowrap}
+header.top .brand span{color:var(--orange)}
+nav.steps{display:flex;gap:4px;flex:1;overflow-x:auto}
+nav.steps button{background:transparent;border:0;color:#C7D2E3;font:600 13px 'Open Sans';padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav.steps button .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:11px;margin-right:6px}
+nav.steps button.active{background:#fff;color:var(--blue)}
+nav.steps button.done .n{background:var(--orange);border-color:var(--orange);color:#fff}
+header.top .demo{background:var(--orange);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+main{max-width:1240px;margin:0 auto;padding:24px 28px 80px}
+section.step{display:none}
+section.step.active{display:block}
+.lead{color:var(--muted);margin:6px 0 20px;max-width:820px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h3 .tag{font:600 11px 'Open Sans';color:var(--muted);background:var(--bg);padding:2px 8px;border-radius:999px}
+label{display:block;font-weight:600;font-size:12.5px;color:#334155;margin:10px 0 4px}
+label .hint{font-weight:400;color:var(--muted)}
+input[type=text],input[type=number],input[type=url],select,textarea{width:100%;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;font:14px 'Open Sans';color:var(--ink);background:#fff}
+textarea{resize:vertical;min-height:70px}
+textarea.code{font:12px ui-monospace,Menlo,Consolas,monospace}
+input:focus,select:focus,textarea:focus{outline:2px solid #BFD3F2;border-color:var(--blue-2)}
+.check{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-weight:600;font-size:13px;cursor:pointer}
+.check input{margin-top:3px;accent-color:var(--orange)}
+.check small{display:block;font-weight:400;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #CBD5E1;background:#fff;color:var(--blue);font:600 13px 'Open Sans';padding:8px 14px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--blue-2)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.accent{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.big{padding:12px 20px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.right{margin-left:auto}
+.sql-block{position:relative}
+.sql-block pre{background:#0F1E36;color:#DDE6F5;border-radius:10px;padding:14px 16px;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:340px;margin:0}
+.sql-block .row{margin-bottom:8px}
+.drop{border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px;background:#FAFBFD;transition:.15s}
+.drop.over{border-color:var(--orange);background:var(--orange-soft)}
+.drop .title{font-weight:700;font-family:Raleway;color:var(--blue)}
+.drop .meta{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.status{font-size:12.5px;margin-top:8px}
+.status.ok{color:var(--ok)}.status.warn{color:var(--warn)}.status.err{color:var(--err)}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--bg);color:#334155;margin:2px 4px 2px 0}
+.pill.ok{background:#DCFCE7;color:var(--ok)}.pill.miss{background:#FEE2E2;color:var(--err)}
+.seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font:600 13px 'Open Sans';color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.note{background:#F1F5FB;border-left:3px solid var(--blue-2);padding:10px 14px;border-radius:6px;font-size:13px;color:#334155}
+.note.warn{background:#FFF7ED;border-color:var(--orange)}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:16px 0}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:800 22px Raleway;color:var(--blue)}
+.kpi span{font-size:12px;color:var(--muted)}
+.groups-list{display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow:auto}
+.groups-list label{display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:500;background:var(--bg);padding:4px 10px;border-radius:999px;font-size:12.5px}
+.foot-actions{display:flex;justify-content:space-between;margin-top:22px}
+/* report */
+.report-bar{position:sticky;top:62px;z-index:10;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs2{display:flex;gap:4px;margin-right:auto}
+.slides{display:grid;grid-template-columns:1fr;gap:22px}
+.slide-wrap{display:flex;gap:10px;align-items:flex-start}
+.slide-wrap .num{font:700 12px Raleway;color:var(--muted);width:22px;text-align:right;padding-top:4px}
+.slide{position:relative;width:100%;aspect-ratio:16/9;background:#fff;border-radius:6px;box-shadow:0 1px 3px rgba(15,30,54,.12),0 8px 24px rgba(15,30,54,.06);overflow:hidden;container-type:inline-size}
+.slide .el{position:absolute;overflow:hidden;white-space:pre-wrap;word-wrap:break-word;display:flex;flex-direction:column}
+.slide .el[contenteditable]{cursor:text}
+.slide .el[contenteditable]:hover{outline:1px dashed rgba(249,115,22,.7)}
+.slide .el[contenteditable]:focus{outline:2px solid var(--orange)}
+.slide img.el{object-fit:contain}
+.table-wrap{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:70vh}
+table.data{border-collapse:collapse;font-size:12px;white-space:nowrap}
+table.data th{position:sticky;top:0;background:var(--blue);color:#fff;text-align:left;padding:7px 10px;font-weight:600;cursor:pointer;user-select:none}
+table.data td{padding:5px 10px;border-bottom:1px solid #EEF2F7}
+table.data tr:hover td{background:#FFF7ED}
+.stats-pre{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;max-height:70vh}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.busy{position:fixed;inset:0;background:rgba(244,246,250,.75);display:none;place-items:center;z-index:60;font:700 15px Raleway;color:var(--blue)}
+.busy.show{display:grid}
+.bestcase-row{display:grid;grid-template-columns:160px 1fr;gap:8px;align-items:center;margin:4px 0}
+#chartStage{position:fixed;left:-99999px;top:0;width:1600px;height:900px}
+
+/* login gate (sama dengan laporan-progres / okr-2027) */
+html.auth-pending body>:not(#authGate){display:none!important}
+#authGate{display:none}
+html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:24px}
+.gate-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:32px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.gate-card h1{font:800 1.35rem Raleway,sans-serif;color:var(--blue);margin:0 0 8px}
+.gate-card p{color:var(--muted);font-size:.92rem;line-height:1.5;margin:0 0 20px}
+#gateBtn{display:flex;justify-content:center;min-height:44px}
+#gateErr{color:#D2405A;font-size:.85rem;font-weight:600;line-height:1.5;margin:14px 0 0}
+.authbar{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#C7D2E3;white-space:nowrap}
+.authbar a{color:#fff;font-weight:600;text-decoration:none}
+.authbar b{color:#fff;font-weight:600}
+.authbar button{font:inherit;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <h1 id="gateTitle">Generator Laporan Sekolah</h1>
+    <p>Halaman ini khusus tim Smartick Indonesia. Masuk dengan akun Google @smartick.id kamu.</p>
+    <div id="gateBtn"></div>
+    <p id="gateErr" role="alert" hidden></p>
+  </div>
+</div>
+<header class="top">
+  <div class="authbar"><a href="../">← Beranda</a></div>
+  <div class="brand">Smartick <span>·</span> Generator Laporan Sekolah</div>
+  <nav class="steps" id="stepNav">
+    <button data-step="1" class="active"><span class="n">1</span>Scope &amp; SQL</button>
+    <button data-step="2"><span class="n">2</span>Data</button>
+    <button data-step="3"><span class="n">3</span>Qualitative</button>
+    <button data-step="4"><span class="n">4</span>Report</button>
+  </nav>
+  <div class="authbar"><b id="authName"></b><button type="button" onclick="SmartickAuth.signOut()">Keluar</button></div>
+  <button class="demo" id="demoBtn" title="Fill everything with synthetic data to try the generator">Try demo data</button>
+</header>
+
+<main>
+<!-- ============================== STEP 1 ============================== -->
+<section class="step active" id="step1">
+  <h2>1 · Who is this report for?</h2>
+  <p class="lead">Pick the subset of Smartick users. The three SQL queries below update as you type. Run them in your DB client and export each result as CSV or XLSX for step 2.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Subset of users <span class="tag">filters combine with AND</span></h3>
+      <label class="check"><input type="checkbox" id="f_school_on" checked> School (tutor principal)
+        <small>Match on tutor id and/or tutor name</small></label>
+      <div id="f_school_box" class="grid g2">
+        <div><label>Tutor id(s) <span class="hint">comma separated</span></label><input type="text" id="f_tutor_ids" placeholder="12345"></div>
+        <div><label>Tutor name(s) <span class="hint">exact, comma separated</span></label><input type="text" id="f_tutor_names" placeholder="Nama tutor/sekolah"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="f_tag_on"> Scholarship tags (etiqueta)
+        <small>Students carrying any of these tags</small></label>
+      <div id="f_tag_box" style="display:none"><label>Tag names <span class="hint">one per line or comma separated</span></label>
+        <textarea id="f_tags" rows="2" placeholder="nama_tag_1&#10;nama_tag_2"></textarea></div>
+      <label class="check"><input type="checkbox" id="f_min_on"> Minimum number of sessions
+        <small>cu.num_sesiones_totales &ge; N</small></label>
+      <div id="f_min_box" style="display:none"><label>N sessions</label><input type="number" id="f_min" value="30" min="0"></div>
+      <label class="check"><input type="checkbox" id="f_borrado" checked> Exclude deleted users <small>usuario NOT LIKE '%borrado%'</small></label>
+      <label class="check"><input type="checkbox" id="f_unitjoin"> Join section &amp; level directly in the units query
+        <small>Only if you know the unit catalog table. Otherwise upload a unit catalog in step 2.</small></label>
+      <div id="f_unitjoin_box" style="display:none" class="grid g2">
+        <div><label>Join clause</label><input type="text" id="f_uj_join" value="LEFT JOIN unidad un ON un.id = cuu.unidad"></div>
+        <div><label>Section expression</label><input type="text" id="f_uj_sec" value="un.seccion"></div>
+        <div><label>Level expression</label><input type="text" id="f_uj_lvl" value="un.nivel"></div>
+        <div class="note warn" style="align-self:end">Table and column names here are placeholders. Check them against the schema.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Report details</h3>
+      <div class="grid g2">
+        <div><label>School / program name <span class="hint">cover</span></label><input type="text" id="r_school" placeholder="Sekolah Contoh"></div>
+        <div><label>Short name <span class="hint">used in sentences</span></label><input type="text" id="r_short" placeholder="Contoh"></div>
+        <div><label>File code <span class="hint">e.g. AK → SKS_AK.xlsx</span></label><input type="text" id="r_code" placeholder="AK"></div>
+        <div><label>Report type</label><select id="r_type"><option>Triwulan</option><option>Semester</option><option selected>Tahunan</option></select></div>
+        <div><label>Academic year</label><input type="text" id="r_year" placeholder="2026/2027"></div>
+        <div><label>Report month</label><input type="text" id="r_month" placeholder="Desember 2026"></div>
+        <div><label>Data cutoff</label><input type="text" id="r_cutoff" placeholder="3 Desember 2026 21:00 WIB"></div>
+        <div><label>Learner noun</label><select id="r_noun"><option value="murid">murid</option><option value="anak">anak</option><option value="anak binaan">anak binaan</option><option value="siswa">siswa</option></select></div>
+        <div><label>Teachers / mentors involved <span class="hint">count</span></label><input type="number" id="r_teachers" placeholder="8"></div>
+        <div><label>Teacher label</label><input type="text" id="r_teacher_label" value="Guru Terlibat"></div>
+        <div><label>Progress headline</label><select id="r_phrase"><option value="auto">Auto (Tahunan → "x lebih cepat", else "+ level")</option><option value="speed">"x lebih cepat"</option><option value="level">"+ level dalam ~N hari"</option></select></div>
+        <div><label>Link to full student table <span class="hint">optional</span></label><input type="url" id="r_link" placeholder="https://docs.google.com/…"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="r_conf"> Mark as "Dokumen Konfidensial"</label>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="row" style="margin-bottom:10px"><h3 style="margin:0">Generated SQL</h3>
+      <div class="seg right" id="sqlTabs"><button class="on" data-q="students">student_list</button><button data-q="units">units_overcome</button><button data-q="monthly">monthly_session_count</button></div>
+    </div>
+    <div class="sql-block">
+      <div class="row"><span class="hint" id="sqlHint" style="color:var(--muted);font-size:12.5px"></span>
+        <button class="btn right" id="copySql">Copy</button><button class="btn" id="dlSql">Download all .sql</button></div>
+      <pre id="sqlOut"></pre>
+    </div>
+    <div class="note" style="margin-top:12px">These are your three queries with fixes. The units and monthly queries were missing the <code>etiqueta</code> join that the tag filter needs. <code>DISTINCT</code> was added so a student with two matching tags isn't counted twice. The student list now also returns <code>a.nombre</code> so slides can show real names.</div>
+  </div>
+  <div class="foot-actions"><span></span><button class="btn primary big" data-go="2">Next: upload data →</button></div>
+</section>
+
+<!-- ============================== STEP 2 ============================== -->
+<section class="step" id="step2">
+  <h2>2 · Upload the query results</h2>
+  <p class="lead">CSV or XLSX, straight from the DB client. Column names are matched flexibly (e.g. <code>usuario</code> or <code>username</code>). Files stay in this browser and are never uploaded anywhere.</p>
+  <div class="card" id="dbcard" style="display:none;margin-bottom:16px;border-color:#F97316">
+    <h3>Pull straight from the Smartick database</h3>
+    <p style="margin:0 0 10px;color:var(--muted)">Runs the three queries for the subset you set in step 1 and loads the results here. Nothing to export or upload.</p>
+    <div class="row"><button class="btn accent" id="dbRun">Run queries now</button><span id="dbStatus" style="color:var(--muted)"></span></div>
+  </div>
+  <div class="seg" id="dataMode" style="margin-bottom:14px"><button class="on" data-m="queries">From query results</button><button data-m="workbook">From an existing SKS_*.xlsx workbook</button></div>
+  <div id="mode_queries" class="grid g2">
+    <div class="drop" data-slot="students"><div class="title">Student list <span class="pill">required</span></div><div class="meta">student_list.sql. One row per student: username, sessions, units, duration, class</div><input type="file" accept=".csv,.xlsx,.xls"><div class="status"></div></div>
+    <div class="drop" data-slot="units"><div class="title">Units overcome <span class="pill">required</span></div><div class="meta">units_overcome.sql. One row per unit overcome: datetime, username, test_type, unit (+ section, level)</div><input type="file" accept=".csv,.xlsx,.xls"><div class="status"></div></div>
+    <div class="drop" data-slot="monthly"><div class="title">Monthly session count <span class="pill">recommended</span></div><div class="meta">monthly_session_count.sql. year, month, sessions. Feeds the monthly trend slide</div><input type="file" accept=".csv,.xlsx,.xls"><div class="status"></div></div>
+    <div class="drop" data-slot="catalog"><div class="title">Unit catalog <span class="pill">if units lack section/level</span></div><div class="meta">The Kurikulum Smartick workbook (tab "Complete Units": Code, Section ID, Unit ES) or any sheet with units, section and level (ordinal)</div><input type="file" accept=".csv,.xlsx,.xls"><div class="status"></div></div>
+  </div>
+  <div id="mode_workbook" style="display:none">
+    <div class="drop" data-slot="workbook"><div class="title">Existing workbook</div><div class="meta">The same file you pass to the Python scripts. Summary sheet (username, units_overcome, finished_sessions) plus session sheets (datetime, username, test_type, units, section, level (ordinal)). Optional: a monthly sheet with year / month / sessions.</div><input type="file" accept=".xlsx,.xls"><div class="status"></div></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Groups for the per-group slides</h3>
+      <label>Group students by</label>
+      <select id="g_by"></select>
+      <div class="grid g2">
+        <div><label>Group label prefix <span class="hint">e.g. Kelas, PPA</span></label><input type="text" id="g_prefix" placeholder="(none)"></div>
+        <div><label>Min. qualified students per group</label><input type="number" id="g_min" value="3" min="1"></div>
+      </div>
+      <label>Include groups</label>
+      <div class="groups-list" id="g_list"><span class="hint" style="color:var(--muted)">Upload data to see groups.</span></div>
+    </div>
+    <div class="card">
+      <h3>Level rules (v2) <span class="tag">same defaults as the Python scripts</span></h3>
+      <div class="grid g3">
+        <div><label>--min-units</label><input type="number" id="p_units" value="2" min="1"></div>
+        <div><label>--min-sections</label><input type="number" id="p_secs" value="3" min="1"></div>
+        <div><label>--entry-days <span class="hint">-1 = all</span></label><input type="number" id="p_days" value="7"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="p_inicio"> Ignore units with test_type = INICIO
+        <small>Off = identical to the Python scripts</small></label>
+      <div class="note" style="margin-top:8px">Overall level L = ≥ min-units different units of level L in each of ≥ min-sections sections. Starting level comes from TEST_ENTRADA units within the entry window; if there are none, it falls back to the first level reached. Session numbers are estimated from finished_sessions.</div>
+    </div>
+  </div>
+  <div class="foot-actions"><button class="btn" data-go="1">← Back</button><button class="btn primary big" data-go="3">Next: qualitative data →</button></div>
+</section>
+
+<!-- ============================== STEP 3 ============================== -->
+<section class="step" id="step3">
+  <h2>3 · Qualitative data</h2>
+  <p class="lead">Tick this if you have interviews, surveys or testimonials. The report then adds the Sorotan, Lini Masa, Analisis Tematik, Dampak and Rekomendasi slides, like the annual report template. If you leave it unticked, you get the shorter quarterly-style report.</p>
+  <label class="check" style="font-size:15px"><input type="checkbox" id="q_on"> Qualitative data is available for this school</label>
+  <div id="q_box" style="display:none">
+    <div class="card" style="margin:12px 0">
+      <div class="row"><div><h3 style="margin:0">Upload qualitative results</h3><div style="color:var(--muted);font-size:12.5px">Use the template (XLSX/CSV, columns <code>type · title · text</code>) or JSON. Any other text file goes into the notes field.</div></div>
+        <button class="btn right" id="q_tpl">Download template</button></div>
+      <div class="drop" data-slot="qual" style="margin-top:10px"><input type="file" accept=".xlsx,.csv,.json,.txt,.md"><div class="status"></div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>Sorotan</h3>
+        <label>Bentuk kegiatan <span class="hint">how the school uses Smartick</span></label><textarea id="q_kegiatan" rows="3"></textarea>
+        <label>Testimoni (quote)</label><textarea id="q_quote" rows="3"></textarea>
+        <label>Testimoni oleh</label><input type="text" id="q_quote_by" placeholder="Nama Guru, Jabatan">
+      </div>
+      <div class="card"><h3>Lini masa kolaborasi</h3>
+        <label>One per line: <code>tanggal | kegiatan</code></label><textarea id="q_timeline" rows="8" placeholder="16 April 2025 | Pertemuan pertama&#10;23 April 2025 | Sesi Percobaan Guru"></textarea></div>
+      <div class="card"><h3>Analisis tematik</h3>
+        <label>Perspektif guru: <code>judul | deskripsi</code></label><textarea id="q_guru" rows="4"></textarea>
+        <label>Perspektif murid: <code>judul | deskripsi</code></label><textarea id="q_murid" rows="4"></textarea></div>
+      <div class="card"><h3>Dampak &amp; rekomendasi</h3>
+        <label>Dampak: <code>judul | deskripsi</code> <span class="hint">blank "Dampak Kognitif" is filled from the data</span></label><textarea id="q_dampak" rows="4"></textarea>
+        <label>Rekomendasi untuk sekolah <span class="hint">one per line</span></label><textarea id="q_rek_sekolah" rows="3"></textarea>
+        <label>Rekomendasi untuk guru <span class="hint">one per line</span></label><textarea id="q_rek_guru" rows="3"></textarea></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Other notes <span class="tag">not placed on slides</span></h3><textarea id="q_notes" rows="3"></textarea></div>
+  </div>
+  <div class="foot-actions"><button class="btn" data-go="2">← Back</button><button class="btn accent big" id="genBtn">Generate report →</button></div>
+</section>
+
+<!-- ============================== STEP 4 ============================== -->
+<section class="step" id="step4">
+  <div id="errBox" class="note warn" style="display:none;margin-bottom:12px"></div>
+  <div id="reportEmpty" class="note">Generate the report from step 3 (or press <b>Try demo data</b>).</div>
+  <div id="reportBody" style="display:none">
+    <div class="report-bar">
+      <div class="seg tabs2" id="outTabs"><button class="on" data-o="slides">Slides</button><button data-o="table">Student table</button><button data-o="bestcase">Best cases</button><button data-o="stats">Stats</button></div>
+      <button class="btn accent" id="dlPptx">⬇ Slides (.pptx)</button>
+      <button class="btn primary" id="dlTable">⬇ Student table (.xlsx)</button>
+      <button class="btn" id="dlTableCsv">.csv</button>
+      <button class="btn" id="dlWorkbook" title="Workbook in the exact format generate_*_v2.py expects">⬇ SKS workbook</button>
+      <button class="btn" id="dlStats">⬇ stats.txt</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="card" id="gcard" style="margin-bottom:18px;border-color:#F97316">
+      <h3>Google Slides from the original deck <span class="tag">same design as the previous school reports</span></h3>
+      <div id="gcard_off" class="note">This copies the original Google Slides deck and changes only the content, so the design stays identical. It runs through the Smartick Apps Script, which is available on lifeatsmartick.github.io after signing in with @smartick.id. Here you can use the .pptx download instead.</div>
+      <div id="gcard_on" style="display:none">
+        <div class="grid g3">
+          <div><label>Original deck to copy</label><select id="t_tpl"><option value="triwulan">Template Triwulan (no qualitative slides)</option><option value="tahunan">Template Tahunan (with qualitative slides)</option></select></div>
+          <div><label>Progress slides grouped by</label><select id="t_main"><option value="same">Same groups as the appendix</option><option value="jenjang">Jenjang (SD / SMP / SMA)</option></select></div>
+          <div class="row" style="align-self:end"><button class="btn" id="t_check" title="Dry run: checks that every text the generator replaces is still in the original deck">Check template</button><button class="btn accent" id="t_make">Create Google Slides + Sheet</button></div>
+        </div>
+        <div id="t_out" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div id="out_slides"><p class="lead" style="margin-top:0">Click any text on a slide to edit it. Your edits go into the .pptx, but generating again resets them. The .pptx opens in PowerPoint and can be imported into Google Slides (File → Import slides).</p><div class="slides" id="slides"></div></div>
+    <div id="out_table" style="display:none"><div class="row" style="margin-bottom:10px"><input type="text" id="tblSearch" placeholder="Search username / name / group…" style="max-width:320px"><span id="tblCount" style="color:var(--muted)"></span></div><div class="table-wrap"><table class="data" id="tbl"></table></div></div>
+    <div id="out_bestcase" style="display:none"><div class="card"><h3>Best-case student per group</h3><p style="color:var(--muted);margin-top:0">The default is the Python script's "Progres tercepat": highest Δ level, then fewest days, then most units. Change a pick and the slides regenerate.</p><div id="bcList"></div></div></div>
+    <div id="out_stats" style="display:none"><pre class="stats-pre" id="statsPre"></pre></div>
+  </div>
+</section>
+</main>
+<div id="chartStage"></div>
+<div class="toast" id="toast"></div>
+<div class="busy" id="busy">Working…</div>
+<script>
+/* ==========================================================================
+   Smartick v2 level engine — JS port of
+   generate_learning_progression_v2.py + generate_student_table_v2.py
+   (same rules: overall level = >=MIN_UNITS distinct units in >=MIN_SECTIONS
+   sections; section level = >=MIN_UNITS distinct units; starting level from
+   TEST_ENTRADA within ENTRY_DAYS; estimated session clock).
+   ========================================================================== */
+(function (root) {
+  'use strict';
+  const DAY = 86400000;
+  const DAYS_PER_MONTH = 30.44;
+  const SETARA = {
+    1: 'Prasekolah', 2: 'TKA', 3: 'TKB', 4: 'SD Kelas 1', 5: 'SD Kelas 2', 6: 'SD Kelas 3',
+    7: 'SD Kelas 4', 8: 'SD Kelas 5', 9: 'SD Kelas 6', 10: 'SMP Kelas 1', 11: 'SMP Kelas 2',
+  };
+
+  // Python's round(): half to even
+  // Python's round(): exact binary value, ties (only exact ones) to even
+  function pyRound(x, nd) {
+    if (x == null || !isFinite(x)) return x;
+    nd = nd || 0;
+    if (Math.abs(x) < 1e21) {
+      const ex = Math.abs(x).toFixed(100);              // exact decimal expansion of the double
+      const frac = ex.slice(ex.indexOf('.') + 1);
+      if (frac[nd] === '5' && /^0*$/.test(frac.slice(nd + 1))) { // exact tie -> half to even
+        const m = Math.pow(10, nd), f = Math.floor(Math.abs(x) * m);
+        const r = ((f % 2 === 0) ? f : f + 1) / m;
+        return x < 0 ? -r : r;
+      }
+    }
+    return Number(x.toFixed(nd));
+  }
+  const pyFloatStr = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v)); // str(float) in python
+  const dayOf = (ms) => Math.floor(ms / DAY);
+  const mean = (a) => a.length ? a.reduce((s, v) => s + v, 0) / a.length : NaN;
+  function median(a) {
+    if (!a.length) return NaN;
+    const s = [...a].sort((x, y) => x - y), n = s.length;
+    return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+  }
+  function quantile(a, q) { // pandas linear interpolation
+    if (!a.length) return NaN;
+    const s = [...a].sort((x, y) => x - y);
+    const pos = (s.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+    return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+  }
+  function searchLeft(arr, v) {
+    let lo = 0, hi = arr.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (arr[mid] < v) lo = mid + 1; else hi = mid; }
+    return lo;
+  }
+
+  /* ---------- date parsing: Date, ISO/date strings, Excel serials ---------- */
+  function toMs(v) {
+    if (v == null || v === '') return NaN;
+    if (v instanceof Date) return Date.UTC(v.getFullYear(), v.getMonth(), v.getDate(), v.getHours(), v.getMinutes(), v.getSeconds());
+    if (typeof v === 'number') return Math.round((v - 25569) * DAY); // Excel serial (origin 1899-12-30)
+    const s = String(v).trim();
+    if (/^\d+(\.\d+)?$/.test(s)) return Math.round((parseFloat(s) - 25569) * DAY);
+    let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+    if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/); // M/D/YYYY (pandas default)
+    if (m) return Date.UTC(+m[3], +m[1] - 1, +m[2], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    const t = Date.parse(s);
+    return isNaN(t) ? NaN : t;
+  }
+
+  /* ---------- clean_session_df ---------- */
+  function prepare(raw) {
+    const all = [];
+    for (const r of raw) {
+      if (r.username == null || r.username === '') continue;
+      const u = String(r.username).trim();
+      const dt = toMs(r.datetime);
+      if (isNaN(dt)) continue;
+      all.push({ u, dt, r });
+    }
+    all.sort((a, b) => a.dt - b.dt);
+    const users = new Map();
+    for (const { u, dt, r } of all) {
+      let g = users.get(u);
+      if (!g) { g = { first: dt, last: dt, days: new Set(), rows: [] }; users.set(u, g); }
+      if (dt < g.first) g.first = dt;
+      if (dt > g.last) g.last = dt;
+      g.days.add(dayOf(dt));
+      const lvl = Number(r.level);
+      if (r.level == null || r.level === '' || !isFinite(lvl)) continue;
+      if (r.units == null || r.units === '' || r.section == null) continue;
+      const sec = String(r.section).trim();
+      if (lvl <= 0 || sec === '0' || sec === '' || sec === 'Loading...') continue;
+      const tt = r.test_type == null ? '' : String(r.test_type).trim().toUpperCase();
+      g.rows.push({ dt, lvl: Math.trunc(lvl), sec, unit: String(r.units), te: tt === 'TEST_ENTRADA' });
+    }
+    for (const g of users.values()) g.active = [...g.days].sort((a, b) => a - b);
+    return users;
+  }
+
+  /* ---------- achievements ---------- */
+  function overallAch(rows, P) {
+    const seen = new Map(), ach = new Map();
+    for (const { dt, lvl, sec, unit } of rows) {
+      if (ach.has(lvl)) continue;
+      let bySec = seen.get(lvl); if (!bySec) { bySec = new Map(); seen.set(lvl, bySec); }
+      let units = bySec.get(sec); if (!units) { units = new Set(); bySec.set(sec, units); }
+      if (units.has(unit)) continue;
+      units.add(unit);
+      if (units.size === P.minUnits) {
+        let n = 0; for (const s of bySec.values()) if (s.size >= P.minUnits) n++;
+        if (n >= P.minSections) ach.set(lvl, dt);
+      }
+    }
+    return ach;
+  }
+  function sectionAch(rows, P) {
+    const seen = new Map(), ach = new Map();
+    for (const { dt, lvl, sec, unit } of rows) {
+      let a = ach.get(sec); if (!a) { a = new Map(); ach.set(sec, a); }
+      if (a.has(lvl)) continue;
+      const k = sec + '\u0001' + lvl;
+      let units = seen.get(k); if (!units) { units = new Set(); seen.set(k, units); }
+      if (units.has(unit)) continue;
+      units.add(unit);
+      if (units.size >= P.minUnits) a.set(lvl, dt);
+    }
+    for (const [s, a] of [...ach]) if (!a.size) ach.delete(s);
+    return ach;
+  }
+
+  /* ---------- SessionClock ---------- */
+  function makeClock(active, finished) {
+    const n = active.length;
+    const f = Number(finished);
+    const scale = (n && isFinite(f) && f > 0) ? f / n : 1.0;
+    const total = Math.max(1, pyRound(n * scale));
+    const fn = (ms) => {
+      const k = searchLeft(active, dayOf(ms)) + 1;
+      return Math.max(1, Math.min(total, pyRound(k * scale)));
+    };
+    fn.total = total; fn.scale = scale;
+    return fn;
+  }
+
+  /* ---------- start_end ---------- */
+  function startEnd(ach, achTe, firstDay, clock) {
+    const a = [...ach.entries()].map(([l, d], i) => ({ l, d, i })).sort((x, y) => x.d - y.d || x.i - y.i);
+    let start, startDt, src;
+    if (achTe.size) {
+      start = Math.max(...achTe.keys()); startDt = achTe.get(start); src = 'TEST_ENTRADA';
+    } else { start = a[0].l; startDt = a[0].d; src = 'fallback'; }
+    const end = Math.max(...ach.keys()); const endDt = ach.get(end);
+    const ups = []; let run = start;
+    for (const { l, d } of a) if (l > run) { run = l; ups.push({ l, d, s: clock(d) }); }
+    const chain = [{ l: start, d: startDt, s: clock(startDt) }, ...ups];
+    const steps = [];
+    for (let i = 1; i < chain.length; i++) {
+      const p = chain[i - 1], c = chain[i];
+      steps.push({ dari: p.l, ke: c.l, sesi_mulai: p.s, sesi_capai: c.s, sesi: c.s - p.s, hari: dayOf(c.d) - dayOf(p.d) });
+    }
+    const delta = end - start;
+    const daysToEnd = dayOf(endDt) - firstDay;
+    const sessToEnd = clock(endDt);
+    const bulan = pyRound(daysToEnd / DAYS_PER_MONTH, 1);
+    let bpl = null, kec;
+    if (delta > 0 && bulan > 0) { bpl = pyRound(bulan / delta, 1); kec = bpl > 0 ? `${pyFloatStr(pyRound(12 / bpl, 1))}x` : '-'; }
+    else if (delta === 0) kec = 'Belum naik level';
+    else kec = '-';
+    return {
+      start, startDt, src, end, endDt, diff: delta, daysToEnd, ups, steps,
+      held: chain.map((c) => c.l), startSess: clock(startDt), sessToEnd, sessTotal: clock.total,
+      bulanKeAkhir: bulan, bulanPerLevel: bpl, kecepatan: kec,
+      sesiPerLevel: delta > 0 ? pyRound(sessToEnd / delta, 1) : null,
+      riwayat: chain.map((c) => `${c.l} (sesi ${c.s})`).join(' -> '),
+    };
+  }
+
+  /* ---------- per-user computation (once) ---------- */
+  function computeUsers(users, master, P) {
+    const out = new Map();
+    for (const [u, g] of users) {
+      const firstDay = dayOf(g.first);
+      const m = master ? master.get(u) : null;
+      const clock = makeClock(g.active, m ? m.finished : null);
+      const te = g.rows.filter((r) => r.te && (P.entryDays == null || P.entryDays < 0 || dayOf(r.dt) - firstDay <= P.entryDays));
+      const nTe = g.rows.reduce((s, r) => s + (r.te ? 1 : 0), 0);
+      const res = {
+        user: u, first: g.first, last: g.last, days: dayOf(g.last) - firstDay, clock, sessions: clock.total,
+        teShare: g.rows.length ? nTe / g.rows.length : 0, nRows: g.rows.length, nTe,
+        distinctUnits: new Set(g.rows.map((r) => r.unit)).size,
+        overall: null, ach: null, sections: new Map(), secUnits: new Map(),
+      };
+      const ach = overallAch(g.rows, P);
+      if (ach.size) { res.ach = ach; res.overall = startEnd(ach, overallAch(te, P), firstDay, clock); }
+      const sAll = sectionAch(g.rows, P), sTe = sectionAch(te, P);
+      for (const sec of [...sAll.keys()].sort()) {
+        const st = startEnd(sAll.get(sec), sTe.get(sec) || new Map(), firstDay, clock);
+        st.ach = sAll.get(sec);
+        res.sections.set(sec, st);
+        const sd = g.rows.filter((r) => r.sec === sec);
+        res.secUnits.set(sec, { te: sd.filter((r) => r.te).length, sesi: sd.filter((r) => !r.te).length });
+      }
+      out.set(u, res);
+    }
+    return out;
+  }
+
+  /* ---------- session_series ---------- */
+  function sessionSeries(ach, st, clock, nMax) {
+    const arr = new Float64Array(nMax).fill(-Infinity);
+    for (const [l, d] of ach) { const p = Math.min(Math.max(clock(d) - 1, 0), nMax - 1); if (l > arr[p]) arr[p] = l; }
+    const sp = clock(st.startDt) - 1;
+    arr[sp] = Math.max(arr[sp], st.start);
+    for (let i = 1; i < nMax; i++) if (arr[i - 1] > arr[i]) arr[i] = arr[i - 1];
+    for (let i = 0; i < sp; i++) arr[i] = NaN;
+    for (let i = clock.total; i < nMax; i++) arr[i] = NaN;
+    for (let i = 0; i < nMax; i++) if (!isNaN(arr[i])) arr[i] = Math.max(arr[i], st.start);
+    return arr;
+  }
+
+  /* average line + cut, like draw_lines()/x_cut in the python script */
+  function progressionChart(results, userList, scope /* 'Overall' or section name */) {
+    const items = [];
+    for (const u of userList) {
+      const r = results.get(u); if (!r) continue;
+      const st = scope === 'Overall' ? r.overall : r.sections.get(scope);
+      if (!st) continue;
+      items.push({ u, st, ach: scope === 'Overall' ? r.ach : st.ach, clock: r.clock });
+    }
+    if (!items.length) return null;
+    const nMax = Math.max(...userList.map((u) => results.get(u)).filter(Boolean).map((r) => r.clock.total));
+    const series = new Map();
+    for (const it of items) series.set(it.u, sessionSeries(it.ach, it.st, it.clock, nMax));
+    const n = items.length;
+    const minN = Math.max(Math.min(3, n), Math.ceil(0.1 * n));
+    const avg = new Float64Array(nMax), alive = new Int32Array(nMax);
+    for (let i = 0; i < nMax; i++) {
+      let s = 0, c = 0;
+      for (const a of series.values()) if (!isNaN(a[i])) { s += a[i]; c++; }
+      alive[i] = c; avg[i] = c >= minN ? s / c : NaN;
+    }
+    let xCut = nMax;
+    for (let i = nMax - 1; i >= 0; i--) if (alive[i] >= minN) { xCut = i + 1; break; }
+    return { nMax, series, avg, alive, minN, xCut, n };
+  }
+
+  /* ---------- group statistics (progression script) ---------- */
+  function groupStats(results, userList, master, P) {
+    const se = [], never = [];
+    for (const u of userList) {
+      const r = results.get(u); if (!r) continue;
+      if (!r.overall) { never.push(u); continue; }
+      const m = master ? master.get(u) : null;
+      const units = m ? (Number(m.units) || 0) : r.distinctUnits;
+      const weeks = r.days > 0 ? r.days / 7 : NaN;
+      se.push({
+        user: u, r, ...r.overall, days: r.days, sessions: r.sessions, units,
+        sessionsPer: pyRound(isNaN(weeks) ? r.sessions : r.sessions / weeks, 1),
+        unitsPer: pyRound(isNaN(weeks) ? 0 : units / weeks, 1),
+        daysPerLevel: r.overall.diff > 0 ? r.overall.daysToEnd / r.overall.diff : NaN,
+        sessPerLevel: r.overall.diff > 0 ? r.overall.sessToEnd / r.overall.diff : NaN,
+        teShare: r.teShare,
+      });
+    }
+    const nStudents = userList.filter((u) => results.has(u)).length;
+    if (!se.length) return { nStudents, nQual: 0, never, se };
+    const imp = se.filter((x) => x.diff > 0), stuck = se.filter((x) => x.diff === 0);
+    const top = [...imp].sort((a, b) => b.diff - a.diff || a.daysToEnd - b.daysToEnd || b.units - a.units)[0] || null;
+    const bot = [...stuck].sort((a, b) => b.days - a.days || a.units - b.units)[0] || null;
+    const fin = (a) => a.filter((v) => isFinite(v));
+    const byDiff = {};
+    for (const x of imp) (byDiff[x.diff] = byDiff[x.diff] || []).push(x.sessToEnd);
+    // transitions
+    const trans = [], held = [];
+    for (const x of se) { for (const s of x.steps) trans.push({ scope: 'Overall', ...s }); for (const l of x.held) held.push({ scope: 'Overall', l }); }
+    for (const u of userList) {
+      const r = results.get(u); if (!r) continue;
+      for (const [sec, st] of r.sections) { for (const s of st.steps) trans.push({ scope: sec, ...s }); for (const l of st.held) held.push({ scope: sec, l }); }
+    }
+    const transitionTable = (scope) => {
+      const t = trans.filter((x) => x.scope === scope), h = held.filter((x) => x.scope === scope);
+      const levels = [...new Set(h.map((x) => x.l))].sort((a, b) => a - b);
+      return levels.map((l) => {
+        const tt = t.filter((x) => x.dari === l), ss = tt.map((x) => x.sesi);
+        const capai = h.filter((x) => x.l === l).length;
+        return { dari: l, capai, lanjut: tt.length, pctLanjut: pyRound(tt.length / capai * 100),
+          medSesi: median(ss), p25: quantile(ss, 0.25), p75: quantile(ss, 0.75), medHari: median(tt.map((x) => x.hari)) };
+      });
+    };
+    // per section
+    const secAgg = new Map();
+    for (const u of userList) {
+      const r = results.get(u); if (!r) continue;
+      for (const [sec, st] of r.sections) { if (!secAgg.has(sec)) secAgg.set(sec, []); secAgg.get(sec).push(st); }
+    }
+    const secTable = [...secAgg.entries()].map(([sec, a]) => ({
+      section: sec, murid: a.length,
+      awal: pyRound(mean(a.map((s) => s.start)), 1), akhir: pyRound(mean(a.map((s) => s.end)), 1),
+      delta: pyRound(mean(a.map((s) => s.diff)), 2), pctNaik: pyRound(a.filter((s) => s.diff > 0).length / a.length * 100),
+      sesiPerLevel: median(a.filter((s) => s.diff > 0).map((s) => s.sessToEnd / s.diff)),
+    })).sort((a, b) => b.delta - a.delta);
+    return {
+      nStudents, nQual: se.length, never, se, imp, top, bot,
+      avgDiff: pyRound(mean(se.map((x) => x.diff)), 1), avgDiffRaw: mean(se.map((x) => x.diff)),
+      pctImp: pyRound(imp.length / se.length * 100),
+      fromTe: se.filter((x) => x.src === 'TEST_ENTRADA').length,
+      avgDays: mean(se.map((x) => x.days)),
+      avgStart: mean(se.map((x) => x.start)), avgEnd: mean(se.map((x) => x.end)),
+      avgDaysToEnd: mean(imp.map((x) => x.daysToEnd)), avgSessToEnd: mean(imp.map((x) => x.sessToEnd)),
+      avgDaysPerLevel: mean(fin(se.map((x) => x.daysPerLevel))), avgSessPerLevel: mean(fin(se.map((x) => x.sessPerLevel))),
+      medSessPerLevel: median(fin(se.map((x) => x.sessPerLevel))),
+      avgSessionsPer: mean(se.map((x) => x.sessionsPer)), avgUnitsPer: mean(se.map((x) => x.unitsPer)),
+      teSharePct: pyRound(mean(se.map((x) => x.teShare)) * 100),
+      byDiff: Object.keys(byDiff).map(Number).sort((a, b) => a - b).map((d) => ({ d, n: byDiff[d].length, med: median(byDiff[d]) })),
+      transitions: transitionTable('Overall'), trans, secTable,
+    };
+  }
+
+  /* ---------- student table (generate_student_table_v2) ---------- */
+  function studentTable(results, master, masterOrder) {
+    const sections = new Set();
+    for (const r of results.values()) for (const s of r.sections.keys()) sections.add(s);
+    const SECTIONS = [...sections].sort();
+    const main = [], secRows = [], trRows = [];
+    const order = masterOrder && masterOrder.length ? masterOrder : [...results.keys()];
+    for (const u of order) {
+      const m = master ? master.get(u) : null;
+      const r = results.get(u);
+      const row = {
+        'Username': u, 'Nama': m && m.name ? m.name : '', 'Grup': m && m.group ? m.group : '',
+        'Birthdate': m ? (m.birthdate || '') : '',
+        'Sesi Pertama': r ? fmtDate(r.first) : '', 'Sesi Terakhir': r ? fmtDate(r.last) : '',
+        'Delta (Bulan)': r ? pyRound(Math.floor((r.last - r.first) / DAY) / DAYS_PER_MONTH, 1) : '',
+        'Total Sesi': m ? m.finished : '', 'Durasi Belajar (Jam)': m && m.duration !== '' && m.duration != null ? pyRound(Number(m.duration), 2) : '',
+        'Total Unit Dikuasai': m ? m.units : (r ? r.distinctUnits : ''),
+        '% Unit lewat TEST_ENTRADA': r && r.nRows ? pyRound(r.teShare * 100) : '',
+      };
+      const o = r && r.overall;
+      Object.assign(row, {
+        'Level Awal': o ? o.start : '', 'Sumber Level Awal': o ? o.src : '', 'Tgl Level Awal': o ? fmtDate(o.startDt) : '',
+        'Level Akhir': o ? o.end : '', 'Tgl Level Akhir': o ? fmtDate(o.endDt) : '', 'Delta Level': o ? o.diff : '',
+        'Bulan ke Level Akhir': o ? o.bulanKeAkhir : '', 'Bulan per Level': o && o.bulanPerLevel != null ? o.bulanPerLevel : '',
+        'Sesi ke Level Akhir': o ? o.sessToEnd : '', 'Sesi per Level': o && o.sesiPerLevel != null ? o.sesiPerLevel : '',
+        'Kecepatan Belajar': o ? o.kecepatan : (r ? 'Belum memenuhi syarat level' : ''),
+        'Riwayat Level (sesi ke-n, estimasi)': o ? o.riwayat : '',
+      });
+      const deltas = [];
+      if (r) {
+        for (const [sec, st] of r.sections) {
+          deltas.push([sec, st.start, st.end, st.diff]);
+          const su = r.secUnits.get(sec);
+          secRows.push({ 'Username': u, 'Section': sec, 'Level Awal': st.start, 'Sumber Level Awal': st.src,
+            'Tgl Level Awal': fmtDate(st.startDt), 'Level Akhir': st.end, 'Tgl Level Akhir': fmtDate(st.endDt),
+            'Delta Level': st.diff, 'Bulan ke Level Akhir': st.bulanKeAkhir, 'Bulan per Level': st.bulanPerLevel ?? '',
+            'Sesi ke Level Akhir': st.sessToEnd, 'Sesi per Level': st.sesiPerLevel ?? '', 'Kecepatan Belajar': st.kecepatan,
+            'Unit lewat TEST_ENTRADA': su.te, 'Unit lewat Sesi': su.sesi, 'Riwayat Level (sesi ke-n, estimasi)': st.riwayat });
+          for (const s of st.steps) trRows.push(trRow(u, sec, s));
+        }
+        if (o) for (const s of o.steps) trRows.push(trRow(u, 'Overall', s));
+      }
+      row['Jumlah Section'] = deltas.length || '';
+      row['Section Naik'] = deltas.length ? deltas.filter((d) => d[3] > 0).length : '';
+      row['Rata-rata Delta Section'] = deltas.length ? pyRound(mean(deltas.map((d) => d[3])), 2) : '';
+      let best = null, worst = null;
+      for (const d of deltas) {
+        if (!best || d[2] > best[2] || (d[2] === best[2] && d[3] > best[3])) best = d;
+        if (!worst || d[2] < worst[2] || (d[2] === worst[2] && d[3] < worst[3])) worst = d;
+      }
+      row['Section Terkuat'] = best ? best[0] : ''; row['Section Terlemah'] = worst ? worst[0] : '';
+      for (const sec of SECTIONS) { const st = r && r.sections.get(sec); row[sec] = st ? `${st.start}->${st.end}` : ''; }
+      main.push(row);
+    }
+    main.sort((a, b) => (a.Username < b.Username ? -1 : a.Username > b.Username ? 1 : 0));
+    secRows.sort((a, b) => (a.Username + '\u0001' + a.Section < b.Username + '\u0001' + b.Section ? -1 : 1));
+    return { main, secRows, trRows, SECTIONS };
+  }
+  function trRow(u, scope, s) {
+    return { 'Username': u, 'Scope': scope, 'Dari Level': s.dari, 'Ke Level': s.ke, 'Sesi Mulai (level dari dicapai)': s.sesi_mulai,
+      'Sesi Capai (level ke dicapai)': s.sesi_capai, 'Jumlah Sesi': s.sesi, 'Jumlah Hari': s.hari };
+  }
+  function fmtDate(ms) {
+    if (ms == null || isNaN(ms)) return '';
+    const d = new Date(ms);
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+  }
+
+  const api = { DAY, SETARA, pyRound, mean, median, quantile, toMs, prepare, overallAch, sectionAch, makeClock,
+    startEnd, computeUsers, sessionSeries, progressionChart, groupStats, studentTable, fmtDate, dayOf };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.SmkEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Smartick School Report Generator — app layer. Everything runs locally in the browser. */
+(function () {
+'use strict';
+const E = window.SmkEngine;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const W = 13.333, H = 7.5;
+const C = { blue: '1A3A6B', blue2: '24508F', orange: 'F97316', grey: '8A9BB0', light: 'CBD5E1', ink: '1E293B', muted: '64748B', soft: 'F1F5FB', osoft: 'FFF1E6', red: 'B91C1C' };
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+const S = { mode: 'queries', raw: {}, data: null, result: null, slides: [], bestPick: {}, sqlTab: 'students' };
+
+/* ------------------------------------------------------------------ utils */
+const fmt = (v, d = 0) => (v == null || !isFinite(v)) ? '–' : Number(v).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmt1 = (v) => (v == null || !isFinite(v)) ? '–' : Number(v).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+const fmt2 = (v) => (v == null || !isFinite(v)) ? '–' : Number(v).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+function rangeStr(v) {
+  if (!isFinite(v)) return '–';
+  if (v < 1) return '<1';
+  const lo = Math.floor(v), f = v - lo;
+  if (f < 0.2) return `${lo}`;
+  if (f > 0.8) return `${lo + 1}`;
+  return `${lo}-${lo + 1}`;
+}
+const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+function busy(on, msg) { const b = $('#busy'); b.textContent = msg || 'Working…'; b.classList.toggle('show', !!on); }
+const tick = () => new Promise((r) => setTimeout(r, 20));
+// Downloads: inside the Claude artifact viewer use the `downloads` capability; anywhere else (lifeatsmartick) a normal <a download>.
+let DL = null;
+async function download(blob, name) {
+  if (!DL && window.claude && typeof window.claude.use === 'function') { try { DL = await window.claude.use('downloads'); } catch (e) { DL = null; } }
+  if (DL) {
+    try { await DL.save({ filename: name, data: blob }); return true; }
+    catch (e) {
+      const code = e && e.code;
+      if (code === 'rejected_extension' && !/\.txt$/.test(name)) return download(blob, name + '.txt');
+      if (code === 'declined') return false;
+      if (code === 'rate_limited') { toast('Another download prompt is open. Try again in a moment.'); return false; }
+      toast('Download not available here (' + (code || e.message) + ')'); return false;
+    }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  return true;
+}
+function showError(msg) { toast(msg); const n = document.getElementById('errBox'); if (n) { n.textContent = msg; n.style.display = ''; } }
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const natCmp = (a, b) => String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' });
+const val = (id) => { const el = document.getElementById(id); return el ? (el.type === 'checkbox' ? el.checked : el.value.trim()) : ''; };
+const setVal = (id, v) => { const el = document.getElementById(id); if (!el) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? ''; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+const lvlName = (l) => E.SETARA[Math.round(l)] || `Level ${Math.round(l)}`;
+const shortName = (full) => {
+  const skip = new Set(['m', 'm.', 'muhammad', 'muhamad', 'muh', 'muh.', 'moh', 'moh.', 'mohammad', 'mochammad', 'mohamad', 'muchammad']);
+  const parts = String(full || '').trim().split(/\s+/);
+  const p = parts.find((x) => !skip.has(x.toLowerCase())) || parts[0] || '';
+  return p;
+};
+
+/* ============================================================ NAVIGATION */
+function go(n) {
+  $$('section.step').forEach((s) => s.classList.toggle('active', s.id === 'step' + n));
+  $$('#stepNav button').forEach((b) => { const k = +b.dataset.step; b.classList.toggle('active', k === +n); b.classList.toggle('done', k < +n); });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$$('#stepNav button').forEach((b) => b.onclick = () => go(b.dataset.step));
+$$('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
+
+/* ================================================================== SQL */
+const sqlList = (s) => s.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
+const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
+function sqlParts() {
+  const conds = [], descr = [];
+  let tags = false;
+  if (val('f_school_on')) {
+    const ids = sqlList(val('f_tutor_ids')), names = sqlList(val('f_tutor_names'));
+    if (ids.length) { conds.push(`t.id IN (${ids.map(q).join(', ')})`); descr.push(`tutor id ${ids.join(', ')}`); }
+    if (names.length) { conds.push(`t.nombre IN (${names.map(q).join(', ')})`); descr.push(`tutor ${names.join(', ')}`); }
+  }
+  if (val('f_tag_on')) {
+    const t = sqlList(val('f_tags'));
+    if (t.length) { conds.push(`e.nombre IN (${t.map(q).join(', ')})`); tags = true; descr.push(`tags ${t.join(', ')}`); }
+  }
+  if (val('f_min_on') && val('f_min') !== '') { conds.push(`cu.num_sesiones_totales >= ${parseInt(val('f_min'), 10) || 0}`); descr.push(`≥ ${val('f_min')} sesi`); }
+  if (val('f_borrado')) conds.push(`a.usuario NOT LIKE '%borrado%'`);
+  const tagJoin = tags ? `\nLEFT JOIN asociacion_etiqueta ae ON a.id = ae.alumno\nLEFT JOIN etiqueta e ON ae.etiqueta = e.id` : '';
+  return { conds, tagJoin, descr, empty: descr.length === 0 };
+}
+function buildSql() {
+  const { conds, tagJoin, descr, empty } = sqlParts();
+  const where = (extra) => { const c = [...(extra || []), ...conds]; return c.length ? 'WHERE ' + c.join('\n  AND ') : ''; };
+  const head = `-- Smartick report: ${descr.join(' · ') || 'NO FILTER SET (all students!)'}\n-- generated ${new Date().toISOString().slice(0, 16).replace('T', ' ')}\nUSE smartick;\n`;
+  const students = `${head}SELECT
+    a.id AS id,
+    a.nombre AS name,
+    a.fecha_nacimiento AS birthdate,
+    a.genero AS sex,
+    a.usuario AS username,
+    t.nombre AS schools,
+    c.grupo AS class_name,
+    COALESCE(ses.session_count_completed, 0) AS completed_sessions,
+    cu.fecha_primera_sesion AS first_session,
+    cu.fecha_ultima_sesion AS last_session,
+    COALESCE(ses.attendance_rate, 0) AS pctg_attendance,
+    cu.calificacion_global AS overall_performance,
+    cu.efectividad_media AS avg_effectiveness,
+    COALESCE(ses.total_duration, 0) AS total_duration,
+    COALESCE(ses.total_sessions, 0) AS started_sessions,
+    COALESCE(uni.total_units, 0) AS total_units
+FROM alumno a
+LEFT JOIN curriculo cu ON a.id = cu.alumno
+LEFT JOIN tutor t ON a.tutor_principal = t.id
+LEFT JOIN alumno_clase ac ON a.id = ac.alumno
+LEFT JOIN clase c ON ac.clase = c.id${tagJoin}
+LEFT JOIN (
+    SELECT
+        curriculo, COUNT(*) AS total_sessions,
+        SUM(duracion_segundos)/3600 AS total_duration,
+        SUM(CASE WHEN estado='REALIZADA' THEN 1.0 ELSE 0.0 END) AS session_count_completed,
+        SUM(CASE WHEN estado='REALIZADA' THEN 1.0 ELSE 0.0 END)/SUM(CASE WHEN estado<>'ANULADA' THEN 1.0 ELSE 0.0 END) AS attendance_rate
+    FROM sesion
+    GROUP BY curriculo
+    HAVING COUNT(*)>0 AND SUM(CASE WHEN estado<>'ANULADA' THEN 1.0 ELSE 0.0 END)>0
+) ses ON cu.id = ses.curriculo
+LEFT JOIN (
+    SELECT curriculo, COUNT(DISTINCT unidad) AS total_units
+    FROM curriculo_unidad
+    WHERE razon_superacion <> 'INICIO' AND superada = 1
+    GROUP BY curriculo
+) uni ON cu.id = uni.curriculo
+${where()}
+GROUP BY a.id;
+`;
+  const uj = val('f_unitjoin');
+  const units = `${head}SELECT DISTINCT
+    cuu.fecha_superacion AS datetime,
+    a.usuario AS username,
+    cuu.razon_superacion AS test_type,
+    cuu.unidad AS units${uj ? `,\n    ${val('f_uj_sec') || 'NULL'} AS section,\n    ${val('f_uj_lvl') || 'NULL'} AS \`level (ordinal)\`` : ''}
+FROM curriculo_unidad cuu
+LEFT JOIN curriculo cu ON cu.id = cuu.curriculo
+LEFT JOIN alumno a ON a.id = cu.alumno
+LEFT JOIN tutor t ON a.tutor_principal = t.id${tagJoin}${uj ? '\n' + val('f_uj_join') : ''}
+${where(['cuu.superada = 1'])}
+ORDER BY a.usuario, cuu.fecha_superacion ASC;
+`;
+  const monthly = `${head}SELECT
+    YEAR(s.fecha) AS year,
+    MONTH(s.fecha) AS month,
+    COUNT(DISTINCT s.id) AS sessions,
+    COUNT(DISTINCT a.id) AS active_students
+FROM alumno a
+LEFT JOIN curriculo cu ON a.id = cu.alumno
+LEFT JOIN tutor t ON a.tutor_principal = t.id${tagJoin}
+LEFT JOIN sesion s ON cu.id = s.curriculo
+${where(['s.duracion_segundos > 0'])}
+GROUP BY YEAR(s.fecha), MONTH(s.fecha)
+ORDER BY year, month;
+`;
+  return { students, units, monthly, empty };
+}
+function renderSql() {
+  const s = buildSql();
+  $('#sqlOut').textContent = s[S.sqlTab];
+  const hints = {
+    students: 'One row per student → upload as "Student list".',
+    units: 'One row per unit overcome → upload as "Units overcome".' + (val('f_unitjoin') ? '' : ' Section & level come from the unit catalog upload.'),
+    monthly: 'Sessions per calendar month → feeds the "Tren Bulanan" slide.',
+  };
+  $('#sqlHint').innerHTML = (s.empty ? '<b style="color:#B91C1C">No subset filter set: this would select every student.</b> ' : '') + hints[S.sqlTab];
+}
+['f_school_on', 'f_tag_on', 'f_min_on', 'f_unitjoin'].forEach((id) => {
+  const box = { f_school_on: 'f_school_box', f_tag_on: 'f_tag_box', f_min_on: 'f_min_box', f_unitjoin: 'f_unitjoin_box' }[id];
+  $('#' + id).addEventListener('change', () => { $('#' + box).style.display = val(id) ? '' : 'none'; });
+});
+$('#step1').addEventListener('input', renderSql);
+$('#step1').addEventListener('change', renderSql);
+$$('#sqlTabs button').forEach((b) => b.onclick = () => { $$('#sqlTabs button').forEach((x) => x.classList.toggle('on', x === b)); S.sqlTab = b.dataset.q; renderSql(); });
+$('#copySql').onclick = async () => { try { await navigator.clipboard.writeText($('#sqlOut').textContent); toast('SQL copied'); } catch (e) { toast('Copy failed: select the text manually'); } };
+$('#dlSql').onclick = async () => {
+  const s = buildSql(); const code = val('r_code') || 'report';
+  for (const [k, f] of [['students', 'student_list'], ['units', 'units_overcome'], ['monthly', 'monthly_session_count']]) {
+    const ok = await download(new Blob([s[k]], { type: 'text/plain' }), `${code}_${f}.sql`); if (!ok) break;
+    await new Promise((r) => setTimeout(r, 400));
+  }
+};
+$('#r_school').addEventListener('input', () => { if (!$('#r_short').dataset.touched) $('#r_short').value = val('r_school').replace(/^(sekolah|yayasan|sd|smp|sma)\s+/i, ''); });
+$('#r_short').addEventListener('input', (e) => { if (e.isTrusted) e.target.dataset.touched = 1; });
+
+/* ============================================================ FILE PARSING */
+const SPEC = {
+  students: { username: ['username', 'usuario'], name: ['name', 'nombre', 'nama', 'full_name', 'nama lengkap'], cls: ['class_name', 'grupo', 'class', 'kelas'],
+    school: ['schools', 'school', 'tutor', 'tutor_name', 'sekolah'], finished: ['finished_sessions', 'completed_sessions', 'total_sessions'],
+    units: ['units_overcome', 'total_units'], duration: ['total_duration', 'duration_hours', 'durasi'], birthdate: ['birthdate', 'fecha_nacimiento'],
+    first: ['first_session'], last: ['last_session'], attendance: ['pctg_attendance'], started: ['started_sessions'] },
+  units: { datetime: ['datetime', 'fecha_superacion', 'date'], username: ['username', 'usuario'], test_type: ['test_type', 'razon_superacion'],
+    units: ['units', 'unidad', 'unit'], section: ['section', 'seccion', 'sección'], level: ['level (ordinal)', 'level', 'nivel', 'level_ordinal'] },
+  monthly: { year: ['year', 'año', 'ano', 'tahun'], month: ['month', 'mes', 'bulan'], sessions: ['sessions', 'count(s.id)', 'count', 'sesiones', 'total', 'count(distinct s.id)'],
+    students: ['active_students', 'students', 'alumnos'] },
+  catalog: { units: ['units', 'unidad', 'unit', 'unit_id', 'id', 'unidad_id'], section: ['section', 'seccion', 'sección'], level: ['level (ordinal)', 'level', 'nivel', 'level_ordinal'],
+    unit_id: ['unit_id_alt'], unit_en: ['unit_en', 'unit en'] },
+};
+const REQUIRED = { students: ['username', 'units', 'finished'], units: ['datetime', 'username', 'units'], monthly: ['year', 'month', 'sessions'], catalog: ['units', 'section', 'level'] };
+function headersOf(rows) { const h = new Set(); for (const r of rows.slice(0, 50)) Object.keys(r).forEach((k) => h.add(k)); return [...h]; }
+function mapCols(rows, spec) {
+  const hs = headersOf(rows); const norm = (x) => String(x).trim().toLowerCase(); const out = {};
+  for (const [k, aliases] of Object.entries(spec)) {
+    for (const a of aliases) { const h = hs.find((x) => norm(x) === a); if (h != null) { out[k] = h; break; } }
+  }
+  return out;
+}
+async function readFile(file) {
+  const buf = await file.arrayBuffer();
+  let wb;
+  if (/\.(csv|tsv|txt)$/i.test(file.name)) {
+    let text = new TextDecoder('utf-8').decode(buf).replace(/^﻿/, '');
+    const first = text.split(/\r?\n/, 1)[0];
+    const counts = { ',': (first.match(/,/g) || []).length, ';': (first.match(/;/g) || []).length, '\t': (first.match(/\t/g) || []).length };
+    const sep = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+    wb = XLSX.read(text, { type: 'string', raw: true, FS: sep });
+  } else wb = XLSX.read(buf, { type: 'array' });
+  const sheets = {};
+  for (const n of wb.SheetNames) sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { defval: null, raw: true });
+  return { names: wb.SheetNames, sheets };
+}
+/* Kurikulum Smartick "Complete Units" tab: Code (I1..S2) -> level 1..11, Section ID, Unit ES (DB code), Unit ID, Unit EN */
+const CODE_LEVEL = { I1: 1, I2: 2, I3: 3, P1: 4, P2: 5, P3: 6, P4: 7, P5: 8, P6: 9, S1: 10, S2: 11 };
+function fromCurriculum(rows) {
+  const hs = headersOf(rows); const find = (n) => hs.find((h) => String(h).trim().toLowerCase() === n);
+  const cCode = find('code') || find('kode'), cSec = find('section id'), cES = find('unit es'), cID = find('unit id'), cEN = find('unit en');
+  if (!cCode || !cSec || !cES) return null;
+  return rows.filter((r) => r[cES] != null && String(r[cES]).trim() !== '' && CODE_LEVEL[String(r[cCode]).trim().toUpperCase()])
+    .map((r) => ({ units: String(r[cES]).trim(), section: String(r[cSec]).trim(), level: CODE_LEVEL[String(r[cCode]).trim().toUpperCase()],
+      unit_id: cID ? r[cID] : null, unit_en: cEN && r[cEN] != null ? String(r[cEN]).replace(/_/g, ' ') : null }));
+}
+function normRows(rows, slot) {
+  if (slot === 'catalog') { const cur = fromCurriculum(rows); if (cur) return { rows: cur, cm: { units: 'Unit ES', section: 'Section ID', level: 'Code → level', unit_id: 'Unit ID', unit_en: 'Unit EN' }, miss: [], curriculum: true }; }
+  const cm = mapCols(rows, SPEC[slot]);
+  const miss = REQUIRED[slot].filter((k) => !cm[k]);
+  const out = miss.length ? [] : rows.map((r) => { const o = {}; for (const k in cm) o[k] = r[cm[k]]; return o; });
+  return { rows: out, cm, miss };
+}
+function setStatus(slot, cls, html) { const d = $(`.drop[data-slot="${slot}"] .status`); if (d) { d.className = 'status ' + cls; d.innerHTML = html; } }
+function pills(cm, slot) {
+  return Object.keys(SPEC[slot]).map((k) => `<span class="pill ${cm[k] ? 'ok' : (REQUIRED[slot].includes(k) ? 'miss' : '')}">${k}${cm[k] && cm[k] !== k ? ' ← ' + esc(cm[k]) : ''}</span>`).join('');
+}
+async function handleFile(slot, file) {
+  try {
+    busy(true, `Reading ${file.name}…`); await tick();
+    if (slot === 'qual') { await handleQual(file); return; }
+    const f = await readFile(file);
+    if (slot === 'workbook') { loadWorkbook(f, file.name); return; }
+    // pick the first sheet that has the required columns
+    let best = null;
+    const order = slot === 'catalog' ? [...f.names].sort((x, y) => (y === 'Complete Units') - (x === 'Complete Units')) : f.names;
+    for (const n of order) { const r = normRows(f.sheets[n], slot); if (!r.miss.length) { best = { ...r, sheet: n }; break; } if (!best) best = { ...r, sheet: n }; }
+    if (best.miss.length) { S.raw[slot] = null; setStatus(slot, 'err', `Missing column(s): <b>${best.miss.join(', ')}</b><br>${pills(best.cm, slot)}`); }
+    else {
+      S.raw[slot] = best.rows;
+      if (slot === 'units') { const us = $(`.drop[data-slot="units"] .status`); if (us) delete us.dataset.base; }
+      let extra = '';
+      if (slot === 'units' && (!best.cm.section || !best.cm.level)) extra = '<br><b>No section/level columns.</b> Upload the unit catalog too.';
+      setStatus(slot, extra ? 'warn' : 'ok', `✓ ${file.name}: ${fmt(best.rows.length)} rows${f.names.length > 1 ? ` (sheet "${esc(best.sheet)}")` : ''}<br>${pills(best.cm, slot)}${extra}`);
+    }
+    S.mode = 'queries';
+    rebuildData();
+  } catch (e) { console.error(e); setStatus(slot, 'err', 'Could not read file: ' + esc(e.message)); }
+  finally { busy(false); }
+}
+function loadWorkbook(f, name) {
+  const SESSION_COLS = ['datetime', 'username', 'units', 'section', 'level (ordinal)'];
+  const master = [], session = [], monthly = [];
+  for (const n of f.names) {
+    const cols = new Set(headersOf(f.sheets[n]).map((c) => String(c).trim()));
+    if (SESSION_COLS.every((c) => cols.has(c))) session.push(n);
+    else if (cols.has('username') && cols.has('units_overcome')) master.push(n);
+    else if (!normRows(f.sheets[n], 'monthly').miss.length) monthly.push(n);
+  }
+  if (!session.length) { setStatus('workbook', 'err', 'No session sheet found (needs datetime, username, units, section, level (ordinal)).'); return; }
+  const quant = session.filter((s) => /quant/i.test(s));
+  const readSess = quant.length ? quant.slice(0, 1) : session;
+  const units = []; const seen = new Set();
+  for (const n of readSess) for (const r of normRows(f.sheets[n], 'units').rows) {
+    const k = r.username + '|' + r.units + '|' + r.datetime; if (readSess.length > 1 && seen.has(k)) continue; seen.add(k); units.push(r);
+  }
+  const sheetGroup = new Map();
+  for (const n of session) { if (quant.includes(n) && session.length > 1) continue; for (const r of f.sheets[n]) if (r.username != null) { const u = String(r.username).trim(); if (!sheetGroup.has(u)) sheetGroup.set(u, n); } }
+  S.raw = { students: master.length ? normRows(f.sheets[master[0]], 'students').rows : null, units, monthly: monthly.length ? normRows(f.sheets[monthly[0]], 'monthly').rows : null, catalog: null, sheetGroup: session.length > 1 ? sheetGroup : null };
+  if (master.length && !$('#r_code').value) setVal('r_code', master[0]);
+  S.mode = 'workbook';
+  setStatus('workbook', 'ok', `✓ ${esc(name)}<br>Summary: <b>${esc(master[0] || '— (units counted from session data)')}</b> · Sessions: ${session.map(esc).join(', ')} · Read: ${readSess.map(esc).join(', ')}${monthly.length ? ` · Monthly: ${esc(monthly[0])}` : ''}<br>${fmt(units.length)} unit rows`);
+  rebuildData();
+}
+$$('.drop').forEach((d) => {
+  const slot = d.dataset.slot, inp = $('input[type=file]', d);
+  inp.onchange = () => inp.files[0] && handleFile(slot, inp.files[0]);
+  d.addEventListener('dragover', (e) => { e.preventDefault(); d.classList.add('over'); });
+  d.addEventListener('dragleave', () => d.classList.remove('over'));
+  d.addEventListener('drop', (e) => { e.preventDefault(); d.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) handleFile(slot, f); });
+});
+$$('#dataMode button').forEach((b) => b.onclick = () => {
+  $$('#dataMode button').forEach((x) => x.classList.toggle('on', x === b));
+  $('#mode_queries').style.display = b.dataset.m === 'queries' ? '' : 'none';
+  $('#mode_workbook').style.display = b.dataset.m === 'workbook' ? '' : 'none';
+});
+
+/* Combine raw uploads into one dataset */
+function rebuildData() {
+  const R = S.raw;
+  if (!R.units) { S.data = null; refreshGroups(); return; }
+  let catalog = null;
+  if (R.catalog) {
+    catalog = new Map();
+    for (const c of R.catalog) for (const k of [c.units, c.unit_id, c.unit_en]) if (k != null && String(k).trim() !== '') {
+      const key = String(k).trim(); if (!catalog.has(key)) catalog.set(key, c); if (!catalog.has(key.toLowerCase())) catalog.set(key.toLowerCase(), c);
+    }
+  }
+  let needed = 0, matched = 0; const missing = new Map();
+  const units = R.units.map((r) => {
+    let section = r.section, level = r.level, unit_en = null;
+    if ((section == null || section === '' || level == null || level === '') && catalog) {
+      needed++;
+      const key = String(r.units ?? '').trim(); const c = catalog.get(key) || catalog.get(key.toLowerCase());
+      if (c) { matched++; section = c.section; level = c.level; unit_en = c.unit_en; } else missing.set(key, (missing.get(key) || 0) + 1);
+    }
+    return { datetime: r.datetime, username: r.username, test_type: r.test_type, units: r.units, section, level, unit_en };
+  });
+  if (catalog && needed) {
+    const pctM = matched / needed * 100, top = [...missing.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k);
+    setStatus('catalog', pctM >= 95 ? 'ok' : 'warn', `✓ ${fmt(R.catalog.length)} units in the catalog · <b>${fmt1(pctM)}%</b> of unit rows matched` +
+      (top.length ? `<br>Not found (most frequent): ${top.map((x) => `<code>${esc(x)}</code>`).join(', ')}` : ''));
+  }
+  const master = new Map(), order = [];
+  if (R.students) for (const r of R.students) {
+    if (r.username == null || r.username === '' || r.units == null || r.units === '') continue;
+    const u = String(r.username).trim(); if (master.has(u)) continue;
+    master.set(u, { name: r.name ? String(r.name).trim() : '', cls: r.cls != null ? String(r.cls).trim() : '', school: r.school != null ? String(r.school).trim() : '',
+      finished: r.finished, units: Number(r.units) || 0, duration: r.duration, birthdate: r.birthdate != null ? E.fmtDate(E.toMs(r.birthdate)) || r.birthdate : '', raw: r });
+    order.push(u);
+  }
+  const withLevel = units.filter((r) => r.section != null && r.level != null).length;
+  S.data = { units, master: R.students ? master : null, order, monthly: R.monthly || null, sheetGroup: R.sheetGroup || null, withLevel };
+  const us = $(`.drop[data-slot="units"] .status`);
+  if (us && us.dataset.base == null) us.dataset.base = us.innerHTML;
+  if (us && us.dataset.base) {
+    const base = us.dataset.base.replace(/<br><b>No section\/level columns\.<\/b> Upload the unit catalog too\./, '');
+    if (withLevel) { us.className = 'status ok'; us.innerHTML = base + (catalog ? '<br>Section &amp; level filled from the unit catalog.' : ''); }
+    else { us.className = 'status warn'; us.innerHTML = base + '<br><b>No rows have section + level yet.</b> Upload the unit catalog.'; }
+  }
+  refreshGroups();
+}
+
+/* ================================================================= GROUPS */
+function groupOptions() {
+  const d = S.data; const opts = [];
+  if (d && d.sheetGroup) opts.push(['sheet', 'Workbook session sheets']);
+  const has = (k) => d && d.master && [...d.master.values()].some((m) => m[k]);
+  if (has('cls')) { opts.push(['cls', 'class_name (as is)']); opts.push(['grade', 'Grade number from class_name (1A, 1B → 1)']); }
+  if (has('school')) opts.push(['school', 'schools (tutor name)']);
+  opts.push(['none', 'No groups (whole cohort only)']);
+  return opts;
+}
+function groupKeyOf(u) {
+  const by = val('g_by'); const d = S.data; const m = d.master ? d.master.get(u) : null;
+  let v = null;
+  if (by === 'sheet') v = d.sheetGroup ? d.sheetGroup.get(u) : null;
+  else if (by === 'cls') v = m && m.cls;
+  else if (by === 'school') v = m && m.school;
+  else if (by === 'grade') { const s = m && m.cls ? m.cls : ''; const mm = s.match(/kelas\s*(\d+)/i) || s.match(/^\s*(\d+)/) || s.match(/(\d+)/); v = mm ? mm[1] : null; }
+  else return null;
+  if (v == null || v === '') return 'Lainnya';
+  const pre = val('g_prefix');
+  return pre ? `${pre} ${v}` : String(v);
+}
+function refreshGroups() {
+  const sel = $('#g_by'); const cur = sel.value; const opts = groupOptions();
+  sel.innerHTML = opts.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+  if (S.gbTouched && opts.some(([k]) => k === cur)) sel.value = cur;
+  else sel.value = opts[0][0];
+  renderGroupList();
+}
+function renderGroupList() {
+  const box = $('#g_list');
+  if (!S.data || val('g_by') === 'none') { box.innerHTML = '<span style="color:var(--muted)">' + (S.data ? 'Whole cohort only.' : 'Upload data to see groups.') + '</span>'; return; }
+  const counts = new Map();
+  const users = new Set(S.data.units.map((r) => String(r.username ?? '').trim()).filter(Boolean));
+  for (const u of users) { const g = groupKeyOf(u); counts.set(g, (counts.get(g) || 0) + 1); }
+  const prev = S.groupSel || {};
+  box.innerHTML = [...counts.entries()].sort((a, b) => natCmp(a[0], b[0])).map(([g, n]) =>
+    `<label><input type="checkbox" data-g="${esc(g)}" ${prev[g] === false ? '' : 'checked'}> ${esc(g)} <span style="color:var(--muted)">(${n})</span></label>`).join('');
+  $$('input', box).forEach((i) => i.onchange = () => { S.groupSel = S.groupSel || {}; S.groupSel[i.dataset.g] = i.checked; });
+}
+$('#g_by').onchange = (e) => { if (e.isTrusted) S.gbTouched = true; renderGroupList(); };
+$('#g_prefix').oninput = renderGroupList;
+
+/* ============================================================ QUALITATIVE */
+$('#q_on').onchange = () => { $('#q_box').style.display = val('q_on') ? '' : 'none'; };
+const QTYPES = ['kegiatan', 'testimoni', 'timeline', 'guru', 'murid', 'dampak', 'rekomendasi_sekolah', 'rekomendasi_guru'];
+$('#q_tpl').onclick = () => {
+  const rows = [['type', 'title', 'text'],
+    ['kegiatan', '', 'Sekolah menggunakan Smartick selama 15 menit di pagi hari untuk membangun kebiasaan belajar matematika.'],
+    ['testimoni', 'Nama Guru, Jabatan', 'Kutipan testimoni dari guru / kepala sekolah.'],
+    ['timeline', '16 April 2025', 'Pertemuan pertama'], ['timeline', '22 Juli 2025', 'Sesi pertama'],
+    ['guru', 'Efisiensi Mengajar', 'Guru lebih mudah memantau progres individu murid.'],
+    ['murid', 'Gamifikasi yang Memotivasi', 'Murid termotivasi mengerjakan sesi dan mengumpulkan bintang.'],
+    ['dampak', 'Dampak Afektif', 'Murid merasa lebih percaya diri mengerjakan soal matematika.'],
+    ['rekomendasi_sekolah', '', 'Meningkatkan konsistensi kehadiran sesi Smartick 3-5x/minggu.'],
+    ['rekomendasi_guru', '', 'Memanfaatkan dasbor guru untuk mengidentifikasi kebutuhan remedial atau pengayaan.']];
+  const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{ wch: 20 }, { wch: 28 }, { wch: 90 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'kualitatif');
+  const help = XLSX.utils.aoa_to_sheet([['type', 'meaning'], ['kegiatan', 'How the school uses Smartick (text)'], ['testimoni', 'title = who said it, text = quote'],
+    ['timeline', 'title = date, text = event'], ['guru / murid', 'Thematic findings: title + description'], ['dampak', 'Impact cards: title + description (Dampak Kognitif is auto-filled if missing)'],
+    ['rekomendasi_sekolah / rekomendasi_guru', 'One recommendation per row (text)']]);
+  XLSX.utils.book_append_sheet(wb, help, 'petunjuk');
+  download(new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]), 'template_kualitatif.xlsx');
+};
+function applyQual(items) {
+  const by = (t) => items.filter((x) => String(x.type || '').trim().toLowerCase() === t);
+  const pipe = (arr) => arr.map((x) => [x.title, x.text].filter((v) => v != null && String(v).trim() !== '').join(' | ')).join('\n');
+  const k = by('kegiatan'); if (k.length) setVal('q_kegiatan', k.map((x) => x.text).join('\n'));
+  const t = by('testimoni'); if (t.length) { setVal('q_quote', t[0].text || ''); setVal('q_quote_by', t[0].title || ''); }
+  for (const [ty, id] of [['timeline', 'q_timeline'], ['guru', 'q_guru'], ['murid', 'q_murid'], ['dampak', 'q_dampak']]) { const a = by(ty); if (a.length) setVal(id, pipe(a)); }
+  const rs = by('rekomendasi_sekolah'); if (rs.length) setVal('q_rek_sekolah', rs.map((x) => x.text || x.title).join('\n'));
+  const rg = by('rekomendasi_guru'); if (rg.length) setVal('q_rek_guru', rg.map((x) => x.text || x.title).join('\n'));
+  return items.filter((x) => QTYPES.includes(String(x.type || '').trim().toLowerCase())).length;
+}
+async function handleQual(file) {
+  if (/\.json$/i.test(file.name)) {
+    const j = JSON.parse(await file.text());
+    const items = Array.isArray(j) ? j : Object.entries(j).flatMap(([type, v]) => (Array.isArray(v) ? v : [v]).map((x) => typeof x === 'string' ? { type, text: x } : { type, ...x }));
+    const n = applyQual(items); setStatus('qual', n ? 'ok' : 'warn', `✓ ${esc(file.name)}: ${n} items placed`);
+  } else if (/\.(txt|md)$/i.test(file.name)) {
+    setVal('q_notes', await file.text()); setStatus('qual', 'warn', `${esc(file.name)} is free text. It went into "Other notes". Copy the parts you want into the fields above.`);
+  } else {
+    const f = await readFile(file); let n = 0;
+    for (const sh of f.names) {
+      const rows = f.sheets[sh].map((r) => { const o = {}; for (const k in r) o[String(k).trim().toLowerCase()] = r[k]; return o; });
+      n += applyQual(rows);
+    }
+    setStatus('qual', n ? 'ok' : 'warn', n ? `✓ ${esc(file.name)}: ${n} items placed into the fields below` : 'No rows with a known type. Use the template columns type · title · text.');
+  }
+  setVal('q_on', true);
+}
+function readQual() {
+  if (!val('q_on')) return null;
+  const pairs = (id) => val(id).split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf('|'); return i < 0 ? { title: '', text: l } : { title: l.slice(0, i).trim(), text: l.slice(i + 1).trim() }; });
+  const lines = (id) => val(id).split('\n').map((l) => l.trim()).filter(Boolean);
+  return { kegiatan: val('q_kegiatan'), quote: val('q_quote'), quoteBy: val('q_quote_by'), timeline: pairs('q_timeline'),
+    guru: pairs('q_guru'), murid: pairs('q_murid'), dampak: pairs('q_dampak'), rekSekolah: lines('q_rek_sekolah'), rekGuru: lines('q_rek_guru') };
+}
+
+/* ================================================================ COMPUTE */
+function settings() {
+  const type = val('r_type') || 'Tahunan';
+  const ph = val('r_phrase');
+  return {
+    school: val('r_school') || 'Sekolah', short: val('r_short') || val('r_school') || 'Sekolah', code: (val('r_code') || 'REPORT').replace(/[^\w-]+/g, '_'),
+    type, year: val('r_year'), month: val('r_month') || `${BULAN[new Date().getMonth()]} ${new Date().getFullYear()}`, cutoff: val('r_cutoff'),
+    noun: val('r_noun') || 'murid', teachers: val('r_teachers'), teacherLabel: val('r_teacher_label') || 'Guru Terlibat',
+    phrase: ph === 'auto' ? (type === 'Tahunan' ? 'speed' : 'level') : ph, link: val('r_link'), conf: val('r_conf'),
+    P: { minUnits: +val('p_units') || 2, minSections: +val('p_secs') || 3, entryDays: val('p_days') === '' ? 7 : +val('p_days') },
+    ignoreInicio: val('p_inicio'), gmin: +val('g_min') || 3, groupBy: val('g_by'),
+  };
+}
+async function generate() {
+  if (!S.data) { toast('Upload the units-overcome data first (step 2)'); go(2); return; }
+  if (!S.data.withLevel) { toast('Units have no section/level. Upload the unit catalog'); go(2); return; }
+  busy(true, 'Computing levels…'); await tick();
+  try {
+    const st = settings(); const d = S.data;
+    const raw = st.ignoreInicio ? d.units.filter((r) => String(r.test_type ?? '').trim().toUpperCase() !== 'INICIO') : d.units;
+    const users = E.prepare(raw);
+    const results = E.computeUsers(users, d.master, st.P);
+    const cohort = d.master ? d.order.filter((u) => results.has(u)) : [...results.keys()];
+    for (const u of results.keys()) if (!cohort.includes(u)) cohort.push(u);
+    const all = E.groupStats(results, cohort, d.master, st.P);
+    // groups
+    const groups = [];
+    if (st.groupBy !== 'none') {
+      const map = new Map();
+      for (const u of cohort) { const g = groupKeyOf(u); if (!map.has(g)) map.set(g, []); map.get(g).push(u); }
+      for (const [g, list] of [...map.entries()].sort((a, b) => natCmp(a[0], b[0]))) {
+        if (S.groupSel && S.groupSel[g] === false) continue;
+        const gs = E.groupStats(results, list, d.master, st.P);
+        if (gs.nQual >= st.gmin) groups.push({ name: g, users: list, stats: gs });
+      }
+    }
+    const table = E.studentTable(results, d.master, d.order);
+    const groupOfUser = new Map(); for (const u of cohort) groupOfUser.set(u, st.groupBy === 'none' ? '' : groupKeyOf(u));
+    for (const r of table.main) { r['Grup'] = groupOfUser.get(r.Username) || (d.master ? groupKeyOfSafe(r.Username) : ''); }
+    S.result = { st, results, cohort, all, groups, table, groupOfUser, usage: usageStats(results, cohort, d), qual: readQual() };
+    busy(true, 'Drawing charts…'); await tick();
+    await document.fonts.ready;
+    await buildSlides();
+    renderReport();
+    go(4);
+  } catch (e) { console.error(e); showError('Generation failed: ' + e.message); }
+  finally { busy(false); }
+}
+function groupKeyOfSafe(u) { try { return val('g_by') === 'none' ? '' : groupKeyOf(u); } catch (e) { return ''; } }
+$('#genBtn').onclick = generate;
+
+function usageStats(results, cohort, d) {
+  const M = d.master;
+  const recs = M ? d.order.map((u) => ({ u, ...M.get(u), finished: Number(M.get(u).finished) || 0, dur: Number(M.get(u).duration) || 0 }))
+    : cohort.map((u) => { const r = results.get(u); return { u, name: '', finished: r.sessions, units: r.distinctUnits, dur: NaN }; });
+  const active = recs.filter((r) => r.finished > 0);
+  const units = active.map((r) => r.units);
+  const meanU = E.mean(units);
+  const avgWeeks = E.mean(cohort.map((u) => results.get(u)).filter((r) => r && r.days > 0).map((r) => r.days / 7));
+  const totalHours = active.reduce((s, r) => s + (isFinite(r.dur) ? r.dur : 0), 0);
+  const hasDur = active.some((r) => isFinite(r.dur) && r.dur > 0);
+  // monthly
+  let monthly = null, monthlyEstimated = false;
+  if (d.monthly && d.monthly.length) {
+    monthly = d.monthly.map((m) => ({ y: +m.year, m: +m.month, sessions: +m.sessions || 0, students: m.students != null ? +m.students : null })).filter((m) => m.y && m.m).sort((a, b) => a.y - b.y || a.m - b.m);
+  } else {
+    monthlyEstimated = true; const agg = new Map();
+    for (const u of cohort) {
+      const r = results.get(u); const sc = r.clock.scale; const seenM = new Set();
+      for (const day of r.clock ? activeDaysOf(u) : []) {
+        const dt = new Date(day * E.DAY); const k = dt.getUTCFullYear() * 100 + dt.getUTCMonth() + 1;
+        const a = agg.get(k) || { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, sessions: 0, students: 0 };
+        a.sessions += sc; if (!seenM.has(k)) { a.students++; seenM.add(k); } agg.set(k, a);
+      }
+    }
+    monthly = [...agg.values()].sort((a, b) => a.y - b.y || a.m - b.m).map((m) => ({ ...m, sessions: Math.round(m.sessions) }));
+  }
+  const by = (k, dir) => [...active].sort((a, b) => dir * (a[k] - b[k]))[0];
+  return {
+    nActive: active.length, nAll: recs.length, totalHours: hasDur ? totalHours : NaN, hoursPer: hasDur ? totalHours / active.length : NaN,
+    totalUnits: units.reduce((s, v) => s + v, 0), unitsPer: meanU, medianU: E.median(units),
+    below: units.filter((v) => v < meanU).length, above: units.filter((v) => v >= meanU).length, units,
+    pct15: active.length ? active.filter((r) => r.finished > 15).length / active.length * 100 : NaN,
+    avgWeeks, unitsPerWeek: meanU / avgWeeks, minPerWeek: hasDur ? (totalHours / active.length) * 60 / avgWeeks : NaN,
+    monthly, monthlyEstimated,
+    mostSess: by('finished', -1), leastSess: by('finished', 1), mostUnits: by('units', -1), leastUnits: by('units', 1),
+  };
+}
+const _activeCache = new Map();
+function activeDaysOf(u) {
+  if (!_activeCache.size) {
+    for (const r of S.data.units) {
+      const k = String(r.username ?? '').trim(); const ms = E.toMs(r.datetime); if (!k || isNaN(ms)) continue;
+      if (!_activeCache.has(k)) _activeCache.set(k, new Set()); _activeCache.get(k).add(E.dayOf(ms));
+    }
+  }
+  return [...(_activeCache.get(u) || [])];
+}
+
+/* ================================================================ CHARTS */
+Chart.defaults.font.family = "'Open Sans', sans-serif";
+Chart.defaults.color = '#555555';
+const whiteBg = { id: 'whiteBg', beforeDraw: (c) => { const x = c.ctx; x.save(); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.restore(); } };
+const barLabels = { id: 'barLabels', afterDatasetsDraw: (c, a, o) => {
+  if (!o || !o.on) return; const x = c.ctx; x.save(); x.font = `600 ${o.size || 22}px 'Open Sans'`; x.fillStyle = '#1A3A6B'; x.textAlign = 'center';
+  c.getDatasetMeta(0).data.forEach((b, i) => { const v = c.data.datasets[0].data[i]; if (v) x.fillText(fmt(v), b.x, b.y - 8); }); x.restore(); } };
+function renderChart(cfg, wIn, hIn, transparent) {
+  const px = 150, cw = Math.round(wIn * px), ch = Math.round(hIn * px);
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+  $('#chartStage').appendChild(cv);
+  cfg.options = Object.assign({ responsive: false, animation: false, devicePixelRatio: 1, maintainAspectRatio: false }, cfg.options || {});
+  cfg.plugins = [...(transparent ? [] : [whiteBg]), barLabels, ...(cfg.plugins || [])];
+  const chart = new Chart(cv.getContext('2d'), cfg);
+  const url = cv.toDataURL('image/png');
+  chart.destroy(); cv.remove();
+  return url;
+}
+const F = (n) => ({ size: n, family: "'Open Sans', sans-serif" });
+function levelAxis(yMax, fs = 20) {
+  return { min: 0, max: yMax + 1, ticks: { stepSize: 1, font: F(fs), callback: (v) => (v >= 1 && v <= yMax && Number.isInteger(v)) ? `${v}  ${E.SETARA[v] || ''}` : '' },
+    grid: { color: 'rgba(203,213,225,.7)' }, border: { color: '#CBD5E1' } };
+}
+function progressionChartImg(users, scope, highlight, wIn, hIn, yMax) {
+  const R = S.result; const pc = E.progressionChart(R.results, users, scope);
+  if (!pc) return null;
+  const xCut = highlight && R.results.get(highlight) ? Math.max(pc.xCut, R.results.get(highlight).clock.total) : pc.xCut;
+  const labels = Array.from({ length: xCut }, (_, i) => i + 1);
+  const slice = (a) => Array.from(a.slice(0, xCut), (v) => (isNaN(v) ? null : v));
+  const ds = [];
+  let keys = [...pc.series.keys()].filter((u) => u !== highlight);
+  if (keys.length > 350) { const step = keys.length / 350; keys = Array.from({ length: 350 }, (_, i) => keys[Math.floor(i * step)]); }
+  for (const u of keys) ds.push({ data: slice(pc.series.get(u)), borderColor: highlight ? 'rgba(138,155,176,.18)' : 'rgba(138,155,176,.25)', borderWidth: 1.4, pointRadius: 0, stepped: true, spanGaps: false, order: 3 });
+  const avg = slice(pc.avg);
+  if (highlight && pc.series.has(highlight)) {
+    ds.push({ label: 'Rata-rata', data: avg, borderColor: '#1A3A6B', borderWidth: 5, borderDash: [14, 8], pointRadius: 0, stepped: true, order: 2 });
+    ds.push({ label: displayName(highlight), data: slice(pc.series.get(highlight)), borderColor: '#F97316', borderWidth: 7, pointRadius: 0, stepped: true, order: 1 });
+  } else ds.push({ label: 'Rata-rata Progres', data: avg, borderColor: '#1A3A6B', borderWidth: 7, pointRadius: 0, stepped: true, order: 1 });
+  return renderChart({ type: 'line', data: { labels, datasets: ds }, options: {
+    plugins: { legend: { display: true, labels: { filter: (i) => !!i.text, font: F(22), color: '#1A3A6B', boxWidth: 40 }, align: 'start' }, tooltip: { enabled: false } },
+    scales: { y: levelAxis(yMax), x: { title: { display: true, text: 'Sesi ke-n (estimasi dari finished_sessions)', font: F(20) }, ticks: { maxTicksLimit: 12, font: F(20) }, grid: { color: 'rgba(203,213,225,.35)' }, border: { color: '#CBD5E1' } } } } }, wIn, hIn);
+}
+function monthlyChartImg(monthly, wIn, hIn) {
+  return renderChart({ type: 'bar', data: { labels: monthly.map((m) => `${BLN[m.m - 1]} ${String(m.y).slice(2)}`), datasets: [{ data: monthly.map((m) => m.sessions), backgroundColor: '#1A3A6B', borderRadius: 6, maxBarThickness: 90 }] },
+    options: { plugins: { legend: { display: false }, tooltip: { enabled: false }, barLabels: { on: true, size: 22 } }, layout: { padding: { top: 40 } },
+      scales: { y: { beginAtZero: true, ticks: { font: F(20) }, grid: { color: 'rgba(203,213,225,.6)' }, border: { display: false } }, x: { ticks: { font: F(20) }, grid: { display: false } } } } }, wIn, hIn);
+}
+function histChartImg(units, meanU, wIn, hIn) {
+  const max = Math.max(1, ...units); const raw = max / 12; const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200];
+  const bw = steps.find((s) => s >= raw) || 250; const nb = Math.floor(max / bw) + 1;
+  const counts = new Array(nb).fill(0); units.forEach((v) => counts[Math.floor(v / bw)]++);
+  const mb = Math.floor(meanU / bw);
+  return renderChart({ type: 'bar', data: { labels: counts.map((_, i) => `${i * bw}–${(i + 1) * bw - 1}`), datasets: [{ data: counts, backgroundColor: counts.map((_, i) => (i === mb ? '#F97316' : '#1A3A6B')), borderRadius: 4, barPercentage: 0.92, categoryPercentage: 0.95 }] },
+    options: { plugins: { legend: { display: false }, tooltip: { enabled: false }, barLabels: { on: true, size: 18 } }, layout: { padding: { top: 36 } },
+      scales: { y: { beginAtZero: true, title: { display: true, text: `Jumlah ${settings().noun}`, font: F(20) }, ticks: { font: F(18), precision: 0 }, grid: { color: 'rgba(203,213,225,.6)' }, border: { display: false } },
+        x: { title: { display: true, text: 'Unit materi dikuasai (oranye = kelompok rata-rata)', font: F(20) }, ticks: { font: F(17), maxRotation: 45 }, grid: { display: false } } } } }, wIn, hIn);
+}
+
+/* ================================================================ NARRATIVE */
+function describeLevel(v) {
+  if (!isFinite(v)) return '–';
+  const L = Math.floor(v), f = v - L;
+  if (f < 0.15) return `setara ${lvlName(L)}`;
+  if (f < 0.5) return `sedikit di atas level ${lvlName(L)}`;
+  if (f < 0.85) return `di atas ${lvlName(L)} dan menuju ${lvlName(L + 1)}`;
+  return `hampir setara ${lvlName(L + 1)}`;
+}
+function displayName(u) { const m = S.data.master && S.data.master.get(u); return (m && m.name) ? m.name : u; }
+function groupSpeed(gs) { const months = gs.avgDays / 30.44; return months > 0 ? gs.avgDiffRaw * 12 / months : NaN; }
+function personSpeed(x) { const months = x.days / 30.44; return months > 0 ? x.diff * 12 / months : NaN; }
+function durStr(days, st) { return st.phrase === 'speed' && days >= 45 ? `${fmt(days / 30.44)} bulan` : `${fmt(days)} hari`; }
+
+/* ================================================================ SLIDE DSL */
+const T = (x, y, w, h, text, o = {}) => ({ t: 'text', x, y, w, h, text: typeof text === 'string' ? text : null, runs: Array.isArray(text) ? text : null,
+  size: 14, color: C.ink, font: 'Open Sans', align: 'left', valign: 'top', ...o });
+const R_ = (x, y, w, h, fill, o = {}) => ({ t: 'rect', x, y, w, h, fill, ...o });
+const IMG = (x, y, w, h, data) => ({ t: 'img', x, y, w, h, data });
+const TBL = (x, y, w, rows, colW, o = {}) => ({ t: 'table', x, y, w, rows, colW, size: 11, ...o });
+
+function chrome(els, crumbs, page) {
+  const st = S.result.st;
+  els.unshift(R_(0.5, 0.72, 0.7, 0.06, C.orange));
+  els.unshift(T(0.5, 0.28, 10, 0.35, ['Smartick Indonesia', ...crumbs].join('   |   '), { size: 10, color: C.grey, font: 'Raleway', bold: true }));
+  els.push(T(0.5, 7.0, 8.5, 0.3, `Laporan ${st.type} Penggunaan Smartick di Sekolah${st.conf ? ' • Dokumen Konfidensial' : ''}`, { size: 9, color: C.grey }));
+  els.push(T(9.0, 7.0, 3.3, 0.3, st.month, { size: 9, color: C.grey, align: 'right' }));
+  els.push(T(12.35, 6.98, 0.5, 0.32, String(page), { size: 10, color: C.blue, bold: true, font: 'Raleway', align: 'right' }));
+  return els;
+}
+const title = (t, sub) => [T(0.5, 0.88, 12.3, 0.62, t, { size: 26, bold: true, color: C.blue, font: 'Raleway' }), ...(sub ? [T(0.5, 1.46, 12.3, 0.36, sub, { size: 13, color: C.muted })] : [])];
+function card(x, y, w, h, o = {}) { return R_(x, y, w, h, o.fill || C.soft, { radius: 0.12, ...o }); }
+
+async function buildSlides() {
+  const R = S.result, st = R.st, U = R.usage, A = R.all, Q = R.qual, N = st.noun, NC = cap(N);
+  const slides = []; let page = 1;
+  const add = (els, opts = {}) => { slides.push({ els, ...opts }); page++; };
+  const yMax = Math.max(4, ...[...R.results.values()].filter((r) => r.overall).map((r) => r.overall.end));
+  const speedOf = (gs) => groupSpeed(gs);
+
+  // 1 cover
+  add([R_(0, 0, W, H, C.blue), R_(9.4, -1.6, 6.2, 6.2, C.orange, { shape: 'ellipse', alpha: 0.18 }), R_(10.6, 4.6, 4, 4, 'FFFFFF', { shape: 'ellipse', alpha: 0.06 }),
+    R_(0.8, 1.75, 0.9, 0.08, C.orange),
+    T(0.8, 1.95, 9, 0.45, st.year ? `Tahun Ajaran ${st.year}` : 'Smartick Indonesia', { size: 16, color: C.orange, bold: true, font: 'Raleway' }),
+    T(0.8, 2.45, 10.5, 1.0, 'Penggunaan Smartick di Sekolah', { size: 40, color: 'FFFFFF', bold: true, font: 'Raleway' }),
+    T(0.8, 3.45, 10.5, 0.8, st.school, { size: 28, color: 'FFFFFF', font: 'Raleway' }),
+    T(0.8, 4.35, 8, 0.5, `Laporan ${st.type}`, { size: 20, color: 'C7D2E3', font: 'Raleway' }),
+    T(0.8, 6.65, 8, 0.4, `Disusun oleh Tim Smartick Indonesia${st.conf ? ' • Dokumen Konfidensial' : ''}`, { size: 12, color: 'C7D2E3' }),
+    T(8.8, 6.65, 3.8, 0.4, st.month, { size: 12, color: 'C7D2E3', align: 'right' })], { cover: true });
+
+  // qualitative opening
+  if (Q) {
+    const toc = [['01', 'Sorotan & Testimoni', 'Cerita dan suara dari sekolah'], ['02', 'Statistik Penggunaan', `Jumlah ${N}, guru, jam belajar, dan progres belajar`],
+      ['03', 'Analisis Pembelajaran', 'Faktor kunci, pengalaman guru, dan dampak'], ['04', 'Kesimpulan & Rekomendasi', 'Rekomendasi dan langkah ke depan']];
+    const els = [...title('Struktur Laporan')];
+    toc.forEach(([n, t, d], i) => { const x = 0.5 + (i % 2) * 6.25, y = 2.0 + Math.floor(i / 2) * 2.3;
+      els.push(card(x, y, 5.95, 2.0), T(x + 0.35, y + 0.3, 1.4, 1.0, n, { size: 44, bold: true, color: C.orange, font: 'Raleway' }),
+        T(x + 1.8, y + 0.42, 3.9, 0.5, t, { size: 20, bold: true, color: C.blue, font: 'Raleway' }), T(x + 1.8, y + 0.98, 3.9, 0.8, d, { size: 13, color: C.muted })); });
+    add(chrome(els, ['Daftar Isi'], page));
+    if (Q.kegiatan || Q.quote) {
+      const els2 = [...title('Sorotan & Testimoni')];
+      if (Q.kegiatan) els2.push(card(0.5, 2.0, 5.6, 4.6), T(0.8, 2.25, 5, 0.45, 'Bentuk Kegiatan', { size: 18, bold: true, color: C.blue, font: 'Raleway' }), T(0.8, 2.8, 5.0, 3.6, Q.kegiatan, { size: 15 }));
+      if (Q.quote) { const x = Q.kegiatan ? 6.4 : 0.5, w = Q.kegiatan ? 6.43 : 12.33;
+        els2.push(R_(x, 2.0, w, 4.6, C.blue, { radius: 0.12 }), T(x + 0.35, 2.05, 1, 1, '“', { size: 72, color: C.orange, bold: true, font: 'Raleway' }),
+          T(x + 0.45, 2.95, w - 0.9, 2.7, Q.quote, { size: 17, color: 'FFFFFF', italic: true }), T(x + 0.45, 5.85, w - 0.9, 0.45, Q.quoteBy ? '— ' + Q.quoteBy : '', { size: 13, color: C.orange, bold: true })); }
+      add(chrome(els2, ['Sorotan & Testimoni'], page));
+    }
+    if (Q.timeline.length) {
+      const ev = Q.timeline.slice(0, 9); const n = ev.length; const x0 = 1.0, x1 = 12.3; const els3 = [...title('Rangkuman Lini Masa Kolaborasi')];
+      els3.push(R_(x0, 4.12, x1 - x0, 0.06, C.light));
+      ev.forEach((e, i) => { const cx = n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1); const up = i % 2 === 0;
+        els3.push(R_(cx - 0.16, 3.99, 0.32, 0.32, i === n - 1 ? C.orange : C.blue, { shape: 'ellipse' }));
+        const bx = Math.min(Math.max(cx - 0.85, 0.4), W - 2.1);
+        els3.push(T(bx, up ? 2.45 : 4.55, 1.7, 0.5, e.title, { size: 12, bold: true, color: C.blue, align: 'center', valign: up ? 'bottom' : 'top' }),
+          T(bx, up ? 2.95 : 5.05, 1.7, 0.9, e.text, { size: 11, color: C.ink, align: 'center', valign: up ? 'top' : 'top' })); });
+      add(chrome(els3, ['Sorotan & Testimoni'], page));
+    }
+  }
+
+  // statistik
+  {
+    const els = [T(8.3, 0.85, 4.5, 0.3, st.cutoff ? `cutoff data: ${st.cutoff}` : '', { size: 10, color: C.grey, align: 'right', italic: true })];
+    const groupsTxt = R.groups.length ? `dari ${R.groups.length} ${val('g_prefix') || 'grup'}` : '';
+    els.push(card(0.5, 1.35, 4.0, 2.55, { fill: C.blue }), T(0.8, 1.5, 3.4, 0.35, N.toUpperCase(), { size: 11, bold: true, color: C.orange, font: 'Raleway' }),
+      T(0.8, 1.85, 3.4, 1.05, fmt(U.nActive), { size: 54, bold: true, color: 'FFFFFF', font: 'Raleway' }),
+      T(0.8, 2.9, 3.4, 0.4, `${NC} Aktif`, { size: 16, bold: true, color: 'FFFFFF', font: 'Raleway' }),
+      T(0.8, 3.3, 3.4, 0.5, `terdaftar & menggunakan Smartick${groupsTxt ? '\n' + groupsTxt : ''}`, { size: 11, color: 'C7D2E3' }));
+    if (st.teachers) els.push(card(0.5, 4.1, 4.0, 2.55, { fill: C.osoft }), T(0.8, 4.25, 3.4, 0.35, st.teacherLabel.toLowerCase().includes('mentor') ? 'MENTOR' : 'GURU', { size: 11, bold: true, color: C.orange, font: 'Raleway' }),
+      T(0.8, 4.6, 3.4, 1.05, fmt(+st.teachers), { size: 54, bold: true, color: C.blue, font: 'Raleway' }),
+      T(0.8, 5.65, 3.4, 0.4, st.teacherLabel, { size: 16, bold: true, color: C.blue, font: 'Raleway' }),
+      T(0.8, 6.05, 3.4, 0.5, 'mendampingi & memantau progres', { size: 11, color: C.muted }));
+    const big = (y, num, lbl, txt) => [card(4.8, y, 8.0, 2.55), T(5.1, y + 0.25, 2.6, 1.0, num, { size: 44, bold: true, color: C.orange, font: 'Raleway' }),
+      T(5.1, y + 1.3, 2.6, 0.8, lbl, { size: 15, bold: true, color: C.blue, font: 'Raleway' }), T(7.9, y + 0.3, 4.6, 2.0, txt, { size: 13, valign: 'middle' })];
+    els.push(...big(1.35, fmt1(U.unitsPer), `Unit Materi\nper ${NC}`, `Secara rata-rata ${N} ${st.short} telah menyelesaikan ~${fmt(U.unitsPer)} unit materi. Setara dengan sekitar ${rangeStr(U.unitsPerWeek)} unit materi per minggunya.\n\nTotal: ${fmt(U.totalUnits)} unit materi.`));
+    if (isFinite(U.hoursPer)) els.push(...big(4.1, fmt2(U.hoursPer), `Jam per ${NC}`, `Secara rata-rata ${N} ${st.short} belajar matematika selama ${fmt2(U.hoursPer)} jam menggunakan Smartick Indonesia. Setara dengan sekitar ${fmt(U.minPerWeek)} menit sesi Smartick per minggunya.\n\nTotal: ${fmt(U.totalHours)} jam belajar.`));
+    else els.push(...big(4.1, fmt1(A.avgSessionsPer), `Sesi per minggu`, `Secara rata-rata ${N} ${st.short} mengerjakan ${rangeStr(A.avgSessionsPer)} sesi Smartick per minggu.`));
+    add(chrome(els, ['Statistik Penggunaan'], page));
+  }
+
+  // monthly
+  if (U.monthly && U.monthly.length) {
+    const m = U.monthly; const rng = `${BULAN[m[0].m - 1]} ${m[0].y} – ${BULAN[m[m.length - 1].m - 1]} ${m[m.length - 1].y}`;
+    const perStudent = m.filter((x) => x.students).map((x) => x.sessions / x.students);
+    const peak = [...m].sort((a, b) => b.sessions - a.sessions)[0];
+    let txt = perStudent.length ? `Sejauh ini, rata-rata per ${N} mengerjakan ${rangeStr(E.median(perStudent))} sesi Smartick per bulan. ` : '';
+    txt += `Penggunaan tertinggi terjadi pada ${BULAN[peak.m - 1]} ${peak.y} dengan ${fmt(peak.sessions)} sesi.`;
+    const last = m[m.length - 1]; if (m.length > 2 && last.sessions < 0.7 * peak.sessions) txt += `\n\nPada bulan-bulan terakhir terjadi penurunan penggunaan. Perlu imbauan lebih agar ${N} tetap rutin mengerjakan sesi Smartick.`;
+    else if (A.avgSessionsPer >= 2) txt += `\n\nPenggunaan cukup konsisten: rata-rata ${N} mengerjakan ${rangeStr(A.avgSessionsPer)} sesi per minggu.`;
+    if (U.monthlyEstimated) txt += '\n\n*Estimasi dari hari aktif × finished_sessions.';
+    add(chrome([...title(`Sesi Belajar per Bulan (${rng})`, `Tren aktivitas ${N} sepanjang program belajar`),
+      IMG(0.5, 2.0, 8.4, 4.75, monthlyChartImg(m, 8.4, 4.75)), card(9.15, 2.0, 3.68, 4.75, { fill: C.blue }), T(9.4, 2.25, 3.2, 4.3, txt, { size: 14, color: 'FFFFFF' })],
+      ['Statistik Penggunaan', 'Tren Bulanan'], page));
+  }
+
+  // distribution
+  {
+    const rows = [[`Rata-rata unit dikuasai per ${N}`, `${fmt(U.unitsPer)} unit`], [`${NC} di bawah rata-rata`, `${fmt(U.below)} ${N}`], [`${NC} di atas rata-rata`, `${fmt(U.above)} ${N}`], [`Median unit per ${N}`, `${fmt(U.medianU)} unit`]];
+    const els = [...title('Distribusi Penggunaan Smartick', `Sebaran penguasaan unit materi di antara seluruh ${N} aktif`), IMG(0.5, 2.0, 8.4, 4.75, histChartImg(U.units, U.unitsPer, 8.4, 4.75)),
+      card(9.15, 2.0, 3.68, 3.05), T(9.4, 2.15, 3.2, 0.4, 'Ringkasan Statistik', { size: 15, bold: true, color: C.blue, font: 'Raleway' })];
+    rows.forEach(([l, v], i) => els.push(T(9.4, 2.6 + i * 0.6, 3.2, 0.3, l, { size: 11, color: C.muted }), T(9.4, 2.86 + i * 0.6, 3.2, 0.32, v, { size: 15, bold: true, color: C.blue, font: 'Raleway' })));
+    els.push(T(9.15, 5.25, 3.68, 1.5, isFinite(U.pct15) ? `${fmt(U.pct15)}% ${N} ${st.short} sudah mengerjakan lebih dari 15 sesi Smartick sepanjang program.` : '', { size: 14, bold: true, color: C.orange, font: 'Raleway' }));
+    add(chrome(els, ['Statistik Penggunaan', 'Distribusi Penggunaan'], page));
+  }
+
+  // profiles
+  {
+    const who = (u) => [displayName(u), R.groupOfUser.get(u) || ''].filter(Boolean);
+    const P = [];
+    if (A.bot) P.push(['Perlu Perhatian*', A.bot.user, `Sudah ${fmt(A.bot.sessions)} sesi (${fmt(A.bot.days)} hari) dan belum ada kenaikan level`, C.red]);
+    if (U.mostSess) P.push(['Sesi Terbanyak', U.mostSess.u, `Total ${fmt(U.mostSess.finished)} sesi selesai`, C.blue]);
+    if (U.leastSess) P.push(['Sesi Paling Sedikit*', U.leastSess.u, `Baru menyelesaikan ${fmt(U.leastSess.finished)} sesi Smartick`, C.red]);
+    if (U.mostUnits) P.push(['Penguasaan Terbaik', U.mostUnits.u, `Terdata sudah menguasai total ${fmt(U.mostUnits.units)} unit`, C.blue]);
+    if (U.leastUnits) P.push(['Penguasaan Tersedikit*', U.leastUnits.u, U.leastUnits.units ? `Baru menguasai ${fmt(U.leastUnits.units)} unit materi` : 'Belum menguasai unit materi', C.red]);
+    if (A.top) P.push(['Progres Tercepat', A.top.user, `Naik ${A.top.diff} level dalam ${fmt(A.top.daysToEnd)} hari (${fmt(A.top.sessions)} sesi, ${fmt(A.top.units)} unit)`, C.orange]);
+    const els = [...title(`Beberapa Profil ${NC}`, 'Profil progres individual berdasarkan data sesi dan unit yang diselesaikan')];
+    P.forEach(([lbl, u, d, col], i) => { const x = 0.5 + (i % 3) * 4.15, y = 2.0 + Math.floor(i / 3) * 2.3; const [nm, g] = who(u);
+      els.push(card(x, y, 3.95, 2.1), R_(x, y, 0.08, 2.1, col), T(x + 0.3, y + 0.18, 3.5, 0.35, lbl, { size: 12, bold: true, color: col, font: 'Raleway' }),
+        T(x + 0.3, y + 0.55, 3.5, 0.45, nm, { size: 16, bold: true, color: C.blue, font: 'Raleway' }), T(x + 0.3, y + 0.98, 3.5, 0.3, g || '', { size: 11, color: C.muted }),
+        T(x + 0.3, y + 1.3, 3.5, 0.7, d, { size: 12 })); });
+    els.push(T(0.5, 6.62, 12.3, 0.32, '*Perlu perhatian, penguasaan tersedikit, dan sesi paling sedikit merupakan sinyal kebutuhan untuk penyesuaian pendampingan dari sekolah.', { size: 10, italic: true, color: C.muted }));
+    add(chrome(els, ['Statistik Penggunaan', `Profil ${NC}`], page));
+  }
+
+  // istilah
+  {
+    const cols = [['Tingkatan Belajar', 'Sistem belajar Smartick disusun dalam level bertingkat, mulai dari setara Prasekolah hingga setara SMP kelas 2.\n\nSetiap anak memiliki level belajar aktif yang mencerminkan posisi kemampuan matematikanya saat ini.\n\nPeningkatan level diukur dari waktu ke waktu untuk melihat perkembangan kemampuan anak dibandingkan dengan ekspektasi kurikulum (1 level = 1 tahun).'],
+      ['Penguasaan Materi', 'Setiap soal di Smartick dikelompokkan ke dalam unit-unit materi. Satu unit materi terdiri dari serangkaian soal latihan dan diakhiri dengan asesmen sumatif.\n\nSebuah unit dinyatakan dikuasai (overcome) apabila anak berhasil menjawab soal asesmen sumatif unit tersebut dengan benar. Total unit yang dikuasai menjadi ukuran kedalaman dan keluasan pengetahuan anak.'],
+      ['Sesi Harian', 'Satu sesi harian Smartick berlangsung sekitar 15 menit dan terdiri dari beberapa soal yang disesuaikan otomatis dengan kemampuan anak saat itu.\n\nSemakin banyak sesi yang dilakukan, semakin besar peluang anak menguasai lebih banyak unit, dan pada akhirnya meningkatkan tingkatan belajarnya.']];
+    const els = [...title('Istilah-istilah yang Digunakan')];
+    cols.forEach(([t, d], i) => { const x = 0.5 + i * 4.15; els.push(card(x, 1.85, 3.95, 4.95), R_(x, 1.85, 3.95, 0.08, i === 0 ? C.orange : C.blue),
+      T(x + 0.3, 2.1, 3.4, 0.45, t, { size: 18, bold: true, color: C.blue, font: 'Raleway' }), T(x + 0.3, 2.65, 3.4, 4.0, d, { size: 12.5 })); });
+    add(chrome(els, ['Analisis Pembelajaran'], page));
+  }
+
+  // pengukuran
+  {
+    const steps = ['Setiap soal di Smartick dikelompokkan ke dalam unit materi yang disusun ke dalam level yang bertingkat.',
+      'Anak dianggap sudah menguasai suatu unit ketika sudah bisa mengerjakan soal asesmen sumatif di unit tersebut dengan benar.',
+      `Anak dianggap sudah memasuki kompetensi yang setara pada suatu level jika sudah menguasai minimal ${st.P.minUnits} unit berbeda pada level tersebut di minimal ${st.P.minSections} section (topik) yang berbeda.`,
+      'Level awal diambil dari tes penempatan (TEST_ENTRADA) di awal program. Progres peningkatan level kemudian dilacak sesi demi sesi selama program.'];
+    const els = [...title('Pengukuran Progres Belajar')];
+    steps.forEach((t, i) => { const x = 0.5 + (i % 2) * 3.55, y = 1.85 + Math.floor(i / 2) * 2.5;
+      els.push(card(x, y, 3.35, 2.3), T(x + 0.25, y + 0.15, 2.9, 0.35, `Langkah ${i + 1}`, { size: 13, bold: true, color: C.orange, font: 'Raleway' }), T(x + 0.25, y + 0.55, 2.9, 1.7, t, { size: 11.5 })); });
+    const sp = speedOf(A);
+    const head = st.phrase === 'speed' && isFinite(sp)
+      ? [{ text: `Kompetensi matematika ${N} ${st.short} secara rata-rata meningkat ` }, { text: `${fmt2(sp)}x lebih cepat`, color: C.orange }, { text: ' dibandingkan biasanya.' }]
+      : [{ text: `Kompetensi matematika ${N} ${st.short} secara rata-rata meningkat setara ` }, { text: `${fmt1(A.avgDiff)} level`, color: C.orange }, { text: ` dalam waktu ~${fmt(A.avgDays)} hari.` }];
+    const sub = st.phrase === 'speed' && isFinite(sp) ? `Artinya, unit materi di level yang normalnya baru dipelajari dalam ${fmt1(A.avgDiffRaw * 12)} bulan, secara rata-rata berhasil dikuasai dalam ${fmt(A.avgDays / 30.44)} bulan saja.` : '1 level ≈ 1 tahun ajaran di kurikulum sekolah.';
+    els.push(R_(7.85, 1.85, 4.98, 4.8, C.blue, { radius: 0.12 }), T(8.15, 2.05, 4.4, 1.9, head, { size: 20, bold: true, color: 'FFFFFF', font: 'Raleway' }),
+      T(8.15, 3.95, 4.4, 1.0, sub, { size: 12, color: 'C7D2E3' }),
+      T(8.15, 5.0, 4.4, 1.5, [{ text: `${fmt(A.pctImp)}%`, size: 30, color: C.orange }, { text: ` (${fmt(A.imp.length)} dari ${fmt(A.nQual)}) ${N} ${st.short} berhasil mengalami peningkatan kompetensi matematika.`, size: 12, color: 'FFFFFF' }], { bold: true, font: 'Raleway' }));
+    add(chrome(els, ['Analisis Pembelajaran', 'Langkah-langkah pengukuran'], page));
+  }
+
+  // per group main slides (or whole cohort)
+  const gList = R.groups.length ? R.groups : [{ name: st.short, users: R.cohort, stats: A, whole: true }];
+  const gCharts = new Map();
+  for (const g of gList) {
+    busy(true, `Drawing charts: ${g.name}…`); await tick();
+    const gs = g.stats; const best = S.bestPick[g.name] && gs.se.find((x) => x.user === S.bestPick[g.name]) || gs.top;
+    g.best = best;
+    const avgImg = progressionChartImg(g.users, 'Overall', null, 6.4, 4.35, yMax);
+    const bestImg = best ? progressionChartImg(g.users, 'Overall', best.user, 8.4, 4.75, yMax) : null;
+    const avgBig = progressionChartImg(g.users, 'Overall', null, 8.4, 4.75, yMax);
+    gCharts.set(g.name, { avgBig, bestImg });
+    const sp = groupSpeed(gs);
+    const head = st.phrase === 'speed' && isFinite(sp)
+      ? [{ text: `Secara rata-rata ${N} ${g.name} mengalami peningkatan kemampuan Matematika ` }, { text: `${fmt1(sp)}x lebih cepat`, color: C.orange }, { text: ' dibandingkan pembelajaran tanpa Smartick Indonesia.' }]
+      : [{ text: `Secara rata-rata ${N} ${g.name} mengalami peningkatan kemampuan Matematika setara ` }, { text: `${fmt1(gs.avgDiff)} tahun belajar`, color: C.orange }, { text: ` dalam ~${fmt(gs.avgDays)} hari penggunaan Smartick Indonesia.` }];
+    const els = [...title(`Progres ${g.name} bersama Smartick Indonesia`), T(0.5, 1.5, 6.4, 1.0, head, { size: 14, bold: true, color: C.blue, font: 'Raleway' })];
+    if (avgImg) els.push(T(0.5, 2.45, 6.4, 0.3, `Rata-rata Progres ${NC}: progres belajar di antara seluruh ${N} (n=${gs.nQual})`, { size: 10, color: C.muted }), IMG(0.5, 2.75, 6.4, 4.0, avgImg));
+    const col = (x, w, head2, fill, txtCol, sPer, uPer, diff, days, extra) => [R_(x, 2.4, w, 4.2, fill, { radius: 0.12 }), T(x + 0.2, 2.48, w - 0.4, 0.55, head2, { size: 11.5, bold: true, color: txtCol === 'FFFFFF' ? C.orange : C.blue, font: 'Raleway' }),
+      T(x + 0.2, 3.05, w - 0.4, 0.9, [{ text: 'Mengerjakan rata-rata\n', size: 9.5 }, { text: `${sPer} sesi`, size: 19, bold: true }, { text: '\nsetiap minggunya', size: 9.5 }], { color: txtCol }),
+      T(x + 0.2, 3.95, w - 0.4, 0.9, [{ text: 'Menguasai rata-rata\n', size: 9.5 }, { text: `${uPer} unit`, size: 19, bold: true }, { text: '\nmateri setiap minggunya', size: 9.5 }], { color: txtCol }),
+      T(x + 0.2, 4.85, w - 0.4, 1.15, [{ text: 'Meningkat\n', size: 9.5 }, { text: `+${diff} level`, size: 19, bold: true }, { text: `\ndalam ${days} penggunaan Smartick.`, size: 9.5 }], { color: txtCol }),
+      T(x + 0.2, 6.02, w - 0.4, 0.5, extra || '', { size: 9, color: txtCol, italic: true })];
+    if (best) {
+      const bs = personSpeed(best);
+      els.push(...col(7.15, 2.75, `BEST CASE\n${displayName(best.user)}`, C.blue, 'FFFFFF', rangeStr(best.sessionsPer), rangeStr(best.unitsPer), best.diff, durStr(best.days, st),
+        st.phrase === 'speed' && isFinite(bs) ? `≈ ${fmt1(bs)}x lebih cepat · ${fmt(best.sessToEnd)} sesi` : `${fmt(best.sessToEnd)} sesi hingga level akhir`));
+    }
+    els.push(...col(10.05, 2.78, `RATA-RATA\n${g.name}`, C.soft, C.blue, rangeStr(gs.avgSessionsPer), rangeStr(gs.avgUnitsPer), fmt1(gs.avgDiff), durStr(gs.avgDays, st), `${fmt(gs.pctImp)}% ${N} naik level`));
+    els.push(T(7.15, 6.64, 5.7, 0.28, '*Data per anak terdapat pada halaman apendiks di akhir dokumen', { size: 9, italic: true, color: C.muted }));
+    add(chrome(els, ['Analisis Pembelajaran', `Progres ${g.name}`], page), { group: g.name });
+  }
+
+  // qualitative analysis
+  if (Q) {
+    if (Q.guru.length || Q.murid.length) {
+      const els = [...title(`Apa yang guru dan ${N} rasakan?`, 'Tema yang muncul dari wawancara dan survei kepada guru dan murid')];
+      const rowOf = (items, y, lbl, col) => { els.push(T(0.5, y, 12.3, 0.35, lbl, { size: 11, bold: true, color: col, font: 'Raleway' }));
+        const it = items.slice(0, 4); const w = (12.33 - 0.25 * (it.length - 1)) / Math.max(1, it.length);
+        it.forEach((x, i) => { const xx = 0.5 + i * (w + 0.25); els.push(card(xx, y + 0.4, w, 1.85), T(xx + 0.2, y + 0.52, w - 0.4, 0.45, x.title, { size: 14, bold: true, color: C.blue, font: 'Raleway' }), T(xx + 0.2, y + 0.98, w - 0.4, 1.2, x.text, { size: 11.5 })); }); };
+      if (Q.guru.length) rowOf(Q.guru, 1.95, 'P E R S P E K T I F   G U R U', C.orange);
+      if (Q.murid.length) rowOf(Q.murid, Q.guru.length ? 4.3 : 1.95, `P E R S P E K T I F   ${N.toUpperCase().split('').join(' ')}`, C.blue2);
+      add(chrome(els, ['Analisis Tematik'], page));
+    }
+    const dampak = [...Q.dampak];
+    if (!dampak.some((d) => /kognitif/i.test(d.title))) {
+      const sp = groupSpeed(A);
+      dampak.unshift({ title: 'Dampak Kognitif', text: st.phrase === 'speed' && isFinite(sp) ? `${NC} menunjukkan rata-rata peningkatan ${fmt1(sp)}x lebih cepat dalam ${fmt(A.avgDays / 30.44)} bulan penggunaan Smartick Indonesia. ${fmt(A.pctImp)}% ${N} naik level.` : `${NC} rata-rata naik ${fmt1(A.avgDiff)} level dalam ~${fmt(A.avgDays)} hari penggunaan Smartick Indonesia. ${fmt(A.pctImp)}% ${N} naik level.` });
+    }
+    {
+      const els = [...title(`Dampak yang dihasilkan selama ${st.type === 'Tahunan' ? 'satu tahun' : 'program'}`)];
+      dampak.slice(0, 4).forEach((d, i) => { const x = 0.5 + (i % 2) * 6.25, y = 1.9 + Math.floor(i / 2) * 2.45;
+        els.push(card(x, y, 5.95, 2.25), R_(x, y, 0.08, 2.25, i === 0 ? C.orange : C.blue), T(x + 0.35, y + 0.2, 5.3, 0.45, d.title, { size: 17, bold: true, color: C.blue, font: 'Raleway' }), T(x + 0.35, y + 0.7, 5.3, 1.45, d.text, { size: 12.5 })); });
+      add(chrome(els, ['Kesimpulan dan Dampak'], page));
+    }
+    if (Q.rekSekolah.length || Q.rekGuru.length) {
+      const els = [...title(`Rekomendasi Fokus Program`, 'Berdasarkan temuan dari data kuantitatif dan kualitatif')];
+      [['01', 'Untuk Sekolah', Q.rekSekolah], ['02', 'Untuk Guru', Q.rekGuru]].forEach(([n, t, items], i) => { const x = 0.5 + i * 6.25;
+        els.push(card(x, 1.95, 5.95, 4.75), T(x + 0.3, 2.1, 1.2, 0.8, n, { size: 34, bold: true, color: C.orange, font: 'Raleway' }), T(x + 1.4, 2.25, 4.3, 0.5, t, { size: 20, bold: true, color: C.blue, font: 'Raleway' }),
+          T(x + 0.35, 3.05, 5.3, 3.5, items.map((s) => '•  ' + s).join('\n\n'), { size: 13 })); });
+      add(chrome(els, ['Rekomendasi'], page));
+    }
+  }
+
+  // thank you
+  add([R_(0, 0, W, H, C.blue), R_(-1.5, 4.2, 5, 5, C.orange, { shape: 'ellipse', alpha: 0.2 }), T(0.8, 2.5, 11.7, 1.2, 'Terima Kasih', { size: 54, bold: true, color: 'FFFFFF', font: 'Raleway', align: 'center' }),
+    T(0.8, 3.8, 11.7, 0.9, '#MatematikaUntukSemua\n#SemuaAnakBisaMatematika', { size: 18, color: C.orange, bold: true, font: 'Raleway', align: 'center' })], { cover: true });
+
+  // appendix
+  for (const g of gList) {
+    const gs = g.stats; const ch = gCharts.get(g.name);
+    if (ch.avgBig) {
+      const els = [...title(`Rata-rata Lini Masa Progres Belajar ${NC}`, `Lini masa peningkatan progres belajar ${N} ${g.name}`), IMG(0.5, 2.0, 8.4, 4.75, ch.avgBig),
+        R_(9.15, 2.0, 3.68, 4.75, C.soft, { radius: 0.12 }), T(9.4, 2.1, 3.2, 0.35, 'Temuan', { size: 12, bold: true, color: C.orange, font: 'Raleway' }),
+        T(9.4, 2.45, 3.2, 0.8, `${fmt(gs.pctImp)}%`, { size: 36, bold: true, color: C.blue, font: 'Raleway' }),
+        T(9.4, 3.2, 3.2, 3.45, `${N} (${fmt(gs.imp.length)} dari ${fmt(gs.nQual)} ${N} ${g.name}) berhasil naik level selama periode penggunaan Smartick.\n\nDi awal penggunaan Smartick, rata-rata kompetensi matematika ${N} ${g.name} berada ${describeLevel(gs.avgStart)}.\n\nSetelah penggunaan Smartick, rata-rata kompetensi ${describeLevel(gs.avgEnd)}.`, { size: 11.5 })];
+      add(chrome(els, ['Apendiks', `Grafik dan Temuan Progres ${g.name}`], page), { group: g.name });
+    }
+    if (ch.bestImg && g.best) {
+      const b = g.best, nm = displayName(b.user), fn = shortName(nm);
+      const rel = b.start < gs.avgStart - 0.5 ? 'di bawah rata-rata teman-temannya' : b.start > gs.avgStart + 0.5 ? 'di atas rata-rata teman-temannya' : 'yang sama dengan rata-rata teman-temannya';
+      const txt = `${nm} mengawali program dengan kompetensi ${lvlName(b.start)}, ${rel}. Dengan penggunaan Smartick yang rutin hingga ${rangeStr(b.sessionsPer)} sesi/minggu, ${fn} berhasil naik ${b.diff} level dan mulai menguasai unit materi setara ${lvlName(b.end)}.`;
+      const els = [...title(`Perbandingan ${fn} dengan rata-rata ${g.name}`, `Lini masa peningkatan progres belajar ${N} ${g.name}`), IMG(0.5, 2.0, 8.4, 4.75, ch.bestImg),
+        R_(9.15, 2.0, 3.68, 4.75, C.blue, { radius: 0.12 }), T(9.4, 2.15, 3.2, 0.35, 'BEST CASE', { size: 12, bold: true, color: C.orange, font: 'Raleway' }),
+        T(9.4, 2.55, 3.2, 4.0, txt, { size: 12.5, color: 'FFFFFF' })];
+      add(chrome(els, ['Apendiks', `Grafik dan Temuan Progres ${g.name}`], page), { group: g.name });
+    }
+  }
+  {
+    const rows = [['Grup', `${NC}`, 'Naik level', 'Δ level', 'Awal → Akhir', 'Sesi/minggu']];
+    for (const g of gList) rows.push([g.name, fmt(g.stats.nQual), `${fmt(g.stats.pctImp)}%`, `+${fmt1(g.stats.avgDiff)}`, `${fmt1(g.stats.avgStart)} → ${fmt1(g.stats.avgEnd)}`, fmt1(g.stats.avgSessionsPer)]);
+    if (gList.length > 1) rows.push(['Total', fmt(A.nQual), `${fmt(A.pctImp)}%`, `+${fmt1(A.avgDiff)}`, `${fmt1(A.avgStart)} → ${fmt1(A.avgEnd)}`, fmt1(A.avgSessionsPer)]);
+    const els = [...title(`Tabel Lengkap Capaian ${NC} ${st.short}`, `Data per ${N} tersedia di file ${st.code}_STUDENTS_TABLE_v2.xlsx${st.link ? '' : ' (lampiran)'}`),
+      TBL(0.5, 2.0, 12.33, rows.slice(0, 14), [3.2, 1.4, 1.7, 1.5, 2.6, 1.93], { size: 12 })];
+    if (st.link) els.push(T(0.5, 6.35, 12.3, 0.4, `Link: ${st.link}`, { size: 13, bold: true, color: C.blue2, link: st.link }));
+    add(chrome(els, ['Apendiks'], page));
+  }
+  S.slides = slides;
+}
+
+/* ================================================================ RENDER */
+const cqw = (pt) => `${(pt / 960 * 100).toFixed(4)}cqw`;
+const pct = (v, tot) => `${(v / tot * 100).toFixed(4)}%`;
+function renderSlides() {
+  const host = $('#slides'); host.innerHTML = '';
+  S.slides.forEach((sl, i) => {
+    const wrap = document.createElement('div'); wrap.className = 'slide-wrap';
+    wrap.innerHTML = `<div class="num">${i + 1}</div>`;
+    const s = document.createElement('div'); s.className = 'slide';
+    for (const el of sl.els) {
+      let n;
+      const pos = `left:${pct(el.x, W)};top:${pct(el.y, H)};width:${pct(el.w, W)};`;
+      if (el.t === 'rect') {
+        n = document.createElement('div'); n.className = 'el';
+        n.style.cssText = pos + `height:${pct(el.h, H)};background:#${el.fill};opacity:${el.alpha ?? 1};border-radius:${el.shape === 'ellipse' ? '50%' : el.radius ? cqw(el.radius * 72) : '0'};`;
+      } else if (el.t === 'img') {
+        if (!el.data) continue;
+        n = document.createElement('img'); n.className = 'el'; n.src = el.data; n.style.cssText = pos + `height:${pct(el.h, H)};`;
+      } else if (el.t === 'table') {
+        n = document.createElement('div'); n.className = 'el'; n.style.cssText = pos + 'overflow:visible';
+        n.innerHTML = `<table style="width:100%;border-collapse:collapse;font:${cqw(el.size)} 'Open Sans'">${el.rows.map((r, ri) => `<tr>${r.map((c, ci) => `<td style="width:${pct(el.colW[ci], el.w)};padding:${cqw(5)} ${cqw(7)};border-bottom:1px solid #E2E8F0;${ri === 0 ? 'background:#1A3A6B;color:#fff;font-weight:700' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+      } else {
+        n = document.createElement('div'); n.className = 'el'; n.contentEditable = 'true'; n.spellcheck = false;
+        n.style.cssText = pos + `height:${pct(el.h, H)};font-family:'${el.font}';font-size:${cqw(el.size)};color:#${el.color};font-weight:${el.bold ? 700 : 400};font-style:${el.italic ? 'italic' : 'normal'};text-align:${el.align};justify-content:${{ top: 'flex-start', middle: 'center', bottom: 'flex-end' }[el.valign]};padding:${cqw(3)};line-height:1.2;` + (el.fill ? `background:#${el.fill};` : '');
+        if (el.runs) n.innerHTML = '<div>' + el.runs.map((r) => `<span style="${r.color ? `color:#${r.color};` : ''}${r.size ? `font-size:${cqw(r.size)};` : ''}${r.bold != null ? `font-weight:${r.bold ? 700 : 400};` : ''}">${esc(r.text)}</span>`).join('') + '</div>';
+        else n.innerHTML = '<div>' + esc(el.text) + '</div>';
+        n.addEventListener('input', () => { el.text = n.innerText.replace(/\n$/, ''); el.runs = null; });
+      }
+      s.appendChild(n);
+    }
+    wrap.appendChild(s); host.appendChild(wrap);
+  });
+}
+function renderReport() {
+  const R = S.result, U = R.usage, A = R.all;
+  $('#reportEmpty').style.display = 'none'; $('#reportBody').style.display = '';
+  const k = [[fmt(U.nActive), `${R.st.noun} aktif`], [fmt(A.nQual), 'with an overall level'], [`${fmt(A.pctImp)}%`, 'moved up a level'],
+    [`+${fmt1(A.avgDiff)}`, 'avg Δ level'], [fmt(U.unitsPer), 'units per student'], [fmt(R.groups.length), 'groups with slides']];
+  $('#kpis').innerHTML = k.map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${esc(s)}</span></div>`).join('');
+  renderSlides(); renderTable(); renderBestCase(); $('#statsPre').textContent = statsText();
+  if ($('#t_tpl')) { $('#t_tpl').value = R.qual ? 'tahunan' : 'triwulan'; $('#t_main').value = (R.qual && R.st.groupBy === 'grade') ? 'jenjang' : 'same'; }
+}
+$$('#outTabs button').forEach((b) => b.onclick = () => { $$('#outTabs button').forEach((x) => x.classList.toggle('on', x === b)); ['slides', 'table', 'bestcase', 'stats'].forEach((o) => { $('#out_' + o).style.display = o === b.dataset.o ? '' : 'none'; }); });
+
+/* student table */
+let tblSort = { k: 'Username', d: 1 };
+function tableCols() { const t = S.result.table; const first = t.main[0] || {}; return Object.keys(first).filter((c) => !(c === 'Nama' && !t.main.some((r) => r.Nama))); }
+function renderTable() {
+  const t = S.result.table; const cols = tableCols(); const qv = $('#tblSearch').value.trim().toLowerCase();
+  let rows = t.main.filter((r) => !qv || [r.Username, r.Nama, r.Grup].some((v) => String(v || '').toLowerCase().includes(qv)));
+  rows = [...rows].sort((a, b) => { const x = a[tblSort.k], y = b[tblSort.k]; const nx = x === '' || x == null, ny = y === '' || y == null; if (nx !== ny) return nx ? 1 : -1;
+    return (typeof x === 'number' && typeof y === 'number' ? x - y : natCmp(x, y)) * tblSort.d; });
+  $('#tblCount').textContent = `${rows.length} of ${t.main.length} students`;
+  $('#tbl').innerHTML = `<thead><tr>${cols.map((c) => `<th data-k="${esc(c)}">${esc(c)}${tblSort.k === c ? (tblSort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $$('#tbl th').forEach((th) => th.onclick = () => { tblSort = { k: th.dataset.k, d: tblSort.k === th.dataset.k ? -tblSort.d : 1 }; renderTable(); });
+}
+$('#tblSearch').oninput = renderTable;
+
+function renderBestCase() {
+  const R = S.result; const gl = R.groups.length ? R.groups : [{ name: R.st.short, stats: R.all }];
+  $('#bcList').innerHTML = gl.map((g) => {
+    const opts = [...g.stats.se].sort((a, b) => b.diff - a.diff || a.daysToEnd - b.daysToEnd || b.units - a.units).slice(0, 40);
+    const cur = (g.best && g.best.user) || (g.stats.top && g.stats.top.user);
+    return `<div class="bestcase-row"><b>${esc(g.name)}</b><select data-g="${esc(g.name)}">${opts.map((x) => `<option value="${esc(x.user)}" ${x.user === cur ? 'selected' : ''}>${esc(displayName(x.user))} · +${x.diff} level · ${x.sessions} sesi · ${x.days} hari · ${x.unitsPer} unit/mgg</option>`).join('')}</select></div>`;
+  }).join('');
+  $$('#bcList select').forEach((s) => s.onchange = async () => { S.bestPick[s.dataset.g] = s.value; busy(true, 'Redrawing…'); await tick(); await buildSlides(); renderSlides(); busy(false); toast('Slides regenerated with the new best case'); });
+}
+
+/* stats text (mirrors the python stats.txt) */
+function statsText() {
+  const R = S.result, st = R.st, P = st.P; const L = [];
+  const block = (name, gs) => {
+    L.push('='.repeat(72), `  LEARNING PROGRESSION STATS v2 — ${name} — ${st.school}`, '='.repeat(72));
+    L.push(`  Total murid                 : ${gs.nStudents}`, `  Murid dengan level overall  : ${gs.nQual}  (belum memenuhi syarat: ${gs.never.length})`);
+    if (!gs.nQual) return;
+    L.push(`  Level awal dari TEST_ENTRADA: ${gs.fromTe}  (fallback: ${gs.nQual - gs.fromTe})`,
+      `  % unit lewat TEST_ENTRADA   : ${gs.teSharePct}%`, `  Rata-rata hari per murid    : ${E.pyRound(gs.avgDays, 1)} hari`,
+      `  Rata-rata naik (overall)    : ${gs.avgDiff} tahun`, `  % naik level (overall)      : ${gs.pctImp}%  (${gs.imp.length}/${gs.nQual} murid)`);
+    if (gs.imp.length) {
+      L.push(`  Rata-rata waktu ke level akhir : ${E.pyRound(gs.avgDaysToEnd, 1)} hari / ${E.pyRound(gs.avgSessToEnd, 1)} sesi`,
+        `  Rata-rata per 1 level       : ${E.pyRound(gs.avgDaysPerLevel, 1)} hari / ${E.pyRound(gs.avgSessPerLevel, 1)} sesi  (median ${E.pyRound(gs.medSessPerLevel, 1)} sesi)`,
+        '  Sesi (median) yang dibutuhkan untuk naik y level:', ...gs.byDiff.map((b) => `     +${b.d} level : ${Math.trunc(b.med)} sesi  (n=${b.n})`));
+    }
+    L.push(`  Rata-rata sesi per minggu   : ${E.pyRound(gs.avgSessionsPer, 1)}`, `  Rata-rata units per minggu  : ${E.pyRound(gs.avgUnitsPer, 1)}`);
+    if (gs.top) L.push(`  Progres tercepat            : ${gs.top.user}  +${gs.top.diff} (${E.SETARA[gs.top.start] || '?'} -> ${E.SETARA[gs.top.end] || '?'}), sesi ke-${gs.top.sessToEnd} / ${gs.top.daysToEnd} hari`);
+    if (gs.bot) L.push(`  Perlu perhatian             : ${gs.bot.user}  stuck di ${E.SETARA[gs.bot.start] || '?'}, ${gs.bot.days} hari, ${gs.bot.sessions} sesi, ${gs.bot.units} units`);
+    L.push('-'.repeat(72), '  PER SECTION   Murid  Awal  Akhir  Delta  %Naik  Sesi/Level(median)');
+    for (const s of gs.secTable) L.push(`  ${s.section.slice(0, 26).padEnd(26)} ${String(s.murid).padStart(5)} ${String(s.awal).padStart(5)} ${String(s.akhir).padStart(6)} ${String(s.delta).padStart(6)} ${String(s.pctNaik).padStart(6)} ${isFinite(s.sesiPerLevel) ? E.pyRound(s.sesiPerLevel, 1) : '-'}`);
+    L.push('-'.repeat(72), '  TRANSISI LEVEL (OVERALL)  Dari  CapaiL  Lanjut  %Lanjut  MedSesi  P25  P75  MedHari');
+    for (const t of gs.transitions) L.push(`  ${''.padEnd(25)} ${String(t.dari).padStart(4)} ${String(t.capai).padStart(7)} ${String(t.lanjut).padStart(7)} ${String(t.pctLanjut).padStart(8)} ${isFinite(t.medSesi) ? String(t.medSesi).padStart(8) : '       -'} ${isFinite(t.p25) ? String(E.pyRound(t.p25, 2)).padStart(4) : '   -'} ${isFinite(t.p75) ? String(E.pyRound(t.p75, 2)).padStart(4) : '   -'} ${isFinite(t.medHari) ? String(t.medHari).padStart(8) : '       -'}`);
+  };
+  L.push(`Level overall : >= ${P.minUnits} unit berbeda di >= ${P.minSections} section pada level tsb`, `Level awal    : TEST_ENTRADA (${P.entryDays < 0 ? 'semua' : P.entryDays + ' hari pertama'}); fallback = level pertama dicapai`, '');
+  block('All Students', R.all);
+  for (const g of R.groups) block(g.name, g.stats);
+  return L.join('\n');
+}
+
+/* ================================================================ EXPORTS */
+$('#dlPptx').onclick = async () => {
+  busy(true, 'Building .pptx…'); await tick();
+  try {
+    const st = S.result.st; const pptx = new PptxGenJS(); pptx.layout = 'LAYOUT_WIDE'; pptx.title = `Laporan ${st.type} Smartick — ${st.school}`; pptx.company = 'Smartick Indonesia';
+    for (const sl of S.slides) {
+      const s = pptx.addSlide(); s.background = { color: 'FFFFFF' };
+      for (const el of sl.els) {
+        if (el.t === 'rect') {
+          const shape = el.shape === 'ellipse' ? pptx.ShapeType.ellipse : el.radius ? pptx.ShapeType.roundRect : pptx.ShapeType.rect;
+          const o = { x: el.x, y: el.y, w: el.w, h: el.h, fill: { color: el.fill, transparency: el.alpha != null ? Math.round((1 - el.alpha) * 100) : 0 } };
+          if (el.radius) o.rectRadius = Math.min(0.5, el.radius / Math.min(el.w, el.h));
+          s.addShape(shape, o);
+        } else if (el.t === 'img') { if (el.data) s.addImage({ data: el.data.replace(/^data:/, ''), x: el.x, y: el.y, w: el.w, h: el.h }); }
+        else if (el.t === 'table') {
+          s.addTable(el.rows.map((r, ri) => r.map((c) => ({ text: String(c), options: ri === 0 ? { bold: true, color: 'FFFFFF', fill: { color: C.blue } } : {} }))),
+            { x: el.x, y: el.y, w: el.w, colW: el.colW, fontSize: el.size, fontFace: 'Open Sans', color: C.ink, border: { type: 'solid', color: 'E2E8F0', pt: 0.75 }, margin: 0.06 });
+        } else {
+          const base = { x: el.x, y: el.y, w: el.w, h: el.h, fontFace: el.font, fontSize: el.size, color: el.color, bold: !!el.bold, italic: !!el.italic, align: el.align, valign: el.valign, margin: 3, lineSpacingMultiple: 1.0 };
+          if (el.fill) base.fill = { color: el.fill };
+          if (el.link) base.hyperlink = { url: el.link };
+          if (el.runs) s.addText(el.runs.map((r) => ({ text: r.text, options: { ...(r.color ? { color: r.color } : {}), ...(r.size ? { fontSize: r.size } : {}), ...(r.bold != null ? { bold: r.bold } : {}) } })), base);
+          else s.addText(el.text || '', base);
+        }
+      }
+    }
+    const blob = await pptx.write({ outputType: 'blob' });
+    busy(false);
+    if (await download(blob, `${st.code}_Laporan_${st.type}_Smartick.pptx`)) toast('Slides saved');
+  } catch (e) { console.error(e); showError('PPTX export failed: ' + e.message); } finally { busy(false); }
+};
+function sheetFrom(rows) { const ws = XLSX.utils.json_to_sheet(rows); if (rows.length) ws['!cols'] = Object.keys(rows[0]).map((k) => ({ wch: Math.min(40, Math.max(10, k.length + 2)) })); return ws; }
+$('#dlTable').onclick = () => {
+  const t = S.result.table, st = S.result.st; const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, sheetFrom(t.main), 'Students');
+  XLSX.utils.book_append_sheet(wb, sheetFrom(t.secRows), 'Sections');
+  XLSX.utils.book_append_sheet(wb, sheetFrom(t.trRows), 'Level transitions');
+  const P = st.P; XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Rules (v2)'], [`Level overall: >= ${P.minUnits} unit berbeda di >= ${P.minSections} section pada level tsb`],
+    [`Level section: >= ${P.minUnits} unit berbeda pada level tsb di section itu (kolom section = awal->akhir)`], [`Level awal: TEST_ENTRADA (${P.entryDays < 0 ? 'semua' : P.entryDays + ' hari pertama'}); jika tidak ada -> level pertama dicapai`],
+    ['Sesi ke-n: estimasi = hari aktif ke-k x (finished_sessions / jumlah hari aktif)']]), 'Rules');
+  download(new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]), `${st.code}_STUDENTS_TABLE_v2.xlsx`);
+};
+$('#dlTableCsv').onclick = () => { const t = S.result.table; download(new Blob(['﻿' + XLSX.utils.sheet_to_csv(sheetFrom(t.main))], { type: 'text/csv' }), `${S.result.st.code}_STUDENTS_TABLE_v2.csv`); };
+$('#dlStats').onclick = () => download(new Blob([statsText()], { type: 'text/plain' }), `${S.result.st.code}_PROGRESSION_v2_stats.txt`);
+$('#dlWorkbook').onclick = () => {
+  const R = S.result, st = R.st, d = S.data; const wb = XLSX.utils.book_new(); const code = st.code.slice(0, 20);
+  if (d.master) {
+    const rows = d.order.map((u) => { const m = d.master.get(u); return { username: u, name: m.name, class_name: m.cls, group: R.groupOfUser.get(u) || '', schools: m.school, birthdate: m.birthdate,
+      finished_sessions: m.finished, total_duration: m.duration, units_overcome: m.units }; });
+    XLSX.utils.book_append_sheet(wb, sheetFrom(rows), code);
+  }
+  const sessRows = (filter) => {
+    const aoa = [['datetime', 'username', 'test_type', 'units', 'section', 'level (ordinal)', 'unit_en']];
+    for (const r of d.units) { const u = String(r.username ?? '').trim(); if (filter && !filter.has(u)) continue; const ms = E.toMs(r.datetime);
+      aoa.push([isNaN(ms) ? r.datetime : ms / E.DAY + 25569, u, r.test_type, r.units, r.section, r.level, r.unit_en || '']); }
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    for (let i = 1; i < aoa.length; i++) { const c = ws[XLSX.utils.encode_cell({ r: i, c: 0 })]; if (c && c.t === 'n') c.z = 'yyyy-mm-dd hh:mm:ss'; }
+    return ws;
+  };
+  XLSX.utils.book_append_sheet(wb, sessRows(null), `${code}_quant`);
+  const used = new Set(wb.SheetNames.map((n) => n.toLowerCase()));
+  for (const g of R.groups) {
+    let nm = `${code}_${g.name}`.replace(/[\[\]:*?/\\]/g, '_').slice(0, 31); while (used.has(nm.toLowerCase())) nm = nm.slice(0, 29) + '_' + Math.floor(Math.random() * 9);
+    used.add(nm.toLowerCase()); XLSX.utils.book_append_sheet(wb, sessRows(new Set(g.users)), nm);
+  }
+  if (R.usage.monthly && !R.usage.monthlyEstimated) XLSX.utils.book_append_sheet(wb, sheetFrom(R.usage.monthly.map((m) => ({ year: m.y, month: m.m, sessions: m.sessions, active_students: m.students }))), 'monthly');
+  download(new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]), `SKS_${st.code}.xlsx`);
+  toast(`SKS_${st.code}.xlsx: run python3 generate_learning_progression_v2.py SKS_${st.code}.xlsx --all-sheets`);
+};
+
+/* ================================================================ DEMO */
+function demo() {
+  let seed = 42; const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const SEC = ['Numerasi', 'Penjumlahan & Pengurangan', 'Perkalian & Pembagian', 'Pecahan & Desimal', 'Geometri', 'Pengukuran', 'Logika'];
+  const FIRST = ['Aisyah', 'Muhammad Rafi', 'Nadia', 'Bima', 'Citra', 'Dimas', 'Eka', 'Fajar', 'Gita', 'Hana', 'Ilham', 'Jihan', 'Kevin', 'Laras', 'Muhammad Naufal', 'Nabila', 'Oki', 'Putri', 'Qori', 'Raka', 'Salsa', 'Tegar', 'Umi', 'Vino', 'Wulan', 'Yusuf', 'Zahra'];
+  const LAST = ['Pratama', 'Lestari', 'Saputra', 'Wijaya', 'Nugroho', 'Rahma', 'Siregar', 'Hidayat', 'Putri', 'Kusuma', 'Harahap', 'Ramadhan'];
+  const classes = ['1A', '1B', '2A', '3A', '4A', '5A', '6A'];
+  const units = [], students = [], monthlyMap = new Map();
+  const t0base = Date.UTC(2025, 6, 21, 7, 0);
+  for (let i = 0; i < 140; i++) {
+    const u = `ALK-demo${String(i).padStart(3, '0')}`, cls = classes[i % classes.length], grade = +cls[0];
+    const base = Math.max(2, grade + 3 + Math.round((rnd() - 0.6) * 2));
+    const t0 = t0base + Math.floor(rnd() * 14) * E.DAY + i * 60000; let t = t0;
+    if (rnd() < 0.85) for (let l = Math.max(1, base - 2); l <= base; l++) for (const s of SEC.filter(() => rnd() < 0.6)) for (let k = 0; k < 1 + Math.floor(rnd() * 3); k++) { t += (20 + rnd() * 60) * 1000; units.push({ datetime: E.fmtDate(t) + ' ' + new Date(t).toISOString().slice(11, 19), username: u, test_type: 'TEST_ENTRADA', units: `U${SEC.indexOf(s)}-${l}-${k}`, section: s, level: l }); }
+    let level = base; const speed = pick([0.1, 0.4, 0.7, 1.0, 1.4]); const freq = pick([0.25, 0.4, 0.55, 0.7]); let active = 0;
+    const span = 60 + Math.floor(rnd() * 200);
+    for (let d = 1; d < span; d++) {
+      const dow = new Date(t0 + d * E.DAY).getUTCDay(); if (dow === 0 || dow === 6 || rnd() > freq) continue; active++;
+      const day = t0 + d * E.DAY + Math.floor(rnd() * 6) * 3600000;
+      const ym = new Date(day).toISOString().slice(0, 7); monthlyMap.set(ym, (monthlyMap.get(ym) || 0) + 1);
+      for (let k = 0; k < 1 + Math.floor(rnd() * 3); k++) {
+        if (rnd() < speed * 0.05) level = Math.min(11, level + 1);
+        const s = pick(SEC), l = Math.max(1, level - (rnd() < 0.3 ? 1 : 0)), tt = day + k * 240000;
+        units.push({ datetime: E.fmtDate(tt) + ' ' + new Date(tt).toISOString().slice(11, 19), username: u, test_type: 'SESION', units: `U${SEC.indexOf(s)}-${l}-${Math.floor(rnd() * 5)}`, section: s, level: l });
+      }
+    }
+    const uu = new Set(units.filter((r) => r.username === u).map((r) => r.units)).size;
+    students.push({ username: u, name: `${pick(FIRST)} ${pick(LAST)}`, cls: `SD - Kelas ${cls}`, school: 'Sekolah Demo', finished: Math.max(1, Math.round(active * (1.6 + rnd() * 0.8))), units: uu, duration: +(active * 0.42).toFixed(2), birthdate: `${2019 - grade}-0${1 + (i % 9)}-15` });
+  }
+  const monthly = [...monthlyMap.entries()].sort().map(([ym, n]) => ({ year: +ym.slice(0, 4), month: +ym.slice(5, 7), sessions: Math.round(n * 2), students: null }));
+  S.raw = { students, units, monthly, catalog: null, sheetGroup: null };
+  ['students', 'units', 'monthly'].forEach((s) => setStatus(s, 'ok', `✓ demo data: ${fmt(S.raw[s].length)} rows`));
+  setVal('f_school_on', true); setVal('f_tutor_names', 'Sekolah Demo');
+  setVal('r_school', 'Sekolah Demo Nusantara'); setVal('r_code', 'DEMO'); setVal('r_type', 'Tahunan'); setVal('r_year', '2025/2026'); setVal('r_month', 'Desember 2026');
+  setVal('r_cutoff', '3 Desember 2026 21:00 WIB'); setVal('r_teachers', '8'); setVal('r_noun', 'murid');
+  rebuildData(); setVal('g_by', 'grade'); setVal('g_prefix', 'Kelas'); renderGroupList();
+  setVal('q_on', true);
+  setVal('q_kegiatan', 'Sekolah Demo menggunakan Smartick Indonesia selama 15 menit di pagi hari, sebelum pelajaran dimulai, untuk membangun kebiasaan belajar matematika setiap hari.');
+  setVal('q_quote', 'Smartick membantu anak-anak lebih mudah memahami matematika, dan belajar terasa lebih menyenangkan. Anak-anak jadi lebih percaya diri.'); setVal('q_quote_by', 'Ibu Guru Contoh, Wali Kelas 3');
+  setVal('q_timeline', '16 Apr 2025 | Pertemuan pertama\n23 Apr 2025 | Sesi percobaan guru\nJun–Jul 2025 | Sosialisasi orang tua\n21 Jul 2025 | Sesi pertama murid\nSep 2025 | Refleksi & asesmen awal\nOkt 2025 | Pertemuan progres\nDes 2026 | Laporan tahunan');
+  setVal('q_guru', 'Efisiensi Mengajar | Guru lebih mudah memantau progres individu tanpa memeriksa satu per satu.\nPembelajaran Terpersonalisasi | Latihan menyesuaikan kecepatan belajar masing-masing murid.\nRasa Percaya Diri | Murid berhasil menyelesaikan soal di atas jenjangnya.');
+  setVal('q_murid', 'Gamifikasi yang Memotivasi | Murid termotivasi mengerjakan sesi dan mengumpulkan bintang.\nBelajar dari Proses | Murid menemukan solusi sendiri melalui pengulangan soal.');
+  setVal('q_dampak', 'Dampak Afektif | Murid merasa lebih percaya diri; ketakutan terhadap angka berkurang.\nDampak Komunitas | Guru dan murid lebih kolaboratif memantau perkembangan belajar.\nDampak Performa | Fondasi yang kuat untuk kesiapan menghadapi jenjang berikutnya.');
+  setVal('q_rek_sekolah', 'Meningkatkan konsistensi kehadiran sesi Smartick 3-5x/minggu.\nMenyertakan progres Smartick dalam penilaian formatif.');
+  setVal('q_rek_guru', 'Memanfaatkan dasbor guru untuk mengidentifikasi kebutuhan remedial atau pengayaan.\nMemberikan apresiasi ketika murid naik level.');
+  generate();
+}
+$('#demoBtn').onclick = demo;
+
+/* ============================================================ APPS SCRIPT BRIDGE
+   When the page runs as the Apps Script web app, google.script.run exists:
+   - step 2 can run the three queries directly against MySQL
+   - step 4 can copy the original Google Slides deck and fill in the content
+   - downloads are saved to Google Drive instead                                       */
+// Backend: Apps Script web app (Execute as Me, Anyone) that verifies the @smartick.id sign-in token, like /cuti/.
+const REPORT_API = window.SMK_REPORT_API || '';
+const GAS = !!REPORT_API;
+async function gas(fn, ...args) {
+  const tok = window.SmartickAuth && SmartickAuth.token();
+  if (!tok) throw new Error('Sesi login sudah berakhir. Masuk lagi.');
+  let r;
+  try { r = await fetch(REPORT_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: tok, fn, args }) }); }
+  catch (e) { throw new Error('Tidak bisa menghubungi Apps Script. Cek koneksi, atau apakah deployment-nya diset "Execute as: Me" dan "Who has access: Anyone".'); }
+  let j; try { j = await r.json(); } catch (e) { throw new Error('Jawaban Apps Script tidak terbaca (HTTP ' + r.status + '). Cek pengaturan deployment.'); }
+  if (!j.ok) throw new Error(j.error || 'Apps Script error');
+  return j.data;
+}
+async function ensureTemplates() {
+  if (window.SmkTemplates) return window.SmkTemplates;
+  busy(true, 'Loading template rules…');
+  const code = await gas('getTemplatesJs');
+  (new Function(code))();
+  if (!window.SmkTemplates) throw new Error('Template rules could not be loaded from Apps Script (file "templates").');
+  return window.SmkTemplates;
+}
+const blobToB64 = (blob) => new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+let SETUP = null;
+function linkHtml(label, url) { return `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`; }
+function addSaved(label, url) {
+  const box = $('#t_out'); if (!box) return;
+  box.insertAdjacentHTML('beforeend', `<div class="note" style="margin-top:6px">✓ ${linkHtml(label, url)}</div>`);
+}
+async function gasSave(blob, name) {
+  busy(true, `Saving ${name} to Drive…`);
+  try { const f = await gas('saveFile', name, await blobToB64(blob), blob.type || ''); addSaved(`Saved to Drive: ${f.name}`, f.url); toast('Saved to Google Drive'); return true; }
+  catch (e) { showError('Saving to Drive failed: ' + e.message); return false; }
+  finally { busy(false); }
+}
+
+/* ---- step 2: run queries */
+function scopeFromForm() {
+  const list = (id) => sqlList(val(id));
+  return { tutorIds: val('f_school_on') ? list('f_tutor_ids') : [], tutorNames: val('f_school_on') ? list('f_tutor_names') : [],
+    tags: val('f_tag_on') ? list('f_tags') : [], minSessions: val('f_min_on') ? val('f_min') : null, excludeDeleted: val('f_borrado') };
+}
+const toObjs = (t) => (t ? t.rows.map((r) => Object.fromEntries(t.cols.map((c, i) => [c, r[i]]))) : null);
+async function runDbQueries() {
+  const st = $('#dbStatus'); st.textContent = 'Running queries… (big schools can take a minute)'; $('#dbRun').disabled = true;
+  try {
+    const out = await gas('runQueries', scopeFromForm());
+    const students = normRows(toObjs(out.students), 'students');
+    const units = [];
+    for (const [u, packed] of out.units.rows) {
+      if (!packed) continue;
+      for (const rec of String(packed).split('|~|')) {
+        const f = rec.split('~^~');
+        units.push({ datetime: f[0], username: u, test_type: f[1], units: f[2], section: out.unitsHaveLevel ? (f[3] || null) : null, level: out.unitsHaveLevel ? (f[4] || null) : null });
+      }
+    }
+    const monthly = normRows(toObjs(out.monthly), 'monthly');
+    const catalog = out.catalog ? normRows(toObjs(out.catalog), 'catalog') : null;
+    S.raw = { students: students.rows, units, monthly: monthly.rows, catalog: catalog && !catalog.miss.length ? catalog.rows : null, sheetGroup: null };
+    S.mode = 'queries'; _activeCache.clear();
+    rebuildData();
+    const lvlOk = S.data && S.data.withLevel;
+    if (catalog) st.dataset.cat = '1';
+    st.innerHTML = `✓ ${fmt(students.rows.length)} students · ${fmt(units.length)} units overcome · ${fmt(monthly.rows.length)} months (${out.seconds}s)` +
+      (lvlOk ? '' : ' · <b style="color:#B91C1C">No section/level for the units.</b> Set UNIT_JOIN or UNIT_CATALOG_SHEET_ID in the script properties, or upload a unit catalog below.');
+    ['students', 'units', 'monthly'].forEach((s) => setStatus(s, 'ok', '✓ loaded from the database'));
+  } catch (e) { st.innerHTML = `<b style="color:#B91C1C">${esc(e.message)}</b>`; }
+  finally { $('#dbRun').disabled = false; }
+}
+
+/* ---- step 4: Google Slides from the original deck */
+function groupsText(groups) {
+  const names = groups.map((g) => g.name);
+  if (!names.length) return '';
+  return names.length <= 4 ? `dari ${names.join(', ')}` : `dari ${names.length} ${val('g_prefix') || 'grup'}`;
+}
+function templateValues(sheetUrl) {
+  const R = S.result, d = S.data; const m = (u) => (d.master ? d.master.get(u) : null);
+  return { st: R.st, U: R.usage, A: R.all, Q: R.qual, sheetUrl, groupsText: groupsText(R.groups),
+    name: displayName, first: (u) => shortName(displayName(u)), group: (u) => R.groupOfUser.get(u) || '',
+    cls: (u) => (m(u) && m(u).cls) || R.groupOfUser.get(u) || '', days: (u) => (R.results.get(u) || {}).days || 0 };
+}
+function jenjangOf(u) {
+  const m = S.data.master && S.data.master.get(u); const s = m && m.cls ? m.cls : '';
+  const mm = s.match(/kelas\s*(\d+)/i) || s.match(/^\s*(\d+)/) || s.match(/(\d+)/); const n = mm ? +mm[1] : NaN;
+  if (/smp/i.test(s) || (n >= 7 && n <= 9)) return 'SMP'; if (/sma/i.test(s) || n >= 10) return 'SMA'; if (isFinite(n) || /sd/i.test(s)) return 'SD'; return 'Lainnya';
+}
+function withBest(g) { g.best = (S.bestPick[g.name] && g.stats.se.find((x) => x.user === S.bestPick[g.name])) || g.stats.top; return g; }
+function mainGroupsFor(mode) {
+  const R = S.result;
+  if (mode !== 'jenjang') return (R.groups.length ? R.groups : [{ name: R.st.short, users: R.cohort, stats: R.all }]).map(withBest);
+  const map = new Map(); for (const u of R.cohort) { const j = jenjangOf(u); if (!map.has(j)) map.set(j, []); map.get(j).push(u); }
+  return ['SD', 'SMP', 'SMA', 'Lainnya'].filter((j) => map.has(j)).map((j) => ({ name: j, users: map.get(j), stats: E.groupStats(R.results, map.get(j), S.data.master, R.st.P) }))
+    .filter((g) => g.stats.nQual >= R.st.gmin).map(withBest);
+}
+const PX_W = 13.33; // charts are drawn 2000px wide (150 px per inch)
+const chartBox = (info, fallback) => { const a = info ? info.w / info.h : fallback; return [PX_W, PX_W / a]; };
+function opsFor(tpl, insp, V, groupsMain, groupsApp, withCharts) {
+  const global = tpl.global(V); const R = S.result;
+  const GROUP_ROLES = ['main', 'appAvg', 'appBest'];
+  const yMax = Math.max(4, ...[...R.results.values()].filter((r) => r.overall).map((r) => r.overall.end));
+  const singles = [];
+  for (const s of insp.slides) {
+    if (GROUP_ROLES.includes(s.role)) continue;
+    const own = tpl.single[s.role] ? tpl.single[s.role](V) : [];
+    const op = { slideId: s.id, role: s.role, nOwn: own.length, rules: [...own, ...global] };
+    if (withCharts && s.chart && s.role === 'monthly' && R.usage.monthly && R.usage.monthly.length) op.chart = { anchor: tpl.anchors.monthly, data: monthlyChartImg(R.usage.monthly, ...chartBox(s.chart, 16 / 9)) };
+    if (withCharts && s.chart && s.role === 'dist') op.chart = { anchor: tpl.anchors.dist, data: histChartImg(R.usage.units, R.usage.unitsPer, ...chartBox(s.chart, 16 / 9)) };
+    singles.push(op);
+  }
+  const first = (role) => insp.slides.find((s) => s.role === role);
+  const pm = first('main'), pa = first('appAvg'), pb = first('appBest');
+  const mainItems = pm ? groupsMain.map((g) => ({ name: g.name, ops: [{ role: 'main', nOwn: tpl.main(V, g).length, rules: [...tpl.main(V, g), ...global],
+    chart: withCharts && pm.chart ? { anchor: tpl.anchors.main, data: progressionChartImg(g.users, 'Overall', null, ...chartBox(pm.chart, 4 / 3), yMax) } : null }] })) : [];
+  const appItems = (pa && pb) ? groupsApp.map((g) => ({ name: g.name, ops: [
+    { role: 'appAvg', nOwn: tpl.appAvg(V, g).length, rules: [...tpl.appAvg(V, g), ...global], chart: withCharts && pa.chart ? { anchor: tpl.anchors.appAvg, data: progressionChartImg(g.users, 'Overall', null, ...chartBox(pa.chart, 16 / 9), yMax) } : null },
+    { role: 'appBest', nOwn: tpl.appBest(V, g).length, rules: [...tpl.appBest(V, g), ...global], chart: withCharts && pb.chart && g.best ? { anchor: tpl.anchors.appBest, data: progressionChartImg(g.users, 'Overall', g.best.user, ...chartBox(pb.chart, 16 / 9), yMax) } : null }] })) : [];
+  return { singles, mainItems, appItems, protoMain: pm, protoAvg: pa, protoBest: pb, removeIds: insp.slides.filter((s) => GROUP_ROLES.includes(s.role)).map((s) => s.id),
+    noNumberIds: insp.slides.filter((s) => tpl.noNumber.includes(s.role)).map((s) => s.id) };
+}
+function reviewList(tpl, insp, results, V) {
+  // results: [{role, group?, rules, nOwn, counts}]
+  const out = [];
+  for (const r of results) {
+    if (!r.counts) { out.push(`${r.role}${r.group ? ' · ' + r.group : ''}: slide not found`); continue; }
+    r.rules.slice(0, r.nOwn).forEach((rule, i) => {
+      const c = r.counts[i], want = Array.isArray(rule.v) ? rule.v.length : (rule.p != null ? 1 : null);
+      if (rule.v == null) { if (c) out.push(`${r.role}: kept the original text "${(rule.p || rule.f).slice(0, 60)}…" (no new value). Check it.`); return; }
+      if (c === 0) out.push(`${r.role}${r.group ? ' · ' + r.group : ''}: text not found in the deck: "${(rule.p || rule.f).slice(0, 70)}"`);
+      else if (want != null && c !== want) out.push(`${r.role}${r.group ? ' · ' + r.group : ''}: "${(rule.p || rule.f).slice(0, 50)}" found ${c}×, expected ${want}×`);
+    });
+  }
+  const roles = new Set(insp.slides.map((s) => s.role));
+  for (const [role, msg] of Object.entries(tpl.review || {})) if (roles.has(role)) out.push(msg);
+  if (tpl.key === 'tahunan') {
+    const Q = V.Q || {};
+    if (!V.Q) out.push('No qualitative data: the Sorotan, Lini Masa, Tematik, Dampak and Rekomendasi slides keep the original text. Fill step 3 or remove those slides.');
+    else {
+      if ((Q.timeline || []).length && Q.timeline.length !== 8) out.push(`Lini masa has 8 points in the deck and you gave ${Q.timeline.length}: unused points are left blank.`);
+      if ((Q.guru || []).length > 4 || (Q.murid || []).length > 2) out.push('The Tematik slide has room for 4 teacher and 2 student themes: extra items were not placed.');
+      if (((Q.guru || []).length && Q.guru.length < 4) || ((Q.murid || []).length && Q.murid.length < 2)) out.push(`Tematik: you gave ${(Q.guru || []).length} teacher / ${(Q.murid || []).length} student themes; the deck has 4 / 2 cards, so the rest are blank. Delete the empty cards.`);
+      if ((Q.rekSekolah || []).length && Q.rekSekolah.length < 3 || (Q.rekGuru || []).length && Q.rekGuru.length < 3) out.push('Rekomendasi: the deck has 3 lines per column; unused lines are blank.');
+      if (!(Q.guru || []).length || !(Q.murid || []).length) out.push('Tematik: a perspective with no themes keeps the original text. Fill it in step 3.');
+      if (!(Q.rekSekolah || []).length || !(Q.rekGuru || []).length) out.push('Rekomendasi: a column with no items keeps the original text. Fill it in step 3.');
+    }
+  }
+  if (!V.st.teachers) out.push('Teacher count is empty (shown as "–").');
+  return out;
+}
+function renderReview(list, header) {
+  return `<div class="note ${list.length ? 'warn' : ''}" style="margin-top:8px"><b>${esc(header)}</b>${list.length ? `<ul style="margin:6px 0 0 18px;padding:0">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ' Everything matched.'}</div>`;
+}
+async function checkTemplate() {
+  const tplKey = val('t_tpl');
+  busy(true, 'Reading the original deck…');
+  try {
+    const tpl = (await ensureTemplates()).all[tplKey];
+    const insp = await gas('tplInspect', tplKey, tpl.roles, tpl.anchors);
+    const V = templateValues('https://docs.google.com');
+    const groupsMain = mainGroupsFor(val('t_main')), groupsApp = (S.result.groups.length ? S.result.groups : [{ name: S.result.st.short, users: S.result.cohort, stats: S.result.all }]).map(withBest);
+    const o = opsFor(tpl, insp, V, groupsMain.slice(0, 1), groupsApp.slice(0, 1), false);
+    const ops = [...o.singles, ...(o.mainItems[0] ? [{ ...o.mainItems[0].ops[0], slideId: o.protoMain.id }] : []),
+      ...(o.appItems[0] ? [{ ...o.appItems[0].ops[0], slideId: o.protoAvg.id }, { ...o.appItems[0].ops[1], slideId: o.protoBest.id }] : [])];
+    const dry = await gas('tplDryRun', tplKey, ops.map((x) => ({ slideId: x.slideId, rules: x.rules })));
+    const res = ops.map((x, i) => ({ ...x, counts: dry[i].counts }));
+    const roleCount = {}; insp.slides.forEach((s) => { roleCount[s.role || 'other'] = (roleCount[s.role || 'other'] || 0) + 1; });
+    const charts = insp.slides.filter((s) => s.chart).length;
+    $('#t_out').innerHTML = renderReview(reviewList(tpl, insp, res, V), `Template check: ${insp.name} (${insp.slides.length} slides, ${charts} charts found).`) +
+      `<div style="font-size:12px;color:var(--muted);margin-top:6px">Slides by role: ${Object.entries(roleCount).map(([k, v]) => `${k} ${v}`).join(' · ')}</div>`;
+  } catch (e) { showError('Template check failed: ' + e.message); }
+  finally { busy(false); }
+}
+async function createGoogleReport() {
+  const R = S.result, st = R.st, tplKey = val('t_tpl');
+  const out = $('#t_out'); out.innerHTML = '';
+  try {
+    const tpl = (await ensureTemplates()).all[tplKey];
+    busy(true, 'Reading the original deck…');
+    const insp = await gas('tplInspect', tplKey, tpl.roles, tpl.anchors);
+    // 1. student table as a Google Sheet
+    busy(true, 'Creating the student table (Google Sheets)…');
+    const sheet = await gas('sheetCreate', `${st.code} – Tabel Capaian ${st.school} (${st.month})`);
+    const tabs = [['Students', R.table.main], ['Sections', R.table.secRows], ['Level transitions', R.table.trRows]];
+    for (let t = 0; t < tabs.length; t++) {
+      const [name, rows] = tabs[t]; if (!rows.length) continue;
+      const cols = Object.keys(rows[0]); const aoa = [cols, ...rows.map((r) => cols.map((c) => (r[c] == null ? '' : r[c])))];
+      for (let i = 0; i < aoa.length; i += 2000) { busy(true, `Writing ${name} (${Math.min(i + 2000, aoa.length)}/${aoa.length} rows)…`); await gas('sheetWrite', sheet.id, name, aoa.slice(i, i + 2000), i + 1, t === 0); }
+    }
+    addSaved('Student table (Google Sheets)', sheet.url);
+    // 2. copy the deck and fill it
+    busy(true, 'Copying the original deck…');
+    const deck = await gas('deckStart', { template: tplKey, name: `Laporan Smartick ke ${st.school} (${st.month})` });
+    const V = templateValues(sheet.url);
+    const groupsMain = mainGroupsFor(val('t_main')), groupsApp = (R.groups.length ? R.groups : [{ name: st.short, users: R.cohort, stats: R.all }]).map(withBest);
+    busy(true, 'Drawing charts…'); await tick();
+    const o = opsFor(tpl, insp, V, groupsMain, groupsApp, true);
+    const results = [];
+    busy(true, 'Filling the slides…');
+    const rep1 = await gas('deckApply', deck.deckId, o.singles.map((x) => ({ slideId: x.slideId, rules: x.rules, chart: x.chart || null })));
+    o.singles.forEach((x, i) => results.push({ ...x, counts: rep1[i].counts }));
+    const runGroups = async (items, protoIds, label) => {
+      for (let i = 0; i < items.length; i += 2) {
+        busy(true, `${label} ${Math.min(i + 2, items.length)}/${items.length}…`);
+        const batch = items.slice(i, i + 2);
+        const rep = await gas('deckGroups', deck.deckId, { protoIds, items: batch.map((it) => ({ name: it.name, ops: it.ops.map((op) => ({ rules: op.rules, chart: op.chart })) })) });
+        let k = 0; batch.forEach((it) => it.ops.forEach((op) => { results.push({ ...op, group: it.name, counts: rep[k++].counts }); }));
+      }
+    };
+    if (o.protoMain) await runGroups(o.mainItems, [o.protoMain.id], 'Progress slides');
+    if (o.protoAvg && o.protoBest) await runGroups(o.appItems, [o.protoAvg.id, o.protoBest.id], 'Appendix');
+    busy(true, 'Removing the original school\'s slides and renumbering…');
+    const fin = await gas('deckFinish', deck.deckId, { removeIds: o.removeIds, noNumberIds: o.noNumberIds, renumber: true });
+    addSaved(`Google Slides: Laporan Smartick ke ${st.school}`, fin.url);
+    out.insertAdjacentHTML('beforeend', renderReview(reviewList(tpl, insp, results, V), 'Review before sending:'));
+    toast('Google Slides and Sheet created');
+  } catch (e) { console.error(e); showError('Creating the Google report failed: ' + e.message); }
+  finally { busy(false); }
+}
+let gasInit = false;
+async function initGas() {
+  if (!GAS || gasInit || !(window.SmartickAuth && SmartickAuth.token())) return;
+  gasInit = true;
+  $('#dbcard').style.display = ''; $('#gcard_off').style.display = 'none'; $('#gcard_on').style.display = '';
+  $('#dbRun').onclick = runDbQueries; $('#t_check').onclick = checkTemplate; $('#t_make').onclick = createGoogleReport;
+  try {
+    SETUP = await gas('getSetup');
+    if (!SETUP.db) { $('#dbStatus').innerHTML = 'Database belum dikonfigurasi di Apps Script (DB_URL, DB_USER, DB_PASS). Upload file tetap bisa.'; $('#dbRun').disabled = true; }
+    else $('#dbStatus').textContent = `Terhubung sebagai ${SETUP.user}.` + (SETUP.catalog || SETUP.unitJoin ? '' : ' Section/level unit belum dikonfigurasi (UNIT_CATALOG_SHEET_ID).');
+  } catch (e) { gasInit = false; $('#dbStatus').textContent = 'Apps Script belum bisa dihubungi: ' + e.message; }
+}
+window.addEventListener('smartick-auth', () => initGas());
+initGas();
+
+renderSql(); refreshGroups();
+})();
+
+</script>
+<script>
+SmartickAuth.init({
+  buttonEl: 'gateBtn',
+  errorEl: 'gateErr',
+  onSignIn: function (u) {
+    document.documentElement.classList.remove('auth-pending');
+    var n = document.getElementById('authName'); n.textContent = u.name; n.title = u.email;
+  },
+  onSignOut: function () { document.documentElement.classList.add('auth-pending'); window.scrollTo(0, 0); }
+});
+</script>
+</body>
+</html>
