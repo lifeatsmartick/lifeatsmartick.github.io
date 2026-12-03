@@ -17,8 +17,8 @@ Form pengajuan cuti karyawan (pengganti form ClickUp) yang tersambung langsung k
    Tombol membuka `/cuti/approval/` untuk konfirmasi satu klik. Konfirmasi ini mencegah link tersetujui otomatis oleh pemindai email.
 4. Keputusan Lead mengubah Status di Leave Tracker menjadi `Approved` atau `Rejected`, lalu karyawan menerima email hasilnya.
    Rumus Used Leaves memotong saldo Annual Leave yang `Approved`.
-5. **Tanpa Lead** (kolom Lead kosong, Email Lead terisi, contohnya CEO): cuti langsung `Approved`, dan Email Lead hanya menerima email pemberitahuan.
-   Kalau Lead dan Email Lead sama-sama kosong, permintaan persetujuan dikirim ke `FALLBACK_APPROVERS`.
+5. **Tanpa Lead** (kolom Lead kosong, contohnya CEO): cuti langsung `Approved` dan hanya ada email pemberitahuan. Penerimanya Email Lead orang itu, atau `NO_LEAD_NOTIFY` (Hadi, Barry, Septi) kalau Email Lead kosong.
+   Kalau nama Lead terisi tapi Email Lead kosong, permintaan persetujuan dikirim ke `FALLBACK_APPROVERS` (Septi).
 6. Pengajuan Annual Leave ditolak otomatis kalau melebihi (sisa − yang masih menunggu persetujuan). HR tetap bisa mengubah Status langsung di sheet.
 
 ## Pemasangan (sekali saja, oleh pemilik spreadsheet)

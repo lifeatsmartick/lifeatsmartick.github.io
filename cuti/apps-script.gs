@@ -27,8 +27,11 @@ var DOMAIN = 'smartick.id';
 var TZ = 'Asia/Jakarta';
 var SITE = 'https://lifeatsmartick.github.io/cuti/';
 var LOG_SHEET = 'Pengajuan Web';
-// Approver cadangan kalau karyawan belum punya Lead maupun Email Lead.
+// Approver cadangan kalau karyawan punya nama Lead tapi Email Lead kosong.
 var FALLBACK_APPROVERS = 'septi.kurnia@smartick.id';
+// Karyawan tanpa Lead (mis. CEO): cuti langsung Approved, email pemberitahuan ke Email Lead-nya,
+// atau ke daftar ini kalau Email Lead kosong.
+var NO_LEAD_NOTIFY = 'hadi.saloko@smartick.id, barry.cavin@smartick.id, septi.kurnia@smartick.id';
 // Opsional: email yang ikut dikabari (CC) setiap ada pengajuan baru, pisahkan dengan koma.
 var CC_EMAILS = '';
 var SENDER_NAME = 'Life at Smartick';
@@ -132,7 +135,7 @@ function submit_(b, user) {
     }
 
     var notifyOnly = isNotifyOnly_(p);
-    var approvers = notifyOnly ? p.leadEmails : (p.leadEmails.length ? p.leadEmails : splitEmails_(FALLBACK_APPROVERS));
+    var approvers = p.leadEmails.length ? p.leadEmails : splitEmails_(notifyOnly ? NO_LEAD_NOTIFY : FALLBACK_APPROVERS);
     var status = notifyOnly ? 'Approved' : 'Requested';
 
     var sh = trackerSheet_(year);
@@ -469,8 +472,8 @@ function readEmployees_(sh, year) {
   return out;
 }
 
-// Tanpa nama Lead tapi ada Email Lead → cuti langsung Approved, email hanya pemberitahuan.
-function isNotifyOnly_(p) { return !p.lead && p.leadEmails.length > 0; }
+// Tanpa nama Lead → cuti langsung Approved, email hanya pemberitahuan.
+function isNotifyOnly_(p) { return !p.lead; }
 
 function readTracker_(sh) {
   var col = headerMap_(sh);
