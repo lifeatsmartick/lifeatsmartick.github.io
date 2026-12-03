@@ -2378,13 +2378,77 @@ function progRender() {
     ${P.note ? `<div class="prog-note">${P.note}</div>` : ''}</div>`;
   const c = $('#dbCancel'); if (c) c.onclick = () => { P.cancel = true; P.note = 'Membatalkan… (permintaan yang sedang berjalan dibiarkan selesai, hasilnya diabaikan)'; progRender(); };
 }
-async function runDbQueries(fromStep1) {
+/* ---- query cache: the last database pull stays available for this browser tab (reloads included) until
+   the user asks for a fresh pull or the filters change. Kept in IndexedDB under this tab's session id
+   (sessionStorage) and the signed-in user; a closed tab's pull is deleted after 12 hours at the latest. */
+const QC = (() => {
+  const DB = 'smk-laporan-sekolah', ST = 'query', TTL = 12 * 3600 * 1000;
+  let sid = null; try { sid = sessionStorage.getItem('smk_q_sid'); if (!sid) { sid = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('smk_q_sid', sid); } } catch (e) { /* no storage */ }
+  const user = () => { try { const u = window.SmartickAuth && SmartickAuth.user(); return u ? u.email : ''; } catch (e) { return ''; } };
+  const open = () => new Promise((res, rej) => { if (!window.indexedDB || !sid) return rej(new Error('no storage'));
+    const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(ST); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(ST, mode); const out = fn(t.objectStore(ST)); t.oncomplete = () => { db.close(); res(out && out.result); }; t.onerror = () => { db.close(); rej(t.error); }; }); };
+  return {
+    sig: (sc) => JSON.stringify({ ...sc, usernames: [...sc.usernames].map((u) => u.toLowerCase()).sort() }),
+    async save(rec) { try { await tx('readwrite', (os) => os.put({ ...rec, sid, user: user(), at: Date.now() }, sid)); } catch (e) { console.warn('query cache not saved', e); } },
+    async load() {
+      try {
+        // drop pulls from other users and anything older than 12 hours; keep other open tabs' pulls
+        const all = await tx('readonly', (os) => os.getAll()), keys = await tx('readonly', (os) => os.getAllKeys());
+        const stale = keys.filter((k, i) => !all[i] || all[i].user !== user() || Date.now() - all[i].at > TTL);
+        if (stale.length) await tx('readwrite', (os) => stale.forEach((k) => os.delete(k)));
+        const r = all[keys.indexOf(sid)];
+        return r && !stale.includes(sid) ? r : null;
+      } catch (e) { return null; }
+    },
+    async clear() { try { await tx('readwrite', (os) => os.delete(sid)); } catch (e) { /* ignore */ } },
+  };
+})();
+let QCACHE = null; // the record in use: { sig, raw, missingUsers, summary, at, form }
+function formSnapshot() {
+  const out = {};
+  $$('#step1 input[id], #step1 select[id], #step1 textarea[id]').forEach((el) => { if (el.type === 'file') return; out[el.id] = el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value; });
+  return out;
+}
+function formRestore(f) {
+  for (const [id, v] of Object.entries(f || {})) { const el = document.getElementById(id); if (!el) continue;
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v; else el.value = v;
+    el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+}
+const hhmm = (t) => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+function useCached(rec) {
+  S.raw = rec.raw; S.missingUsers = rec.missingUsers || []; S.mode = 'queries'; _activeCache.clear();
+  rebuildData();
+  ['students', 'units', 'monthly'].forEach((x) => setStatus(x, 'ok', `✓ dari query pukul ${hhmm(rec.at)} (tersimpan)`));
+  $('#dbStatus').innerHTML = `✓ ${rec.summary} · <b>data tersimpan dari query pukul ${hhmm(rec.at)}</b>. Klik "Tarik ulang" untuk data terbaru dari database.`;
+}
+function cachedNote(rec) {
+  return `Data query terakhir masih tersimpan (pukul ${hhmm(rec.at)} · ${rec.summary}). <a href="#" id="qcUse">Pakai data ini →</a> · <a href="#" id="qcFresh">Tarik ulang dari database</a>`;
+}
+function wireCachedNote() {
+  const u = $('#qcUse'), f = $('#qcFresh');
+  if (u) u.onclick = (e) => { e.preventDefault(); if (QCACHE) { useCached(QCACHE); go(2); } };
+  if (f) f.onclick = (e) => { e.preventDefault(); runDbQueries(true, true); };
+}
+async function restoreQueryCache() {
+  const rec = await QC.load(); if (!rec) return;
+  QCACHE = rec; formRestore(rec.form); useCached(rec);
+  $('#dbStatus1').innerHTML = cachedNote(rec); wireCachedNote();
+}
+async function runDbQueries(fromStep1, force) {
   const st = $('#dbStatus'), st1 = $('#dbStatus1');
   const sc = scopeFromForm();
   if (!sc.usernames.length && !sc.tutorIds.length && !sc.tutorNames.length && !sc.tags.length && !sc.minSessions) {
     st1.innerHTML = st.innerHTML = '<b style="color:#B91C1C">Isi dulu minimal satu filter di langkah 1: daftar username, sekolah, tag, atau minimal sesi.</b>'; return false;
   }
   if (DBRUN) return false;
+  const sig = QC.sig(sc);
+  if (!force && QCACHE && QCACHE.sig === sig) { // same filters as the last pull in this session: reuse it
+    useCached(QCACHE);
+    st1.innerHTML = `✓ Memakai data query pukul ${hhmm(QCACHE.at)} (filter sama). <a href="#" id="qcFresh">Tarik ulang dari database</a>`; wireCachedNote();
+    if (fromStep1) go(2);
+    return true;
+  }
   const btns = [$('#dbRun'), $('#dbRun1')]; btns.forEach((b) => { b.disabled = true; });
   const old1 = $('#dbRun1').textContent; $('#dbRun1').textContent = 'Menarik data…';
   st1.textContent = ''; st.textContent = '';
@@ -2460,7 +2524,9 @@ async function runDbQueries(fromStep1) {
     const lvlOk = S.data && S.data.withLevel;
     st.innerHTML = `✓ ${fmt(stuN.rows.length)} murid · ${fmt(units.length)} unit dikuasai · ${fmt(monthly.length)} bulan data sesi · ${mmss(Date.now() - P.t0)}` +
       (lvlOk ? '' : ' · <b style="color:#B91C1C">Unit belum punya section/level.</b> Isi UNIT_CATALOG_SHEET_ID di Apps Script, atau upload katalog unit di bawah.');
-    st1.innerHTML = '✓ Data sudah ditarik.';
+    st1.innerHTML = '✓ Data sudah ditarik dan disimpan untuk sesi ini.';
+    QCACHE = { sig, raw: S.raw, missingUsers: S.missingUsers || [], summary: `${fmt(stuN.rows.length)} murid · ${fmt(units.length)} unit`, at: Date.now(), form: formSnapshot() };
+    QC.save(QCACHE);
     ['students', 'units', 'monthly'].forEach((s) => setStatus(s, 'ok', '✓ loaded from the database'));
     P.title = 'Data berhasil ditarik'; P.finished = true; ok = true;
     if (fromStep1) { go(2); const p2 = $('#dbProg2'); p2.innerHTML = P.host.innerHTML; P.host.innerHTML = ''; P.host = p2; }
@@ -2645,7 +2711,7 @@ async function initGas() {
   if (!GAS || gasInit || !(window.SmartickAuth && SmartickAuth.token())) return;
   gasInit = true;
   $('#dbcard').style.display = ''; $('#gcard_off').style.display = 'none'; $('#gcard_on').style.display = '';
-  $('#dbRun').onclick = () => runDbQueries(false); $('#dbRun1').onclick = () => runDbQueries(true);
+  $('#dbRun').onclick = () => runDbQueries(false, true); $('#dbRun1').onclick = () => runDbQueries(true);
   $('#dbRun1').style.display = ''; $('#next1').textContent = 'Upload file sendiri →'; $('#next1').classList.remove('primary');
   $('#sqlCard').open = false; $('#sqlSummary').textContent = 'Lihat SQL yang dijalankan';
   $('#step1 .lead').textContent = 'Pilih subset murid dan isi detail laporan, lalu klik "Tarik data dari database". Ketiga query dijalankan langsung oleh Apps Script, jadi tidak perlu export atau upload.';
@@ -2658,6 +2724,7 @@ async function initGas() {
     SETUP = await gas('getSetup');
     if (!SETUP.db) { $('#dbStatus1').innerHTML = $('#dbStatus').innerHTML = 'Database belum dikonfigurasi di Apps Script (DB_URL, DB_USER, DB_PASS). Upload file tetap bisa.'; $('#dbRun').disabled = $('#dbRun1').disabled = true; }
     else if (!(SETUP.catalog || SETUP.unitJoin)) $('#dbStatus1').textContent = 'Catatan: section/level unit belum dikonfigurasi (UNIT_CATALOG_SHEET_ID).';
+    if (SETUP.db) await restoreQueryCache();
   } catch (e) { gasInit = false; $('#dbStatus1').textContent = 'Apps Script belum bisa dihubungi: ' + e.message; }
 }
 window.addEventListener('smartick-auth', () => initGas());
