@@ -8,9 +8,6 @@
 <script src="../assets/auth.js"></script>
 <script>window.SMK_REPORT_API = 'https://script.google.com/macros/s/AKfycbz4v_YMldJrUpkCgx2V9jlsr_BUfEAfLZbd6F0mE3WcbPwmIdxkbhc42QHBxR-JVj4y/exec'; // Apps Script web app from laporan-sekolah/apps-script.gs</script>
 <title>Smartick Indonesia | Generator Laporan Sekolah</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Raleway:wght@400;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -176,6 +173,14 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
   <div class="grid g2">
     <div class="card">
       <h3>Subset of users <span class="tag">filters combine with AND</span></h3>
+      <label class="check"><input type="checkbox" id="f_user_on"> Daftar username
+        <small>Upload file (xlsx/csv/txt) atau paste. Satu username per baris, kolom pertama dipakai.</small></label>
+      <div id="f_user_box" style="display:none">
+        <div class="drop" id="f_user_drop" style="padding:10px">
+          <div class="row"><input type="file" id="f_user_file" accept=".xlsx,.xls,.csv,.txt"><span id="f_user_count" style="color:var(--muted);font-size:12.5px"></span></div>
+          <textarea id="f_users" rows="4" style="margin-top:8px" placeholder="PU2-ALVINDI15&#10;P05-ARNALDOOS14&#10;…"></textarea>
+        </div>
+      </div>
       <label class="check"><input type="checkbox" id="f_school_on" checked> School (tutor principal)
         <small>Match on tutor id and/or tutor name</small></label>
       <div id="f_school_box" class="grid g2">
@@ -822,9 +827,35 @@ $$('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
 /* ================================================================== SQL */
 const sqlList = (s) => s.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
+/* username list: from an uploaded file (first column) or pasted text */
+function usernameList() {
+  const seen = new Set(), out = [];
+  for (const x of val('f_users').split(/[\n,;\t]+/)) { const u = x.trim(); if (u && !/^(username|usuario|user)$/i.test(u) && !seen.has(u)) { seen.add(u); out.push(u); } }
+  return out;
+}
+function refreshUserCount() {
+  const n = usernameList().length;
+  $('#f_user_count').textContent = n ? `${fmt(n)} username` : '';
+}
+async function loadUserFile(file) {
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = /\.(csv|txt)$/i.test(file.name) ? XLSX.read(new TextDecoder().decode(buf), { type: 'string', raw: true }) : XLSX.read(buf, { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: null, raw: true });
+    const users = rows.map((r) => (r && r[0] != null ? String(r[0]).trim() : '')).filter(Boolean);
+    setVal('f_users', users.join('\n')); setVal('f_user_on', true);
+    $('#f_user_box').style.display = '';
+    toast(`${fmt(usernameList().length)} username dari ${file.name}`);
+  } catch (e) { toast('File username tidak terbaca: ' + e.message); }
+  refreshUserCount(); renderSql();
+}
 function sqlParts() {
   const conds = [], descr = [];
   let tags = false;
+  if (val('f_user_on')) {
+    const us = usernameList();
+    if (us.length) { conds.push(`a.usuario IN (${us.map(q).join(', ')})`); descr.push(`${us.length} username`); }
+  }
   if (val('f_school_on')) {
     const ids = sqlList(val('f_tutor_ids')), names = sqlList(val('f_tutor_names'));
     if (ids.length) { conds.push(`t.id IN (${ids.map(q).join(', ')})`); descr.push(`tutor id ${ids.join(', ')}`); }
@@ -922,10 +953,16 @@ function renderSql() {
   };
   $('#sqlHint').innerHTML = (s.empty ? '<b style="color:#B91C1C">No subset filter set: this would select every student.</b> ' : '') + hints[S.sqlTab];
 }
-['f_school_on', 'f_tag_on', 'f_min_on', 'f_unitjoin'].forEach((id) => {
-  const box = { f_school_on: 'f_school_box', f_tag_on: 'f_tag_box', f_min_on: 'f_min_box', f_unitjoin: 'f_unitjoin_box' }[id];
+['f_user_on', 'f_school_on', 'f_tag_on', 'f_min_on', 'f_unitjoin'].forEach((id) => {
+  const box = { f_user_on: 'f_user_box', f_school_on: 'f_school_box', f_tag_on: 'f_tag_box', f_min_on: 'f_min_box', f_unitjoin: 'f_unitjoin_box' }[id];
   $('#' + id).addEventListener('change', () => { $('#' + box).style.display = val(id) ? '' : 'none'; });
 });
+$('#f_user_file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) loadUserFile(f); });
+const ud = $('#f_user_drop');
+ud.addEventListener('dragover', (e) => { e.preventDefault(); ud.classList.add('over'); });
+ud.addEventListener('dragleave', () => ud.classList.remove('over'));
+ud.addEventListener('drop', (e) => { e.preventDefault(); ud.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) loadUserFile(f); });
+$('#f_users').addEventListener('input', refreshUserCount);
 $('#step1').addEventListener('input', renderSql);
 $('#step1').addEventListener('change', renderSql);
 $$('#sqlTabs button').forEach((b) => b.onclick = () => { $$('#sqlTabs button').forEach((x) => x.classList.toggle('on', x === b)); S.sqlTab = b.dataset.q; renderSql(); });
@@ -1044,7 +1081,7 @@ function loadWorkbook(f, name) {
   setStatus('workbook', 'ok', `✓ ${esc(name)}<br>Summary: <b>${esc(master[0] || '— (units counted from session data)')}</b> · Sessions: ${session.map(esc).join(', ')} · Read: ${readSess.map(esc).join(', ')}${monthly.length ? ` · Monthly: ${esc(monthly[0])}` : ''}<br>${fmt(units.length)} unit rows`);
   rebuildData();
 }
-$$('.drop').forEach((d) => {
+$$('.drop[data-slot]').forEach((d) => {
   const slot = d.dataset.slot, inp = $('input[type=file]', d);
   inp.onchange = () => inp.files[0] && handleFile(slot, inp.files[0]);
   d.addEventListener('dragover', (e) => { e.preventDefault(); d.classList.add('over'); });
@@ -1893,7 +1930,7 @@ async function gasSave(blob, name) {
 /* ---- step 2: run queries */
 function scopeFromForm() {
   const list = (id) => sqlList(val(id));
-  return { tutorIds: val('f_school_on') ? list('f_tutor_ids') : [], tutorNames: val('f_school_on') ? list('f_tutor_names') : [],
+  return { usernames: val('f_user_on') ? usernameList() : [], tutorIds: val('f_school_on') ? list('f_tutor_ids') : [], tutorNames: val('f_school_on') ? list('f_tutor_names') : [],
     tags: val('f_tag_on') ? list('f_tags') : [], minSessions: val('f_min_on') ? val('f_min') : null, excludeDeleted: val('f_borrado') };
 }
 const toObjs = (t) => (t ? t.rows.map((r) => Object.fromEntries(t.cols.map((c, i) => [c, r[i]]))) : null);
@@ -1912,8 +1949,8 @@ function progRender() {
 async function runDbQueries(fromStep1) {
   const st = $('#dbStatus'), st1 = $('#dbStatus1');
   const sc = scopeFromForm();
-  if (!sc.tutorIds.length && !sc.tutorNames.length && !sc.tags.length && !sc.minSessions) {
-    st1.innerHTML = st.innerHTML = '<b style="color:#B91C1C">Isi dulu minimal satu filter di langkah 1: sekolah, tag, atau minimal sesi.</b>'; return false;
+  if (!sc.usernames.length && !sc.tutorIds.length && !sc.tutorNames.length && !sc.tags.length && !sc.minSessions) {
+    st1.innerHTML = st.innerHTML = '<b style="color:#B91C1C">Isi dulu minimal satu filter di langkah 1: daftar username, sekolah, tag, atau minimal sesi.</b>'; return false;
   }
   if (DBRUN) return false;
   const btns = [$('#dbRun'), $('#dbRun1')]; btns.forEach((b) => { b.disabled = true; });
@@ -1931,7 +1968,18 @@ async function runDbQueries(fromStep1) {
     const stu = await gas('queryStudents', sc); stop();
     const students = toObjs(stu);
     if (!students.length) throw new Error('Tidak ada murid yang cocok dengan filter ini.');
-    step(0, 'done', `${fmt(students.length)} murid (${stu.seconds} dtk)`);
+    let missingTxt = '';
+    if (sc.usernames.length) {
+      const found = new Set(students.map((s) => String(s.username).trim().toLowerCase()));
+      const missing = sc.usernames.filter((u) => !found.has(u.toLowerCase()));
+      if (missing.length) {
+        missingTxt = ` · ${fmt(missing.length)} dari ${fmt(sc.usernames.length)} username tidak ditemukan`;
+        P.note = `Username tidak ditemukan${sc.tags.length || sc.tutorIds.length || sc.tutorNames.length || sc.minSessions ? ' (atau tersaring oleh filter lain)' : ''}: ` +
+          missing.slice(0, 15).map((u) => `<code>${esc(u)}</code>`).join(', ') + (missing.length > 15 ? ` dan ${fmt(missing.length - 15)} lainnya` : '');
+        S.missingUsers = missing;
+      } else S.missingUsers = [];
+    }
+    step(0, 'done', `${fmt(students.length)} murid (${stu.seconds} dtk)${missingTxt}`);
     // batches of curricula
     const curToUser = new Map(); for (const s of students) if (s.curriculo != null) curToUser.set(String(s.curriculo), String(s.username).trim());
     const ids = [...curToUser.keys()], B = 200, batches = [];

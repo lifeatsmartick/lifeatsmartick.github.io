@@ -118,11 +118,14 @@ function where_(s) {
   var c = [], p = [], tag = false;
   var clean = function (a) { return (a || []).map(function (x) { return String(x).trim(); }).filter(String); };
   var ids = clean(s.tutorIds), names = clean(s.tutorNames), tags = clean(s.tags);
+  var users = clean(s.usernames);
+  if (users.length > 10000) throw new Error('Daftar username terlalu panjang (maks. 10.000).');
+  if (users.length) { c.push('a.usuario IN (' + users.map(function () { return '?'; }).join(',') + ')'); p = p.concat(users); }
   if (ids.length) { c.push('t.id IN (' + ids.map(function () { return '?'; }).join(',') + ')'); p = p.concat(ids); }
   if (names.length) { c.push('t.nombre IN (' + names.map(function () { return '?'; }).join(',') + ')'); p = p.concat(names); }
   if (tags.length) { c.push('e.nombre IN (' + tags.map(function () { return '?'; }).join(',') + ')'); p = p.concat(tags); tag = true; }
   if (s.minSessions != null && s.minSessions !== '') { c.push('cu.num_sesiones_totales >= ?'); p.push(Math.max(0, parseInt(s.minSessions, 10) || 0)); }
-  if (!c.length) throw new Error('Set at least one filter (school, tags or minimum sessions) before running the queries.');
+  if (!c.length) throw new Error('Set at least one filter (username list, school, tags or minimum sessions) before running the queries.');
   if (s.excludeDeleted !== false) c.push("a.usuario NOT LIKE '%borrado%'");
   return {
     sql: c.join('\n  AND '), params: p,
