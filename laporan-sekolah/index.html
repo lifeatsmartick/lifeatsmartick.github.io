@@ -104,6 +104,28 @@ table.data tr:hover td{background:#FFF7ED}
 .busy{position:fixed;inset:0;background:rgba(244,246,250,.75);display:none;place-items:center;z-index:60;font:700 15px Raleway;color:var(--blue)}
 .busy.show{display:grid}
 .bestcase-row{display:grid;grid-template-columns:160px 1fr;gap:8px;align-items:center;margin:4px 0}
+.prog{background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:12px;padding:16px 20px;margin-top:16px}
+.prog-head{display:flex;align-items:center;gap:12px}
+.prog-head b{font:700 15px Raleway;color:var(--blue)}
+.prog-time{margin-left:auto;font:600 13px ui-monospace,Menlo,monospace;color:var(--muted)}
+.prog-steps{list-style:none;margin:12px 0 0;padding:0}
+.prog-steps li{position:relative;padding:6px 0 6px 30px;color:var(--muted);font-size:13.5px}
+.prog-steps li::before{content:'';position:absolute;left:4px;top:9px;width:14px;height:14px;border-radius:50%;border:2px solid #CBD5E1;box-sizing:border-box}
+.prog-steps li.active{color:var(--ink);font-weight:600}
+.prog-steps li.active::before{border-color:var(--orange);border-top-color:transparent;animation:spin 0.8s linear infinite}
+.prog-steps li.done{color:var(--ink)}
+.prog-steps li.done::before{background:var(--ok);border-color:var(--ok)}
+.prog-steps li.done::after{content:'✓';position:absolute;left:7px;top:6px;color:#fff;font-size:10px;font-weight:700}
+.prog-steps li.err{color:var(--err)}
+.prog-steps li.err::before{background:var(--err);border-color:var(--err)}
+.prog-steps li span{font-weight:400;color:var(--muted)}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;margin:6px 0 2px;overflow:hidden}
+.prog-bar i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .4s}
+.prog-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.prog-steps li.active::before{animation:none}}
+.gs-embed{position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;margin-top:10px}
+.gs-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #chartStage{position:fixed;left:-99999px;top:0;width:1600px;height:900px}
 
 /* login gate (sama dengan laporan-progres / okr-2027) */
@@ -213,6 +235,7 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
       <button class="btn accent big" id="dbRun1" style="display:none">Tarik data dari database →</button>
     </span>
   </div>
+  <div id="dbProg1"></div>
 </section>
 
 <!-- ============================== STEP 2 ============================== -->
@@ -222,6 +245,7 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
   <div class="card" id="dbcard" style="display:none;margin-bottom:16px;border-color:#F97316">
     <h3>Data dari database Smartick</h3>
     <div class="row"><span id="dbStatus" style="color:var(--muted)">Belum ditarik. Atur subset di langkah 1, lalu klik "Tarik data dari database".</span><button class="btn right" id="dbRun">Tarik ulang</button></div>
+    <div id="dbProg2"></div>
     <p style="margin:10px 0 0;color:var(--muted);font-size:12.5px">Atau upload hasil query / workbook di bawah ini.</p>
   </div>
   <div class="seg" id="dataMode" style="margin-bottom:14px"><button class="on" data-m="queries">From query results</button><button data-m="workbook">From an existing SKS_*.xlsx workbook</button></div>
@@ -1844,7 +1868,8 @@ async function ensureTemplates() {
   if (window.SmkTemplates) return window.SmkTemplates;
   busy(true, 'Loading template rules…');
   const code = await gas('getTemplatesJs');
-  (new Function(code))();
+  try { (new Function(code))(); }
+  catch (e) { throw new Error(`File "templates" di Apps Script rusak atau masih versi lama (HTML). Hapus file templates yang lama, tambahkan script file "templates" berisi templates.gs dari zip terbaru, lalu Deploy → Manage deployments → Edit → New version. (${e.message})`); }
   if (!window.SmkTemplates) throw new Error('Template rules could not be loaded from Apps Script (file "templates").');
   return window.SmkTemplates;
 }
@@ -1869,40 +1894,101 @@ function scopeFromForm() {
     tags: val('f_tag_on') ? list('f_tags') : [], minSessions: val('f_min_on') ? val('f_min') : null, excludeDeleted: val('f_borrado') };
 }
 const toObjs = (t) => (t ? t.rows.map((r) => Object.fromEntries(t.cols.map((c, i) => [c, r[i]]))) : null);
+/* ---- step 1: pull data from the database, in steps, with a progress panel */
+let DBRUN = null;
+const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+function progRender() {
+  const P = DBRUN; if (!P) return;
+  const el = Date.now() - P.t0;
+  P.host.innerHTML = `<div class="prog" role="status" aria-live="polite">
+    <div class="prog-head"><b>${esc(P.title)}</b><span class="prog-time" title="Waktu berjalan">${mmss(el)}</span>${P.finished ? '' : '<button class="btn" type="button" id="dbCancel">Batal</button>'}</div>
+    <ol class="prog-steps">${P.steps.map((s) => `<li class="${s.s}">${esc(s.t)}${s.d ? ` <span>· ${esc(s.d)}</span>` : ''}${s.pct != null && s.s === 'active' ? `<div class="prog-bar"><i style="width:${Math.round(s.pct)}%"></i></div>` : ''}</li>`).join('')}</ol>
+    ${P.note ? `<div class="prog-note">${P.note}</div>` : ''}</div>`;
+  const c = $('#dbCancel'); if (c) c.onclick = () => { P.cancel = true; P.note = 'Membatalkan… (permintaan yang sedang berjalan dibiarkan selesai, hasilnya diabaikan)'; progRender(); };
+}
 async function runDbQueries(fromStep1) {
   const st = $('#dbStatus'), st1 = $('#dbStatus1');
   const sc = scopeFromForm();
   if (!sc.tutorIds.length && !sc.tutorNames.length && !sc.tags.length && !sc.minSessions) {
     st1.innerHTML = st.innerHTML = '<b style="color:#B91C1C">Isi dulu minimal satu filter di langkah 1: sekolah, tag, atau minimal sesi.</b>'; return false;
   }
+  if (DBRUN) return false;
   const btns = [$('#dbRun'), $('#dbRun1')]; btns.forEach((b) => { b.disabled = true; });
   const old1 = $('#dbRun1').textContent; $('#dbRun1').textContent = 'Menarik data…';
-  st1.textContent = 'Menjalankan 3 query di database… (sekolah besar bisa ±1 menit)'; st.textContent = st1.textContent;
+  st1.textContent = ''; st.textContent = '';
+  $('#dbProg1').innerHTML = ''; $('#dbProg2').innerHTML = '';
+  const P = DBRUN = { host: fromStep1 ? $('#dbProg1') : $('#dbProg2'), t0: Date.now(), cancel: false, finished: false, title: 'Menarik data dari database Smartick', note: '',
+    steps: [{ t: 'Mencari murid yang sesuai filter', s: 'active' }, { t: 'Mengambil sesi & unit yang dikuasai', s: '' }, { t: 'Mengambil kurikulum (section & level unit)', s: '' }, { t: 'Menyiapkan data', s: '' }] };
+  const timer = setInterval(progRender, 1000); progRender();
+  const step = (i, s, d, pct) => { Object.assign(P.steps[i], { s, d: d != null ? d : P.steps[i].d, pct }); progRender(); };
+  const stop = () => { if (P.cancel) throw new Error('Dibatalkan.'); };
   let ok = false;
   try {
-    const out = await gas('runQueries', scopeFromForm());
-    const students = normRows(toObjs(out.students), 'students');
-    const units = [];
-    for (const [u, packed] of out.units.rows) {
-      if (!packed) continue;
-      for (const rec of String(packed).split('|~|')) {
-        const f = rec.split('~^~');
-        units.push({ datetime: f[0], username: u, test_type: f[1], units: f[2], section: out.unitsHaveLevel ? (f[3] || null) : null, level: out.unitsHaveLevel ? (f[4] || null) : null });
+    const catP = (SETUP && SETUP.catalog) ? gas('getCatalog').catch((e) => ({ error: e.message })) : Promise.resolve(null);
+    const stu = await gas('queryStudents', sc); stop();
+    const students = toObjs(stu);
+    if (!students.length) throw new Error('Tidak ada murid yang cocok dengan filter ini.');
+    step(0, 'done', `${fmt(students.length)} murid (${stu.seconds} dtk)`);
+    // batches of curricula
+    const curToUser = new Map(); for (const s of students) if (s.curriculo != null) curToUser.set(String(s.curriculo), String(s.username).trim());
+    const ids = [...curToUser.keys()], B = 200, batches = [];
+    for (let i = 0; i < ids.length; i += B) batches.push(ids.slice(i, i + B));
+    const agg = new Map(), uni = new Map(), units = [], months = new Map(); let unitsHaveLevel = false, done = 0, nb = 0;
+    const tB = Date.now();
+    if (ids.length > 3000) P.note = `Filter ini mencakup ${fmt(ids.length)} murid, jadi prosesnya bisa beberapa menit. Persempit filter kalau tidak perlu semuanya.`;
+    step(1, 'active', `0/${fmt(ids.length)} murid`, 0);
+    let next = 0;
+    const worker = async () => {
+      while (next < batches.length && !P.cancel) {
+        const b = batches[next++];
+        const r = await gas('queryBatch', b);
+        if (P.cancel) return;
+        r.agg.rows.forEach((row) => agg.set(String(row[0]), Object.fromEntries(r.agg.cols.map((c, i) => [c, row[i]]))));
+        r.uni.rows.forEach((row) => uni.set(String(row[0]), row[1]));
+        unitsHaveLevel = r.unitsHaveLevel;
+        for (const [cur, packed] of r.units.rows) {
+          if (!packed) continue; const u = curToUser.get(String(cur)); if (!u) continue;
+          for (const rec of String(packed).split('|~|')) { const f = rec.split('~^~');
+            units.push({ datetime: f[0], username: u, test_type: f[1], units: f[2], section: r.unitsHaveLevel ? (f[3] || null) : null, level: r.unitsHaveLevel ? (f[4] || null) : null }); }
+        }
+        for (const [y, m, ses, act] of r.monthly.rows) { const k = `${y}-${m}`; const o = months.get(k) || { year: +y, month: +m, sessions: 0, students: 0 }; o.sessions += +ses; o.students += +act; months.set(k, o); }
+        done += b.length; nb++;
+        const el = Date.now() - tB, eta = done ? el / done * (ids.length - done) : 0;
+        step(1, 'active', `batch ${nb}/${batches.length} · ${fmt(done)}/${fmt(ids.length)} murid · ${fmt(units.length)} unit${done < ids.length ? ` · sisa ±${mmss(eta)}` : ''}`, done / ids.length * 100);
       }
-    }
-    const monthly = normRows(toObjs(out.monthly), 'monthly');
-    const catalog = out.catalog ? normRows(toObjs(out.catalog), 'catalog') : null;
-    S.raw = { students: students.rows, units, monthly: monthly.rows, catalog: catalog && !catalog.miss.length ? catalog.rows : null, sheetGroup: null };
+    };
+    await Promise.all(Array.from({ length: Math.min(3, batches.length) }, worker)); stop();
+    step(1, 'done', `${fmt(units.length)} unit dikuasai dari ${fmt(ids.length)} murid (${Math.round((Date.now() - tB) / 1000)} dtk)`);
+    step(2, 'active');
+    const cat = await catP; stop();
+    let catalog = null;
+    if (cat && !cat.error) { catalog = normRows(toObjs(cat), 'catalog'); step(2, 'done', catalog.miss.length ? 'format sheet tidak dikenali' : `${fmt(catalog.rows.length)} unit di katalog`); }
+    else step(2, cat && cat.error ? 'err' : 'done', cat && cat.error ? cat.error : (unitsHaveLevel ? 'section & level dari database' : 'belum dikonfigurasi (UNIT_CATALOG_SHEET_ID)'));
+    step(3, 'active');
+    const merged = students.map((s) => { const a = agg.get(String(s.curriculo)) || {};
+      return { ...s, completed_sessions: a.completed_sessions ?? 0, total_duration: a.total_duration ?? 0, started_sessions: a.total_sessions ?? 0,
+        pctg_attendance: a.pctg_attendance ?? 0, total_units: uni.get(String(s.curriculo)) ?? 0 }; });
+    const stuN = normRows(merged, 'students');
+    const monthly = [...months.values()].sort((x, y) => x.year - y.year || x.month - y.month);
+    S.raw = { students: stuN.rows, units, monthly, catalog: catalog && !catalog.miss.length ? catalog.rows : null, sheetGroup: null };
     S.mode = 'queries'; _activeCache.clear();
     rebuildData();
+    step(3, 'done', `${fmt(stuN.rows.length)} murid siap`);
     const lvlOk = S.data && S.data.withLevel;
-    st.innerHTML = `✓ ${fmt(students.rows.length)} murid · ${fmt(units.length)} unit dikuasai · ${fmt(monthly.rows.length)} bulan data sesi (${out.seconds} detik)` +
-      (lvlOk ? '' : ' · <b style="color:#B91C1C">No section/level for the units.</b> Set UNIT_JOIN or UNIT_CATALOG_SHEET_ID in the script properties, or upload a unit catalog below.');
+    st.innerHTML = `✓ ${fmt(stuN.rows.length)} murid · ${fmt(units.length)} unit dikuasai · ${fmt(monthly.length)} bulan data sesi · ${mmss(Date.now() - P.t0)}` +
+      (lvlOk ? '' : ' · <b style="color:#B91C1C">Unit belum punya section/level.</b> Isi UNIT_CATALOG_SHEET_ID di Apps Script, atau upload katalog unit di bawah.');
+    st1.innerHTML = '✓ Data sudah ditarik.';
     ['students', 'units', 'monthly'].forEach((s) => setStatus(s, 'ok', '✓ loaded from the database'));
-    st1.innerHTML = '✓ Data sudah ditarik.'; ok = true;
-    if (fromStep1) go(2);
-  } catch (e) { st.innerHTML = st1.innerHTML = `<b style="color:#B91C1C">${esc(e.message)}</b>`; }
-  finally { btns.forEach((b) => { b.disabled = false; }); $('#dbRun1').textContent = old1; }
+    P.title = 'Data berhasil ditarik'; P.finished = true; ok = true;
+    if (fromStep1) { go(2); const p2 = $('#dbProg2'); p2.innerHTML = P.host.innerHTML; P.host.innerHTML = ''; P.host = p2; }
+  } catch (e) {
+    const i = P.steps.findIndex((s) => s.s === 'active'); if (i >= 0) P.steps[i].s = 'err';
+    P.title = e.message === 'Dibatalkan.' ? 'Dibatalkan' : 'Gagal menarik data'; P.finished = true; P.note = esc(e.message);
+    st.innerHTML = st1.innerHTML = `<b style="color:#B91C1C">${esc(e.message)}</b>`;
+  } finally {
+    clearInterval(timer); progRender(); DBRUN = null;
+    btns.forEach((b) => { b.disabled = false; }); $('#dbRun1').textContent = old1;
+  }
   return ok;
 }
 
@@ -2049,6 +2135,7 @@ async function createGoogleReport() {
     busy(true, 'Removing the original school\'s slides and renumbering…');
     const fin = await gas('deckFinish', deck.deckId, { removeIds: o.removeIds, noNumberIds: o.noNumberIds, renumber: true });
     addSaved(`Google Slides: Laporan Smartick ke ${st.school}`, fin.url);
+    out.insertAdjacentHTML('beforeend', `<div class="gs-embed"><iframe title="Google Slides" loading="lazy" allowfullscreen src="https://docs.google.com/presentation/d/${encodeURIComponent(deck.deckId)}/embed?start=false&loop=false"></iframe></div>`);
     out.insertAdjacentHTML('beforeend', renderReview(reviewList(tpl, insp, results, V), 'Review before sending:'));
     toast('Google Slides and Sheet created');
   } catch (e) { console.error(e); showError('Creating the Google report failed: ' + e.message); }
@@ -2065,6 +2152,9 @@ async function initGas() {
   $('#step1 .lead').textContent = 'Pilih subset murid dan isi detail laporan, lalu klik "Tarik data dari database". Ketiga query dijalankan langsung oleh Apps Script, jadi tidak perlu export atau upload.';
   const uj = $('#f_unitjoin'); if (uj) { uj.checked = false; uj.closest('label').style.display = 'none'; $('#f_unitjoin_box').style.display = 'none'; }
   $('#t_check').onclick = checkTemplate; $('#t_make').onclick = createGoogleReport;
+  const tabS = $('#outTabs button[data-o="slides"]'); if (tabS) tabS.textContent = 'Pratinjau cepat';
+  const lead = $('#out_slides .lead'); if (lead) lead.innerHTML = '<b>Pratinjau cepat dengan desain sederhana</b>, untuk mengecek angka dan teks. Desain final (salinan deck asli) dibuat oleh tombol <b>Create Google Slides + Sheet</b> di atas dan langsung tampil di sana.';
+  $('#dlPptx').textContent = '⬇ .pptx (desain sederhana)';
   try {
     SETUP = await gas('getSetup');
     if (!SETUP.db) { $('#dbStatus1').innerHTML = $('#dbStatus').innerHTML = 'Database belum dikonfigurasi di Apps Script (DB_URL, DB_USER, DB_PASS). Upload file tetap bisa.'; $('#dbRun').disabled = $('#dbRun1').disabled = true; }
