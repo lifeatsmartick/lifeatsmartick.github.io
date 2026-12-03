@@ -194,8 +194,9 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
     </div>
   </div>
 
-  <div class="card" style="margin-top:16px">
-    <div class="row" style="margin-bottom:10px"><h3 style="margin:0">Generated SQL</h3>
+  <details class="card" id="sqlCard" open style="margin-top:16px">
+    <summary style="cursor:pointer;font:700 15px Raleway;color:var(--blue)" id="sqlSummary">Generated SQL</summary>
+    <div class="row" style="margin:10px 0"><span></span>
       <div class="seg right" id="sqlTabs"><button class="on" data-q="students">student_list</button><button data-q="units">units_overcome</button><button data-q="monthly">monthly_session_count</button></div>
     </div>
     <div class="sql-block">
@@ -204,8 +205,14 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
       <pre id="sqlOut"></pre>
     </div>
     <div class="note" style="margin-top:12px">These are your three queries with fixes. The units and monthly queries were missing the <code>etiqueta</code> join that the tag filter needs. <code>DISTINCT</code> was added so a student with two matching tags isn't counted twice. The student list now also returns <code>a.nombre</code> so slides can show real names.</div>
+  </details>
+  <div class="foot-actions" style="align-items:center;gap:12px">
+    <span id="dbStatus1" style="color:var(--muted);font-size:13px"></span>
+    <span class="row" style="margin-left:auto">
+      <button class="btn primary big" data-go="2" id="next1">Next: upload data →</button>
+      <button class="btn accent big" id="dbRun1" style="display:none">Tarik data dari database →</button>
+    </span>
   </div>
-  <div class="foot-actions"><span></span><button class="btn primary big" data-go="2">Next: upload data →</button></div>
 </section>
 
 <!-- ============================== STEP 2 ============================== -->
@@ -213,9 +220,9 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
   <h2>2 · Upload the query results</h2>
   <p class="lead">CSV or XLSX, straight from the DB client. Column names are matched flexibly (e.g. <code>usuario</code> or <code>username</code>). Files stay in this browser and are never uploaded anywhere.</p>
   <div class="card" id="dbcard" style="display:none;margin-bottom:16px;border-color:#F97316">
-    <h3>Pull straight from the Smartick database</h3>
-    <p style="margin:0 0 10px;color:var(--muted)">Runs the three queries for the subset you set in step 1 and loads the results here. Nothing to export or upload.</p>
-    <div class="row"><button class="btn accent" id="dbRun">Run queries now</button><span id="dbStatus" style="color:var(--muted)"></span></div>
+    <h3>Data dari database Smartick</h3>
+    <div class="row"><span id="dbStatus" style="color:var(--muted)">Belum ditarik. Atur subset di langkah 1, lalu klik "Tarik data dari database".</span><button class="btn right" id="dbRun">Tarik ulang</button></div>
+    <p style="margin:10px 0 0;color:var(--muted);font-size:12.5px">Atau upload hasil query / workbook di bawah ini.</p>
   </div>
   <div class="seg" id="dataMode" style="margin-bottom:14px"><button class="on" data-m="queries">From query results</button><button data-m="workbook">From an existing SKS_*.xlsx workbook</button></div>
   <div id="mode_queries" class="grid g2">
@@ -1862,8 +1869,16 @@ function scopeFromForm() {
     tags: val('f_tag_on') ? list('f_tags') : [], minSessions: val('f_min_on') ? val('f_min') : null, excludeDeleted: val('f_borrado') };
 }
 const toObjs = (t) => (t ? t.rows.map((r) => Object.fromEntries(t.cols.map((c, i) => [c, r[i]]))) : null);
-async function runDbQueries() {
-  const st = $('#dbStatus'); st.textContent = 'Running queries… (big schools can take a minute)'; $('#dbRun').disabled = true;
+async function runDbQueries(fromStep1) {
+  const st = $('#dbStatus'), st1 = $('#dbStatus1');
+  const sc = scopeFromForm();
+  if (!sc.tutorIds.length && !sc.tutorNames.length && !sc.tags.length && !sc.minSessions) {
+    st1.innerHTML = st.innerHTML = '<b style="color:#B91C1C">Isi dulu minimal satu filter di langkah 1: sekolah, tag, atau minimal sesi.</b>'; return false;
+  }
+  const btns = [$('#dbRun'), $('#dbRun1')]; btns.forEach((b) => { b.disabled = true; });
+  const old1 = $('#dbRun1').textContent; $('#dbRun1').textContent = 'Menarik data…';
+  st1.textContent = 'Menjalankan 3 query di database… (sekolah besar bisa ±1 menit)'; st.textContent = st1.textContent;
+  let ok = false;
   try {
     const out = await gas('runQueries', scopeFromForm());
     const students = normRows(toObjs(out.students), 'students');
@@ -1881,12 +1896,14 @@ async function runDbQueries() {
     S.mode = 'queries'; _activeCache.clear();
     rebuildData();
     const lvlOk = S.data && S.data.withLevel;
-    if (catalog) st.dataset.cat = '1';
-    st.innerHTML = `✓ ${fmt(students.rows.length)} students · ${fmt(units.length)} units overcome · ${fmt(monthly.rows.length)} months (${out.seconds}s)` +
+    st.innerHTML = `✓ ${fmt(students.rows.length)} murid · ${fmt(units.length)} unit dikuasai · ${fmt(monthly.rows.length)} bulan data sesi (${out.seconds} detik)` +
       (lvlOk ? '' : ' · <b style="color:#B91C1C">No section/level for the units.</b> Set UNIT_JOIN or UNIT_CATALOG_SHEET_ID in the script properties, or upload a unit catalog below.');
     ['students', 'units', 'monthly'].forEach((s) => setStatus(s, 'ok', '✓ loaded from the database'));
-  } catch (e) { st.innerHTML = `<b style="color:#B91C1C">${esc(e.message)}</b>`; }
-  finally { $('#dbRun').disabled = false; }
+    st1.innerHTML = '✓ Data sudah ditarik.'; ok = true;
+    if (fromStep1) go(2);
+  } catch (e) { st.innerHTML = st1.innerHTML = `<b style="color:#B91C1C">${esc(e.message)}</b>`; }
+  finally { btns.forEach((b) => { b.disabled = false; }); $('#dbRun1').textContent = old1; }
+  return ok;
 }
 
 /* ---- step 4: Google Slides from the original deck */
@@ -2042,12 +2059,17 @@ async function initGas() {
   if (!GAS || gasInit || !(window.SmartickAuth && SmartickAuth.token())) return;
   gasInit = true;
   $('#dbcard').style.display = ''; $('#gcard_off').style.display = 'none'; $('#gcard_on').style.display = '';
-  $('#dbRun').onclick = runDbQueries; $('#t_check').onclick = checkTemplate; $('#t_make').onclick = createGoogleReport;
+  $('#dbRun').onclick = () => runDbQueries(false); $('#dbRun1').onclick = () => runDbQueries(true);
+  $('#dbRun1').style.display = ''; $('#next1').textContent = 'Upload file sendiri →'; $('#next1').classList.remove('primary');
+  $('#sqlCard').open = false; $('#sqlSummary').textContent = 'Lihat SQL yang dijalankan';
+  $('#step1 .lead').textContent = 'Pilih subset murid dan isi detail laporan, lalu klik "Tarik data dari database". Ketiga query dijalankan langsung oleh Apps Script, jadi tidak perlu export atau upload.';
+  const uj = $('#f_unitjoin'); if (uj) { uj.checked = false; uj.closest('label').style.display = 'none'; $('#f_unitjoin_box').style.display = 'none'; }
+  $('#t_check').onclick = checkTemplate; $('#t_make').onclick = createGoogleReport;
   try {
     SETUP = await gas('getSetup');
-    if (!SETUP.db) { $('#dbStatus').innerHTML = 'Database belum dikonfigurasi di Apps Script (DB_URL, DB_USER, DB_PASS). Upload file tetap bisa.'; $('#dbRun').disabled = true; }
-    else $('#dbStatus').textContent = `Terhubung sebagai ${SETUP.user}.` + (SETUP.catalog || SETUP.unitJoin ? '' : ' Section/level unit belum dikonfigurasi (UNIT_CATALOG_SHEET_ID).');
-  } catch (e) { gasInit = false; $('#dbStatus').textContent = 'Apps Script belum bisa dihubungi: ' + e.message; }
+    if (!SETUP.db) { $('#dbStatus1').innerHTML = $('#dbStatus').innerHTML = 'Database belum dikonfigurasi di Apps Script (DB_URL, DB_USER, DB_PASS). Upload file tetap bisa.'; $('#dbRun').disabled = $('#dbRun1').disabled = true; }
+    else if (!(SETUP.catalog || SETUP.unitJoin)) $('#dbStatus1').textContent = 'Catatan: section/level unit belum dikonfigurasi (UNIT_CATALOG_SHEET_ID).';
+  } catch (e) { gasInit = false; $('#dbStatus1').textContent = 'Apps Script belum bisa dihubungi: ' + e.message; }
 }
 window.addEventListener('smartick-auth', () => initGas());
 initGas();
