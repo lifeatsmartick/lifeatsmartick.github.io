@@ -162,15 +162,30 @@ function sqlMode_(conn) {
   // GROUP BY a.id with joined columns (as in student_list.sql) is refused under ONLY_FULL_GROUP_BY
   var st = conn.createStatement(); st.execute("SET SESSION sql_mode = (SELECT REPLACE(@@SESSION.sql_mode, 'ONLY_FULL_GROUP_BY', ''))"); st.close();
 }
+/* Active contract = the student is linked to a school contract (alumno_contrato_colegio → contrato_colegio)
+   that runs today: started, not ended, not cancelled. Optional script property CONTRACT_STATES limits
+   contrato_colegio.estado too (comma separated, e.g. ACTIVO). school_contract tells, for the page's note,
+   whether the student's school (tutor_principal) has such a contract even without a per-student link. */
+function contractSql_() {
+  var states = String(P.getProperty('CONTRACT_STATES') || '').split(',').map(function (x) { return x.trim().replace(/[^A-Za-z0-9_ -]/g, ''); }).filter(String);
+  var live = function (a) { return '(' + a + '.fecha_inicio IS NULL OR ' + a + '.fecha_inicio <= CURDATE()) AND (' + a + '.fecha_fin IS NULL OR ' + a + '.fecha_fin >= CURDATE())'; };
+  var cc = live('cc') + ' AND (cc.fecha_cancelacion IS NULL OR cc.fecha_cancelacion > CURDATE())' +
+    (states.length ? ' AND cc.estado IN (' + states.map(function (x) { return "'" + x + "'"; }).join(',') + ')' : '');
+  return {
+    student: 'EXISTS (SELECT 1 FROM alumno_contrato_colegio acc JOIN contrato_colegio cc ON cc.id = acc.contrato WHERE acc.alumno = a.id AND ' + live('acc') + ' AND ' + cc + ')',
+    school: 'EXISTS (SELECT 1 FROM contrato_colegio cc WHERE cc.colegio = a.tutor_principal AND ' + cc + ')',
+  };
+}
 function queryStudents_(scope) {
-  var w = where_(scope), conn = conn_(), t0 = Date.now();
+  var w = where_(scope), conn = conn_(), t0 = Date.now(), k = contractSql_();
   try {
     sqlMode_(conn);
     var students = q_(conn, [
       'SELECT a.id AS id, a.nombre AS name, a.fecha_nacimiento AS birthdate, a.genero AS sex, a.usuario AS username,',
       '  t.nombre AS schools, c.grupo AS class_name, cu.id AS curriculo,',
       '  cu.fecha_primera_sesion AS first_session, cu.fecha_ultima_sesion AS last_session,',
-      '  cu.calificacion_global AS overall_performance, cu.efectividad_media AS avg_effectiveness',
+      '  cu.calificacion_global AS overall_performance, cu.efectividad_media AS avg_effectiveness,',
+      '  ' + k.student + ' AS active_contract, ' + k.school + ' AS school_contract',
       'FROM alumno a',
       'LEFT JOIN curriculo cu ON a.id = cu.alumno',
       'LEFT JOIN tutor t ON a.tutor_principal = t.id',
