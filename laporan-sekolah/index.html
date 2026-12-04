@@ -196,7 +196,7 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
         <small>cu.num_sesiones_totales &ge; N</small></label>
       <div id="f_min_box" style="display:none"><label>N sessions</label><input type="number" id="f_min" value="30" min="0"></div>
       <label class="check"><input type="checkbox" id="f_borrado" checked> Exclude deleted users <small>usuario NOT LIKE '%borrado%'</small></label>
-      <label class="check"><input type="checkbox" id="f_contract" checked> Hanya murid dengan kontrak aktif <small>alumno_contrato_colegio → contrato_colegio yang berjalan hari ini (belum berakhir, tidak dibatalkan)</small></label>
+      <label class="check"><input type="checkbox" id="f_contract" checked> Hanya murid dengan kontrak aktif <small>alumno_contrato_colegio → contrato_colegio yang masih berjalan pada tanggal "Data cutoff" (hari ini kalau kosong)</small></label>
       <label class="check"><input type="checkbox" id="f_unitjoin"> Join section &amp; level directly in the units query
         <small>Only if you know the unit catalog table. Otherwise upload a unit catalog in step 2.</small></label>
       <div id="f_unitjoin_box" style="display:none" class="grid g2">
@@ -1066,12 +1066,23 @@ async function loadUserFile(file) {
   } catch (e) { toast('File username tidak terbaca: ' + e.message); }
   refreshUserCount(); renderSql();
 }
-// same rule as contractSql_ in the Apps Script: a per-student link to a school contract that runs today
-const CONTRACT_SQL = `EXISTS (SELECT 1 FROM alumno_contrato_colegio acc JOIN contrato_colegio cc ON cc.id = acc.contrato
+/** The cutoff date in the report details as YYYY-MM-DD ("3 Desember 2026 21:00 WIB", "3 Des 2026", "2026-12-03", "03/12/2026"), or null. */
+function cutoffDate() {
+  const t = String(val('r_cutoff') || '').trim().toLowerCase(); if (!t) return null;
+  const pad = (n) => String(n).padStart(2, '0'), ok = (y, m, d) => { const x = new Date(Date.UTC(y, m - 1, d)); return x.getUTCMonth() === m - 1 && x.getUTCDate() === d ? `${y}-${pad(m)}-${pad(d)}` : null; };
+  let m = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return ok(+m[1], +m[2], +m[3]);
+  m = t.match(/(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/); if (m) return ok(+m[3], +m[2], +m[1]);
+  m = t.match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+  if (m) { const mi = BULAN.findIndex((b) => b.toLowerCase().startsWith(m[2].slice(0, 3)) || (m[2].startsWith('agt') && b === 'Agustus')); if (mi >= 0) return ok(+m[3], mi + 1, +m[1]); }
+  return null;
+}
+// same rule as contractSql_ in the Apps Script: a per-student link to a school contract running on the cutoff date
+const contractSqlFor = (date) => { const d = date ? `DATE('${date}')` : 'CURDATE()';
+  return `EXISTS (SELECT 1 FROM alumno_contrato_colegio acc JOIN contrato_colegio cc ON cc.id = acc.contrato
       WHERE acc.alumno = a.id
-        AND (acc.fecha_inicio IS NULL OR acc.fecha_inicio <= CURDATE()) AND (acc.fecha_fin IS NULL OR acc.fecha_fin >= CURDATE())
-        AND (cc.fecha_inicio IS NULL OR cc.fecha_inicio <= CURDATE()) AND (cc.fecha_fin IS NULL OR cc.fecha_fin >= CURDATE())
-        AND (cc.fecha_cancelacion IS NULL OR cc.fecha_cancelacion > CURDATE()))`;
+        AND (acc.fecha_inicio IS NULL OR acc.fecha_inicio <= ${d}) AND (acc.fecha_fin IS NULL OR acc.fecha_fin >= ${d})
+        AND (cc.fecha_inicio IS NULL OR cc.fecha_inicio <= ${d}) AND (cc.fecha_fin IS NULL OR cc.fecha_fin >= ${d})
+        AND (cc.fecha_cancelacion IS NULL OR cc.fecha_cancelacion > ${d}))`; };
 function sqlParts() {
   const conds = [], descr = [];
   let tags = false;
@@ -1090,7 +1101,7 @@ function sqlParts() {
   }
   if (val('f_min_on') && val('f_min') !== '') { conds.push(`cu.num_sesiones_totales >= ${parseInt(val('f_min'), 10) || 0}`); descr.push(`≥ ${val('f_min')} sesi`); }
   if (val('f_borrado')) conds.push(`a.usuario NOT LIKE '%borrado%'`);
-  if (val('f_contract')) { conds.push(CONTRACT_SQL); descr.push('kontrak aktif'); }
+  if (val('f_contract')) { const cd = cutoffDate(); conds.push(contractSqlFor(cd)); descr.push(`kontrak aktif per ${cd || 'hari ini'}`); }
   const tagJoin = tags ? `\nLEFT JOIN asociacion_etiqueta ae ON a.id = ae.alumno\nLEFT JOIN etiqueta e ON ae.etiqueta = e.id` : '';
   return { conds, tagJoin, descr, empty: descr.length === 0 };
 }
@@ -2371,7 +2382,7 @@ async function gasSave(blob, name) {
 function scopeFromForm() {
   const list = (id) => sqlList(val(id));
   return { usernames: val('f_user_on') ? usernameList() : [], tutorIds: val('f_school_on') ? list('f_tutor_ids') : [], tutorNames: val('f_school_on') ? list('f_tutor_names') : [],
-    tags: val('f_tag_on') ? list('f_tags') : [], minSessions: val('f_min_on') ? val('f_min') : null, excludeDeleted: val('f_borrado'), activeContract: !!val('f_contract') };
+    tags: val('f_tag_on') ? list('f_tags') : [], minSessions: val('f_min_on') ? val('f_min') : null, excludeDeleted: val('f_borrado'), activeContract: !!val('f_contract'), contractDate: val('f_contract') ? cutoffDate() : null };
 }
 const toObjs = (t) => (t ? t.rows.map((r) => Object.fromEntries(t.cols.map((c, i) => [c, r[i]]))) : null);
 /* ---- step 1: pull data from the database, in steps, with a progress panel */
@@ -2449,6 +2460,9 @@ async function runDbQueries(fromStep1, force) {
   if (!sc.usernames.length && !sc.tutorIds.length && !sc.tutorNames.length && !sc.tags.length && !sc.minSessions) {
     st1.innerHTML = st.innerHTML = '<b style="color:#B91C1C">Isi dulu minimal satu filter di langkah 1: daftar username, sekolah, tag, atau minimal sesi.</b>'; return false;
   }
+  if (sc.activeContract && !sc.contractDate && String(val('r_cutoff') || '').trim()) {
+    st1.innerHTML = st.innerHTML = '<b style="color:#B91C1C">Tanggal di "Data cutoff" tidak terbaca. Tulis seperti "3 Desember 2026 21:00 WIB" atau "2026-12-03", karena kontrak aktif dicek per tanggal itu.</b>'; return false;
+  }
   if (DBRUN) return false;
   const sig = QC.sig(sc);
   if (!force && QCACHE && QCACHE.sig === sig) { // same filters as the last pull in this session: reuse it
@@ -2492,13 +2506,14 @@ async function runDbQueries(fromStep1, force) {
         S.noContract = out.map((x) => String(x.username).trim());
         const schoolOnly = out.filter((x) => on(x.school_contract)).length;
         contractTxt = ` · ${fmt(out.length)} dikecualikan (tanpa kontrak aktif)`;
-        const note = `${fmt(out.length)} murid dikecualikan karena tidak punya kontrak sekolah aktif per hari ini: ` +
+        const asOf = sc.contractDate ? `per ${sc.contractDate.split('-').reverse().map((x, i) => (i === 1 ? BULAN[+x - 1] : +x)).join(' ')} (cutoff)` : 'per hari ini (cutoff belum diisi)';
+        const note = `${fmt(out.length)} murid dikecualikan karena tidak punya kontrak sekolah aktif ${asOf}: ` +
           S.noContract.slice(0, 15).map((u) => `<code>${esc(u)}</code>`).join(', ') + (out.length > 15 ? ` dan ${fmt(out.length - 15)} lainnya` : '') + '.' +
           (schoolOnly ? ` ${fmt(schoolOnly)} di antaranya terdaftar di sekolah yang kontraknya aktif, tapi tidak terhubung ke kontrak itu secara per murid.` : '');
         P.note = P.note ? P.note + '<br>' + note : note;
       }
       const keep = students.filter((x) => on(x.active_contract));
-      if (!keep.length) throw new Error(`${fmt(students.length)} murid cocok dengan filter, tapi tidak ada yang punya kontrak sekolah aktif. Hilangkan centang "Hanya murid dengan kontrak aktif" kalau ingin tetap menyertakan mereka.`);
+      if (!keep.length) throw new Error(`${fmt(students.length)} murid cocok dengan filter, tapi tidak ada yang punya kontrak sekolah aktif per ${sc.contractDate || 'hari ini'}. Hilangkan centang "Hanya murid dengan kontrak aktif" kalau ingin tetap menyertakan mereka.`);
       students.splice(0, students.length, ...keep);
     }
     step(0, 'done', `${fmt(students.length)} murid (${stu.seconds} dtk)${missingTxt}${contractTxt}`);
