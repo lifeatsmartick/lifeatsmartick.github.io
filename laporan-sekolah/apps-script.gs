@@ -163,13 +163,15 @@ function sqlMode_(conn) {
   var st = conn.createStatement(); st.execute("SET SESSION sql_mode = (SELECT REPLACE(@@SESSION.sql_mode, 'ONLY_FULL_GROUP_BY', ''))"); st.close();
 }
 /* Active contract = the student is linked to a school contract (alumno_contrato_colegio → contrato_colegio)
-   that runs today: started, not ended, not cancelled. Optional script property CONTRACT_STATES limits
+   that is running on the report's cutoff date (scope.contractDate, YYYY-MM-DD; today when not given):
+   started, not ended, not cancelled by then. Optional script property CONTRACT_STATES limits
    contrato_colegio.estado too (comma separated, e.g. ACTIVO). school_contract tells, for the page's note,
    whether the student's school (tutor_principal) has such a contract even without a per-student link. */
-function contractSql_() {
+function contractSql_(date) {
+  var d = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? "DATE('" + date + "')" : 'CURDATE()';
   var states = String(P.getProperty('CONTRACT_STATES') || '').split(',').map(function (x) { return x.trim().replace(/[^A-Za-z0-9_ -]/g, ''); }).filter(String);
-  var live = function (a) { return '(' + a + '.fecha_inicio IS NULL OR ' + a + '.fecha_inicio <= CURDATE()) AND (' + a + '.fecha_fin IS NULL OR ' + a + '.fecha_fin >= CURDATE())'; };
-  var cc = live('cc') + ' AND (cc.fecha_cancelacion IS NULL OR cc.fecha_cancelacion > CURDATE())' +
+  var live = function (a) { return '(' + a + '.fecha_inicio IS NULL OR ' + a + '.fecha_inicio <= ' + d + ') AND (' + a + '.fecha_fin IS NULL OR ' + a + '.fecha_fin >= ' + d + ')'; };
+  var cc = live('cc') + ' AND (cc.fecha_cancelacion IS NULL OR cc.fecha_cancelacion > ' + d + ')' +
     (states.length ? ' AND cc.estado IN (' + states.map(function (x) { return "'" + x + "'"; }).join(',') + ')' : '');
   return {
     student: 'EXISTS (SELECT 1 FROM alumno_contrato_colegio acc JOIN contrato_colegio cc ON cc.id = acc.contrato WHERE acc.alumno = a.id AND ' + live('acc') + ' AND ' + cc + ')',
@@ -177,7 +179,7 @@ function contractSql_() {
   };
 }
 function queryStudents_(scope) {
-  var w = where_(scope), conn = conn_(), t0 = Date.now(), k = contractSql_();
+  var w = where_(scope), conn = conn_(), t0 = Date.now(), k = contractSql_(scope && scope.contractDate);
   try {
     sqlMode_(conn);
     var students = q_(conn, [
