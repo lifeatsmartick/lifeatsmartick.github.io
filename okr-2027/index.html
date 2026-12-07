@@ -263,6 +263,7 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
     <span id="range" class="legend"></span>
     <button id="reset" type="button">Reset progres</button>
     <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1siRv5aGkuIuQvM9maOLZ-r4bMW3Zm27k0J44tf73UBo/edit" target="_blank" rel="noopener">Buka Google Sheet template ↗</a>
+    <a class="sheet-link" href="deck/">Deck briefing fasilitator ↗</a>
   </div>
   <div class="cells" id="cells" aria-label="Progres 17 hari kerja"></div>
   <div class="legend">
@@ -492,7 +493,7 @@ const DAYS=[
   ['One-pager OKR siap dipublikasikan','COO Office']]},
  {w:3,t:'Buffer & gladi',o:'Semua siap untuk launch',tpl:['final'],tasks:[
   ['Gladi singkat townhall 30 menit','CEO + head divisi'],
-  ['Jadwalkan ritme 2027: check-in Senin, business review bulanan, scoring kuartalan','COO Office']]},
+  ['Jadwalkan cadence 2027: check-in Senin, business review bulanan, scoring kuartalan','COO Office']]},
  {w:3,t:'Townhall launch',o:'Semua orang tahu OKR & KPI-nya',tpl:['final'],tasks:[
   ['All-hands townhall 14.00–16.00','CEO + head divisi'],
   ['Publikasikan one-pager OKR di tempat yang dibuka setiap hari','COO Office']]}
@@ -646,7 +647,7 @@ D. RINGKASAN UNTUK LEADERSHIP (1 halaman)
 
 Aturan: base case = rencana. Bear case = pemicu: kalau 2 bulan berturut-turut
 di bawah bear, rencana kontinjensi yang sudah disepakati dijalankan.`},
-{id:'final',title:'6 · Lembar final & ritme',when:'Hari 12 → 17 · COO Office',body:`LEMBAR FINAL PLANNING 2027 — SMARTICK INDONESIA
+{id:'final',title:'6 · Lembar final & cadence',when:'Hari 12 → 17 · COO Office',body:`LEMBAR FINAL PLANNING 2027 — SMARTICK INDONESIA
 
 1. TERLAMPIR & TERKUNCI
 [ ] OKR company FINAL (dok. 2)
@@ -657,7 +658,7 @@ di bawah bear, rencana kontinjensi yang sudah disepakati dijalankan.`},
 2. PETA KESELARASAN
 | KR company | Divisi pemimpin | Divisi pendukung | Driver keuangan |
 
-3. RITME 2027
+3. CADENCE 2027
 | Forum                 | Siapa             | Kapan               | Durasi | Output |
 | Check-in tim          | Tim               | Senin, mingguan     | 15 mnt | confidence 1–10 per KR, blocker |
 | Business review       | Leadership        | Minggu ke-2 tiap bln| 90 mnt | scorecard KPI, keputusan |
@@ -700,7 +701,7 @@ const RULES=[
  {p:'Fase 3 · Finalisasi',do:[
   ['Bedakan committed dan aspirational','Committed harus 100%; aspirational dianggap baik di 0,7. Tanpa label, tim tidak tahu mana janji dan mana ambisi.'],
   ['Pakai base case sebagai budget, bear case sebagai pemicu','Rencana kontinjensi disepakati saat tenang, bukan saat kas menipis.'],
-  ['Tetapkan ritme sebelum launch','OKR tanpa check-in mingguan biasanya terlupakan di bulan kedua.']],
+  ['Tetapkan cadence sebelum launch','OKR tanpa check-in mingguan biasanya terlupakan di bulan kedua.']],
  dont:[
   ['Jangan mengikat skor OKR langsung ke bonus','“Goals Gone Wild” (Ordóñez dkk.) mencatat target yang diikat insentif mendorong sandbagging, jalan pintas, dan perilaku tidak etis. Pakai KPI dan perilaku untuk penilaian.'],
   ['Jangan memaksa angka divisi agar pas dengan target company','Gap yang ditutup dengan “angka plug” akan muncul lagi di Q2 sebagai miss. Tutup gap dengan keputusan: potong, danai, atau turunkan target.']]},
@@ -786,7 +787,7 @@ const MEET=[
  {id:'oh3',d:12,t:'14:00',dur:60,title:'Office hour revisi final',who:['COO Office','Product/Data lead','Head divisi & lead tim (opsional)'],agenda:'Revisi pasca trade-off, ambang KPI, sumber data',send:5},
  {id:'sign3',d:13,t:'13:00',dur:60,title:'Sign-off Planning 2027',who:['BOD','Finance lead','HR lead','COO Office','Head divisi (opsional)'],pre:'Lembar final (template 6) + budget base case',agenda:'Sign-off OKR, KPI, budget 2027',send:0},
  {id:'gladi',d:16,t:'10:00',dur:30,title:'Gladi townhall',who:['CEO','COO','Semua head divisi','COO Office'],pre:'Materi townhall',agenda:'Alur townhall, 3 menit per head divisi',send:10},
- {id:'th',d:17,t:'14:00',dur:120,type:'all',title:'Townhall: Launch OKR 2027',who:['Semua karyawan'],agenda:'OKR company · tiap head divisi 3 menit · ritme 2027',send:5}
+ {id:'th',d:17,t:'14:00',dur:120,type:'all',title:'Townhall: Launch OKR 2027',who:['Semua karyawan'],agenda:'OKR company · tiap head divisi 3 menit · cadence 2027',send:5}
 ];
 const POST=[
  {id:'p1',date:'2027-01-04',t:'09:30',dur:15,title:'Check-in OKR mingguan (berulang tiap Senin)',who:['Lead tim + anggota tim'],agenda:'Confidence 1–10 per KR, satu blocker. Dibuat oleh tiap lead tim'},
