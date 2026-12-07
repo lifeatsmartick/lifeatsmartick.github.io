@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Smartick Indonesia | OKR &amp; KPI Facilitator Briefing</title>
+<title>Smartick Indonesia | OKR &amp; KPI 2027 Leads Briefing</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,7 +20,7 @@
   --ink:#3f4650; --body:#56606b; --eyebrow:#0e66cc; --ground:#edf6fc; --app:#f8f8ff; --card:#ffffff; --line:#e3e8ee; --lip:#d6e4ef;
 }
 body{font-family:'Open Sans',Arial,sans-serif;color:var(--body)}
-section{padding:128px;background:var(--app);display:flex;flex-direction:column;gap:40px;counter-increment:page}
+section{padding:128px;background:var(--app);display:flex;flex-direction:column;gap:40px}
 section.alt{background:var(--ground)}
 h1,h2,h3{font-family:'Raleway',Arial,sans-serif;color:var(--ink);margin:0}
 h1{font-size:112px;font-weight:900;line-height:1.05}
@@ -30,9 +30,9 @@ p{margin:0;font-size:30px;line-height:1.4}
 .eyebrow{font-family:'Raleway',Arial,sans-serif;font-size:28px;font-weight:800;color:var(--eyebrow);letter-spacing:2px}
 .lead{font-size:36px;color:var(--ink);line-height:1.35}
 .small{font-size:24px}
-.row{display:flex;gap:32px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:28px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:36px;display:flex;flex-direction:column;gap:16px;box-shadow:0 4px 0 var(--lip)}
 .card ul,.card ol{margin:0;padding-left:36px;font-size:28px;line-height:1.4}
 .card li{margin:0 0 8px}
@@ -42,16 +42,32 @@ p{margin:0;font-size:30px;line-height:1.4}
 .bar-green{border-top:8px solid var(--st-green)}
 .bar-orange{border-top:8px solid var(--st-app-orange)}
 .cover{background:var(--st-blue-strong);justify-content:center;gap:32px}
-.cover h1{color:#ffffff}
-.cover .eyebrow{color:#ffffff}
-.cover .lead{color:#ffffff;font-size:40px}
+.cover h1{color:#fbfbff}
+.cover .eyebrow{color:#fbfbff}
+.cover .lead{color:#fbfbff;font-size:40px}
 .pill{align-self:flex-start;background:var(--st-app-orange);color:#3f4650;font-family:'Raleway',Arial,sans-serif;font-weight:800;font-size:28px;padding:14px 32px;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,0.12)}
 table{font-size:28px;color:var(--ink);width:100%}
 tr.head{background:#dcebf8}
-.foot{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--body)}
 .when{font-family:'Raleway',Arial,sans-serif;font-size:28px;font-weight:800;color:var(--eyebrow)}
 .step{display:flex;gap:28px;align-items:flex-start}
 .dot{width:20px;height:20px;border-radius:50%;background:var(--st-app-orange);margin-top:12px;flex:none}
+.min{font-family:'Raleway',Arial,sans-serif;font-size:44px;font-weight:900;color:var(--st-blue-strong)}
+.obj{background:var(--card);border:2px solid var(--line);border-left:12px solid var(--st-blue-strong);border-radius:14px;padding:28px 36px;display:flex;flex-direction:column;gap:12px}
+.obj .oid{font-family:'Raleway',Arial,sans-serif;font-size:24px;font-weight:800;color:var(--eyebrow);letter-spacing:1px}
+.obj h3{font-size:36px}
+.kr{display:flex;gap:24px;align-items:baseline;font-size:28px;color:var(--ink);line-height:1.35}
+.kr .kid{font-family:'Raleway',Arial,sans-serif;font-weight:800;color:var(--st-blue-strong);font-size:26px;flex:none;width:110px}
+.kr .who{color:var(--body);font-size:24px;flex:none}
+.kr .txt{flex:1}
+.tbc{align-self:flex-start;background:#fff2d9;color:#3f4650;border:2px solid var(--st-app-orange);font-size:24px;font-weight:700;padding:8px 22px;border-radius:999px}
+.statement{background:var(--st-blue-strong);justify-content:center}
+.statement h2{color:#fbfbff;font-size:72px}
+.statement p{color:#e6f1ff;font-size:36px}
+.statement .card p{color:var(--body);font-size:26px}
+.statement .card .tag{color:var(--eyebrow);font-size:24px}
+.statement .card h3{color:var(--ink)}
+.statement .pill{color:#3f4650;font-size:28px}
+.arrow{font-family:'Raleway',Arial,sans-serif;font-size:56px;font-weight:900;color:var(--st-app-orange);align-self:center}
 
 /* viewer */
 html,body{margin:0;height:100%;background:#0e1726;overflow:hidden}
@@ -88,7 +104,7 @@ html.auth-pending,html.auth-pending body{background:#edf6fc;overflow:auto}
 <body>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gate-card">
-    <h1 id="gateTitle">OKR &amp; KPI Facilitator Briefing</h1>
+    <h1 id="gateTitle">OKR &amp; KPI 2027 Leads Briefing</h1>
     <p>Halaman ini khusus tim Smartick Indonesia. Masuk dengan akun Google @smartick.id kamu.</p>
     <div id="gateBtn"></div>
     <p id="gateErr" role="alert" hidden></p>
@@ -96,32 +112,45 @@ html.auth-pending,html.auth-pending body{background:#edf6fc;overflow:auto}
 </div>
 <div id="stage"><div id="frame">
 <section id="cover" class="cover">
-<p class="eyebrow">SMARTICK INDONESIA · COO OFFICE · 3 DECEMBER 2026</p>
-<h1>OKR &amp; KPI 2027:<br>our role as facilitators</h1>
-<p class="lead">Barry &amp; Septi · 50-minute alignment</p>
-<p class="pill">Goal: high-quality OKRs and KPIs at every level</p>
+<p class="eyebrow">SMARTICK INDONESIA · LEADS BRIEFING · 7 DECEMBER 2026</p>
+<h1>OKR &amp; KPI 2027:<br>from company to your team</h1>
+<p class="lead">50 minutes · all division and team leads</p>
+<p class="pill">Goal: every team can write its own OKR and KPI statements by tomorrow</p>
 </section>
-<section id="goal" class="alt">
+<section id="agenda" class="alt">
 <p class="eyebrow">AGENDA · 50 MINUTES</p>
-<h2>Session goals</h2>
-<div class="grid3">
-<div class="card bar-blue"><p class="tag">1 · STANDARD</p><h3>Quality checklist</h3><p>The same checklist for every OKR and KPI, at every level.</p></div>
-<div class="card bar-purple"><p class="tag">2 · ROLES</p><h3>Role split</h3><p>Barry: company and division. Septi: team level, backup at division.</p></div>
-<div class="card bar-green"><p class="tag">3 · PLAYBOOK</p><h3>Workshop flow</h3><p>Same flow, same questions, same outputs, so 8 teams produce comparable work.</p></div>
+<h2>Three things today</h2>
+<div class="grid4">
+<div class="card bar-blue"><p class="min">12′</p><h3>OKR vs KPI</h3><p class="small">What each one is, how they differ, and what a strong Key Result looks like.</p></div>
+<div class="card bar-purple"><p class="min">10′</p><h3>Company OKR v1</h3><p class="small">North Star, 3 Objectives, 7 Key Results. Numbers are placeholders for now.</p></div>
+<div class="card bar-green"><p class="min">20′</p><h3>Your turn</h3><p class="small">How to cascade, the quality checklist, and 12 minutes of live drafting.</p></div>
+<div class="card bar-orange"><p class="min">8′</p><h3>Next steps &amp; Q&amp;A</h3><p class="small">What to deliver, where, and by when.</p></div>
 </div>
+<p>Output by the end: each lead has a first draft of 1 Objective, 2–3 Key Results and 3 KPIs for their team.</p>
 </section>
 <section id="timeline">
-<p class="eyebrow">STATUS</p>
+<p class="eyebrow">WHERE WE ARE</p>
 <h2>Timeline: 1–23 December</h2>
 <div class="grid3">
-<div class="card bar-blue"><p class="tag">PHASE 1 · 1–4 DEC</p><h3>Company</h3><p>North Star agreed. Big bets and OKR v0 today, OKR v1 on Friday.</p></div>
-<div class="card bar-purple"><p class="tag">PHASE 2 · 7–14 DEC</p><h3>Divisions &amp; teams</h3><p>Division workshops 8 Dec, team workshops 9–10 Dec, v1 due 14 Dec 10:00.</p></div>
+<div class="card bar-blue"><p class="tag">PHASE 1 · 1–7 DEC · DONE</p><h3>Company</h3><p>North Star, big bets and company OKR v1 drafted by the BOD.</p></div>
+<div class="card bar-purple"><p class="tag">PHASE 2 · 7–14 DEC · NOW</p><h3>Divisions &amp; teams</h3><p>Today’s briefing, division workshops 8 Dec, team workshops 9–10 Dec, v1 due 14 Dec 10:00.</p></div>
 <div class="card bar-green"><p class="tag">PHASE 3 · 15–23 DEC</p><h3>Finalise &amp; launch</h3><p>Trade-off 15 Dec, sign-off 17 Dec, townhall 23 Dec.</p></div>
 </div>
-<p class="lead">Phase 2 is our main job: division and team workshops decide most of the quality.</p>
+<p class="lead">Phase 2 is yours: the quality of team OKRs decides whether the company OKRs happen.</p>
 </section>
-<section id="okrkpi" class="alt">
-<p class="eyebrow">DEFINITIONS</p>
+<section id="anatomy" class="alt">
+<p class="eyebrow">THE BASICS</p>
+<h2>What an OKR is</h2>
+<div class="grid3">
+<div class="card bar-blue"><p class="tag">OBJECTIVE · WHERE WE GO</p><h3>Qualitative, ambitious, memorable</h3><p class="small">“Smartick becomes every child’s daily habit, and they get better at maths”</p></div>
+<div class="card bar-purple"><p class="tag">KEY RESULT · HOW WE KNOW</p><h3>A number that moves: from X to Y</h3><p class="small">“Children with active subs who complete 4+ sessions a week grow from X to Y”</p></div>
+<div class="card bar-green"><p class="tag">INITIATIVE · WHAT WE DO</p><h3>Projects that move the number</h3><p class="small">“Redesign onboarding”, “Weekly parent report on WhatsApp”</p></div>
+</div>
+<p>One Objective, 2–3 Key Results, as many initiatives as needed. Initiatives can change mid-year; the Key Result stays.</p>
+<p class="small">Committed (C): must hit 100%. Aspirational (A): around 70% is already good.</p>
+</section>
+<section id="okrkpi">
+<p class="eyebrow">THE DIFFERENCE</p>
 <h2>KPI vs Key Result</h2>
 <table>
 <tr class="head"><th style="width:28%"></th><th style="width:36%">KPI</th><th style="width:36%">Key Result</th></tr>
@@ -132,20 +161,89 @@ html.auth-pending,html.auth-pending body{background:#edf6fc;overflow:auto}
 <tr><td>Review</td><td>Monthly business review</td><td>Weekly check-in, confidence 1–10</td></tr>
 <tr><td>Pay link</td><td>Can feed performance review</td><td>Not tied to bonus</td></tr>
 </table>
-<p>Test: if ignoring it breaks something, it is a KPI. If hitting it makes 2027 look different from 2026, it is a KR.</p>
+<p>Test: if ignoring it breaks something, it is a KPI. If hitting it makes 2027 look different from 2026, it is a Key Result.</p>
 </section>
-<section id="kpikrex">
+<section id="kpikrex" class="alt">
 <p class="eyebrow">EXAMPLES</p>
-<h2>KPI vs Key Result: examples by team</h2>
+<h2>KPI vs Key Result, by team</h2>
 <table style="font-size:26px">
 <tr class="head"><th style="width:16%">Team</th><th style="width:28%">KPI (keep healthy)</th><th style="width:32%">Key Result (change)</th><th style="width:24%">Difference</th></tr>
-<tr><td>Tech</td><td>Crash-free sessions ≥99.5%</td><td>Onboarding completion in week 1 from 40% to 60%</td><td>Clear: different metrics</td></tr>
-<tr><td>Academics</td><td>Content error rate under 1%</td><td>Learners up 1+ level in 3 months from 45% to 60%</td><td>Clear: different metrics</td></tr>
-<tr><td>Sales</td><td>Trial-to-paid stays ≥15%</td><td>Trial-to-paid from 15% to 22% by Dec 2027</td><td>Subtle: same metric, floor vs move</td></tr>
+<tr><td>Tech</td><td>Crash-free sessions ≥99.5%</td><td>Week-1 onboarding completion from 40% to 60%</td><td>Clear: different metrics</td></tr>
+<tr><td>Academic</td><td>Content error rate under 1%</td><td>Learners up 1+ level per quarter from 43% to 48%</td><td>Clear: different metrics</td></tr>
+<tr><td>Sales</td><td>Trial-to-paid stays ≥15%</td><td>Trial-to-paid from 15% to 22%</td><td>Subtle: same metric, floor vs move</td></tr>
 <tr><td>Socmed</td><td>5 posts per week, on schedule</td><td>Trials from organic social from 8% to 20%</td><td>Subtle: activity kept vs result changed</td></tr>
-<tr><td>FAT</td><td>Monthly close in ≤5 working days</td><td>Forecast accuracy from ±25% to ±10% by Q2</td><td>Subtle: both finance hygiene, one improves</td></tr>
+<tr><td>Finance</td><td>Monthly close in ≤5 working days</td><td>Forecast accuracy from ±25% to ±10%</td><td>Subtle: both hygiene, one improves</td></tr>
 </table>
 <p class="small">Graduation: once Sales reaches 22%, “stays ≥22%” becomes its KPI for 2028.</p>
+</section>
+<section id="krex">
+<p class="eyebrow">EXAMPLES</p>
+<h2>Weak vs strong Key Results</h2>
+<table style="font-size:26px">
+<tr class="head"><th style="width:30%">Weak</th><th style="width:40%">Strong</th><th style="width:30%">What changed</th></tr>
+<tr><td>Improve retention</td><td>Month-3 paid retention from X% to Y% by Dec 2027</td><td>Vague → measurable</td></tr>
+<tr><td>Launch WhatsApp parent report</td><td>Parents opening the weekly report from 0% to 50%</td><td>Activity → outcome</td></tr>
+<tr><td>Hire 2 B2B sales reps</td><td>B2B students active from X to Y</td><td>Input → result</td></tr>
+<tr><td>Trials to 2,000 per month</td><td>Trials with 4+ sessions in week 1 from X to Y per month</td><td>Volume → quality</td></tr>
+<tr><td>Parent NPS above 50</td><td>Parent NPS from X to 50 by Q4</td><td>No baseline → baseline</td></tr>
+<tr><td>Conversion and retention up 10%</td><td>Split into two KRs, one metric each</td><td>Two metrics → one</td></tr>
+</table>
+<p class="small">The weak ones are often fine as initiatives. Keep them, under the Key Result they move.</p>
+</section>
+<section id="northstar" class="statement">
+<p class="eyebrow" style="color:#fbfbff">COMPANY OKR v1 · NORTH STAR</p>
+<h2>Children with an active subscription who learn with Smartick 4+ times a week and move up 1+ level each quarter</h2>
+<p>From <b>[X]</b> to <b>[Y]</b> by December 2027</p>
+<p class="small" style="color:#e6f1ff;font-size:28px">Guardrails: runway never below [__] months · monthly burn below Rp[__]</p>
+<p class="pill">Baselines and targets are placeholders, subject to BOD confirmation</p>
+</section>
+<section id="o1" class="alt">
+<p class="eyebrow">COMPANY OKR v1 · OBJECTIVE 1</p>
+<div class="obj">
+<p class="oid">O1 · HABIT &amp; LEARNING</p>
+<h3>Smartick becomes every child’s daily habit, and they get better at maths</h3>
+</div>
+<div class="kr"><span class="kid">KR1.1</span><span class="txt">Children with active subs who complete 4+ sessions a week grow from <b>[X]</b> to <b>[Y]</b></span><span class="who">C · Hadi</span></div>
+<div class="kr"><span class="kid">KR1.2</span><span class="txt">Active learners who move up 1+ level per quarter grow from <b>[X]%</b> to <b>[Y]%</b></span><span class="who">C · Hadi</span></div>
+<p class="tbc">[X] and [Y] to be confirmed</p>
+<p>Most relevant for: Product, Tech, Academic, Content, Customer Success.</p>
+</section>
+<section id="o2">
+<p class="eyebrow">COMPANY OKR v1 · OBJECTIVE 2</p>
+<div class="obj" style="border-left-color:#9c77cf">
+<p class="oid">O2 · GROWTH ENGINE</p>
+<h3>Build an efficient growth engine that brings families in and keeps them</h3>
+</div>
+<div class="kr"><span class="kid">KR2.1</span><span class="txt">Trial-to-paid conversion rate grows from <b>[X]%</b> to <b>[Y]%</b></span><span class="who">C · Barry</span></div>
+<div class="kr"><span class="kid">KR2.2</span><span class="txt">Month-3 retention for 1- and 3-month packages grows from <b>[X]%</b> to <b>[Y]%</b></span><span class="who">C · Barry</span></div>
+<div class="kr"><span class="kid">KR2.3</span><span class="txt">Trials with 4+ sessions in their first week grow from <b>[X]</b> to <b>[Y]</b> per month</span><span class="who">A · Hadi</span></div>
+<p class="tbc">[X] and [Y] to be confirmed</p>
+<p>Most relevant for: Marketing, Sales, Customer Success, Product (onboarding).</p>
+</section>
+<section id="o3" class="alt">
+<p class="eyebrow">COMPANY OKR v1 · OBJECTIVE 3</p>
+<div class="obj" style="border-left-color:#7ac43d">
+<p class="oid">O3 · SUSTAINABLE GROWTH</p>
+<h3>Grow Smartick sustainably</h3>
+</div>
+<div class="kr"><span class="kid">KR3.1</span><span class="txt">MRR grows from Rp<b>[X]</b> mio to Rp<b>[Y]</b> mio, with <b>[Z]%</b> coming from B2B</span><span class="who">C · Galih</span></div>
+<div class="kr"><span class="kid">KR3.2</span><span class="txt">Paid B2C CAC payback drops from <b>[X]</b> to less than <b>[Y]</b> months</span><span class="who">C · Galih</span></div>
+<p class="tbc">[X], [Y] and [Z] to be confirmed</p>
+<p>Most relevant for: Marketing, B2B &amp; Partnerships, Finance.</p>
+<p class="small">Runway is a guardrail, not a KR: it must never fall below 6 months, whatever else happens.</p>
+</section>
+<section id="cascade" class="alt">
+<p class="eyebrow">HOW TO CASCADE</p>
+<h2>From a company KR to your team</h2>
+<table style="font-size:25px">
+<tr class="head"><th style="width:22%">Company KR</th><th style="width:16%">Team</th><th style="width:34%">Team Key Result (your part)</th><th style="width:28%">Team KPI (keep healthy)</th></tr>
+<tr><td>KR1.1 habit 4+ sessions/week</td><td>Product</td><td>Week-1 onboarding completion from X% to Y%</td><td>Crash-free sessions ≥99.5%</td></tr>
+<tr><td>KR1.2 level up per quarter</td><td>Academic</td><td>Units with low pass rate from X to Y</td><td>Content error rate under 1%</td></tr>
+<tr><td>KR2.2 month-3 retention</td><td>Customer Success</td><td>Renewal rate at contract expiry from X% to Y%</td><td>Expiring families contacted ≥7 days before: ≥90%</td></tr>
+<tr><td>KR2.3 active trials</td><td>Marketing</td><td>Trials with 4+ week-1 sessions from social from X to Y</td><td>Cost per trial ≤ Rp X</td></tr>
+<tr><td>KR3.1 MRR, B2B share</td><td>B2B &amp; Partnerships</td><td>B2B students active from X to Y</td><td>Pipeline coverage ≥3× target</td></tr>
+</table>
+<p>Ask: “Which company KR does my team move most, and what is the number only we can move?” Don’t copy the company KR.</p>
 </section>
 <section id="quality">
 <p class="eyebrow">QUALITY STANDARD</p>
@@ -158,7 +256,7 @@ html.auth-pending,html.auth-pending body{background:#edf6fc;overflow:auto}
 <li>One owner, by name</li>
 <li>Data source we can pull in January</li>
 <li>Linked to a company or division KR</li>
-<li>Labelled committed or aspirational</li>
+<li>Labelled committed (C) or aspirational (A)</li>
 </ul></div>
 <div class="card bar-orange"><h3>KPI checklist</h3>
 <ul>
@@ -170,101 +268,56 @@ html.auth-pending,html.auth-pending body{background:#edf6fc;overflow:auto}
 <li>Not duplicated as a KR in the same team</li>
 </ul></div>
 </div>
-<p>Limits: max 3 Objectives per division, 2 per team, 3 KRs per Objective. No individual OKRs.</p>
+<p>Limits: max 3 Objectives per division, 2 per team, 3 KRs per Objective, 3–5 KPIs per team. No individual OKRs.</p>
 </section>
-<section id="krex" class="alt">
-<p class="eyebrow">EXAMPLES</p>
-<h2>Weak vs strong Key Results</h2>
-<table style="font-size:26px">
-<tr class="head"><th style="width:30%">Weak</th><th style="width:40%">Strong</th><th style="width:30%">What changed</th></tr>
-<tr><td>Improve retention</td><td>Month-3 paid retention from 42% to 55% by Dec 2027</td><td>Clear: vague → measurable</td></tr>
-<tr><td>Launch WhatsApp parent report</td><td>Parents opening the weekly report from 0% to 50%</td><td>Clear: activity → outcome</td></tr>
-<tr><td>Hire 2 B2B sales reps</td><td>New school contract value from Rp[X] to Rp[Y]</td><td>Clear: input → result</td></tr>
-<tr><td>Trials to 2,000 per month</td><td>Trials with 4+ sessions in week 1 from 600 to 1,000 per month</td><td>Subtle: volume → quality</td></tr>
-<tr><td>Parent NPS above 50</td><td>Parent NPS from 38 to 50 by Q4</td><td>Subtle: no baseline → baseline</td></tr>
-<tr><td>Conversion and retention up 10%</td><td>Split into two KRs, one metric each</td><td>Subtle: two metrics → one</td></tr>
-</table>
-<p class="small">The weak ones are often fine as initiatives. Keep them, under the KR they move.</p>
-</section>
-<section id="roles" class="alt">
-<p class="eyebrow">ROLES</p>
-<h2>Roles: Barry and Septi</h2>
-<div class="grid2">
-<div class="card bar-blue"><p class="tag">BARRY</p><h3>Company &amp; division level</h3>
-<ul>
-<li>BOD sessions: OKR v1, trade-off, sign-off</li>
-<li>Leads briefing (7 Dec) and the three division workshops (8 Dec)</li>
-<li>Dependency session (10 Dec) and reconciliation with Finance</li>
-<li>Final call on quality disputes</li>
-</ul></div>
-<div class="card bar-purple"><p class="tag">SEPTI</p><h3>Team level, backup at division</h3>
-<ul>
-<li>Coach team leads or accompany them before their workshops (9–10 Dec)</li>
-<li>Join or support team workshops where leads need help</li>
-<li>First-pass quality review of team drafts</li>
-<li>Keep the tracker current; KPI link to performance review with HR</li>
-</ul></div>
+<section id="exercise" class="statement">
+<p class="eyebrow" style="color:#fbfbff">LIVE EXERCISE · 12 MINUTES</p>
+<h2>Draft your team’s first OKR and KPIs, now</h2>
+<div class="grid3">
+<div class="card"><p class="tag">STEP 1 · 3 MIN</p><h3>Pick the company KR</h3><p class="small">Which one does your team move most? Write one Objective for your team.</p></div>
+<div class="card"><p class="tag">STEP 2 · 5 MIN</p><h3>Write 2–3 Key Results</h3><p class="small">“[Metric] from X to Y by Dec 2027”. Numbers can stay X and Y.</p></div>
+<div class="card"><p class="tag">STEP 3 · 4 MIN</p><h3>List 3 KPIs</h3><p class="small">What must stay healthy all year? At least one leading indicator.</p></div>
 </div>
-<p>Shared: same checklist, same flow, and a 15-minute sync at the end of each workshop day.</p>
-</section>
-<section id="moderate">
-<p class="eyebrow">WORKSHOP</p>
-<h2>Workshop flow (90 minutes)</h2>
-<div class="grid2">
-<div class="card bar-green"><h3>Steps</h3>
-<ol>
-<li>Context: North Star and the KRs above (10 min)</li>
-<li>Silent writing: each person drafts 1–2 ideas (5 min)</li>
-<li>Round-robin, leader speaks last (15 min)</li>
-<li>Pick max 3 Objectives, draft KRs (30 min)</li>
-<li>Test KRs against the checklist (15 min)</li>
-<li>KPIs, owners and data sources (10 min)</li>
-<li>Read back decisions and open items (5 min)</li>
-</ol></div>
-<div class="card bar-orange"><h3>Facilitator questions</h3>
-<ul>
-<li>“If this is done, what number changes?”</li>
-<li>“Which KR above does this move?”</li>
-<li>“What is the baseline today?”</li>
-<li>“Who owns it, by name?”</li>
-<li>Off-topic: “Good, we’ll park it.”</li>
-<li>Call time out loud at the halfway mark</li>
-</ul></div>
-</div>
+<p>Then 2–3 volunteers read theirs out; the room checks it against the checklist.</p>
 </section>
 <section id="pitfalls" class="alt">
 <p class="eyebrow">COMMON MISTAKES</p>
-<h2>Common mistakes and responses</h2>
+<h2>Five mistakes to avoid</h2>
 <table>
-<tr class="head"><th style="width:42%">Mistake, with example</th><th style="width:58%">Response</th></tr>
+<tr class="head"><th style="width:42%">Mistake, with example</th><th style="width:58%">Ask yourself</th></tr>
 <tr><td>Activity as KR: “Launch parent report”</td><td>“That’s the initiative. What number moves when it ships?”</td></tr>
-<tr><td>Too many KRs: 8 under one Objective</td><td>“Which three would you keep if you could only keep three?”</td></tr>
+<tr><td>Too many KRs: 8 under one Objective</td><td>“Which three would I keep if I could only keep three?”</td></tr>
 <tr><td>BAU as KR: “Post 5 times a week”</td><td>“Is this a change for 2027? If not, it’s a KPI.”</td></tr>
-<tr><td>Copied target: team KR = company KR</td><td>“What’s your part of it, and what’s the baseline?”</td></tr>
+<tr><td>Copied target: team KR = company KR</td><td>“What’s my team’s part of it, and what’s the baseline?”</td></tr>
 <tr><td>No data: “We don’t track churn reasons”</td><td>“Then Q1’s KR is to build the measurement.”</td></tr>
 </table>
-<p>Room dynamic: a senior voice dominates. Response: silent writing first, leader speaks last.</p>
+<p>Also avoid sandbagging. Aspirational KRs are expected to land around 70%, and scores are not tied to bonus.</p>
 </section>
 <section id="next">
-<p class="eyebrow">SCHEDULE</p>
-<h2>Schedule: 4–17 December</h2>
+<p class="eyebrow">NEXT STEPS</p>
+<h2>What to deliver, and by when</h2>
 <div class="grid2">
-<div class="card bar-blue"><p class="tag">BARRY</p>
-<div class="step"><div class="dot"></div><p><b>4 Dec</b> · Company OKR v1 with BOD</p></div>
-<div class="step"><div class="dot"></div><p><b>7 Dec</b> · Retro 10:00, leads briefing 13:00</p></div>
-<div class="step"><div class="dot"></div><p><b>8 Dec</b> · Three division workshops</p></div>
-<div class="step"><div class="dot"></div><p><b>10 Dec</b> · Dependency session 13:00</p></div>
-<div class="step"><div class="dot"></div><p><b>14–17 Dec</b> · Reconcile, trade-off, sign-off</p></div>
+<div class="card bar-blue"><p class="tag">DELIVERABLES</p>
+<ul>
+<li>Team OKRs in tab <b>3 OKR Divisi &amp; Tim</b>: max 2 Objectives, 2–3 KRs each, owner, C/A, data source</li>
+<li>Team KPIs in tab <b>4 KPI</b>: 3–5 per team, formula, thresholds, owner, action when red</li>
+<li>Dependencies on other teams in tab <b>3b Inisiatif &amp; Dependensi</b></li>
+</ul></div>
+<div class="card bar-purple"><p class="tag">SCHEDULE</p>
+<div class="step"><div class="dot"></div><p><b>8-10 Dec</b> · Division workshops</p></div>
+<div class="step"><div class="dot"></div><p><b>9–11 Dec</b> · Team workshops; dependency session 10 Dec 13:00</p></div>
+<div class="step"><div class="dot"></div><p><b>11 Dec</b> · Quality review of drafts</p></div>
+<div class="step"><div class="dot"></div><p><b>14 Dec 10:00</b> · Team OKR &amp; KPI v1 due</p></div>
+<div class="step"><div class="dot"></div><p><b>15–17 Dec</b> · Trade-off and sign-off; townhall 23 Dec</p></div>
 </div>
-<div class="card bar-purple"><p class="tag">SEPTI</p>
-<div class="step"><div class="dot"></div><p><b>7 Dec</b> · Join leads briefing; book coaching with each team lead</p></div>
-<div class="step"><div class="dot"></div><p><b>8 Dec</b> · Backup at division workshops</p></div>
-<div class="step"><div class="dot"></div><p><b>9–10 Dec</b> · Support 8 team workshops</p></div>
-<div class="step"><div class="dot"></div><p><b>11 Dec</b> · Quality review 10:00–12:00 with Barry</p></div>
-<div class="step"><div class="dot"></div><p><b>16 Dec</b> · KPI and performance review session</p></div>
 </div>
-</div>
-<p>Decide today: which team workshops Septi attends, and the escalation rule.</p>
+<p>Company baselines and targets will be shared before 14 Dec. Until then, write X and Y.</p>
+</section>
+<section id="close" class="cover">
+<p class="eyebrow">QUESTIONS</p>
+<h1>Statements today,<br>numbers next week</h1>
+<p class="lead">Bring your draft to tomorrow’s division workshop.</p>
+<p class="pill">Questions? Barry (company &amp; division) · Septi (team level)</p>
 </section>
 </div></div>
 <div id="bar">
