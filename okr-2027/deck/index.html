@@ -322,9 +322,9 @@ html.auth-pending,html.auth-pending body{background:#edf6fc;overflow:auto}
 </div></div>
 <div id="bar">
   <a href="../" title="Kembali ke OKR Planning 2027">← OKR 2027</a>
-  <button id="prev" type="button" aria-label="Slide sebelumnya">‹</button>
+  <button id="navPrev" type="button" aria-label="Slide sebelumnya">‹</button>
   <span id="count"></span>
-  <button id="next" type="button" aria-label="Slide berikutnya">›</button>
+  <button id="navNext" type="button" aria-label="Slide berikutnya">›</button>
   <span id="ttl"></span>
   <button id="fsBtn" type="button" title="Tombol F">Layar penuh</button>
   <span id="who"></span>
@@ -339,8 +339,8 @@ function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,k){s.cl
   var h=S[i].querySelector('h1,h2');document.getElementById('ttl').textContent=h?h.textContent:'';
   if(location.hash.slice(1)!==S[i].id)history.replaceState(null,'','#'+S[i].id)}
 function fs(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
-document.getElementById('prev').onclick=function(){go(i-1)};
-document.getElementById('next').onclick=function(){go(i+1)};
+document.getElementById("navPrev").onclick=function(){go(i-1)};
+document.getElementById("navNext").onclick=function(){go(i+1)};
 document.getElementById('fsBtn').onclick=fs;
 document.getElementById('stage').addEventListener('click',function(e){if(e.target.closest('a'))return;go(e.clientX>innerWidth/2?i+1:i-1)});
 document.addEventListener('keydown',function(e){if(document.documentElement.classList.contains('auth-pending'))return;
