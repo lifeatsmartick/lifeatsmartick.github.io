@@ -75,9 +75,10 @@ const num = n => (Math.round(n*2)/2).toLocaleString('id-ID');
 function fmtDate(iso){ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||''); return m ? new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'}) : (iso||'–') }
 
 async function call(method, body){
+  const q = '&id=' + encodeURIComponent(ID) + '&t=' + encodeURIComponent(TOKEN);
   const r = method === 'GET'
     ? await fetch(LEAVE_API + '?review=' + encodeURIComponent(ID) + '&t=' + encodeURIComponent(TOKEN))
-    : await fetch(LEAVE_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)});
+    : await fetch(LEAVE_API + '?action=decide' + q + '&decision=' + encodeURIComponent(body.decision) + '&note=' + encodeURIComponent(body.note || ''));
   const j = await r.json();
   if(!j.ok) throw new Error(j.error || 'Gagal');
   return j.data;
@@ -132,7 +133,8 @@ function sync(){
 async function submit(){
   const go = $('go'); go.disabled = true; go.textContent = 'Menyimpan…'; $('msg').textContent = ''; $('msg').className = 'msg';
   try{
-    const r = await call('POST', {action:'decide', id:ID, t:TOKEN, decision:choice, note:$('note').value.trim()});
+    // Lewat GET: di browser HP (mis. dari aplikasi Gmail) POST ke Apps Script bisa kehilangan isinya.
+    const r = await call('DECIDE', {decision:choice, note:$('note').value.trim()});
     const d = await call('GET');
     showDone(d, false);
   }catch(e){

@@ -45,13 +45,19 @@ var PENDING = ['Requested', 'In Review'];
 var LOG_HEAD = ['Dikirim', 'ID', 'Email', 'Nama', 'Jenis Cuti', 'Mulai', 'Selesai', 'Hari', 'Alasan', 'Baris Tracker',
                 'Lead', 'Email Lead', 'Status', 'Token', 'Diputuskan', 'Catatan Lead'];
 
+// Semua aksi juga bisa lewat GET: di sebagian browser HP (mis. browser bawaan Gmail) POST ke
+// Apps Script dialihkan dulu dan berubah jadi GET tanpa isi, sehingga perintahnya hilang.
 function doGet(e) {
   var p = e.parameter || {};
   return respond_(function () {
+    if (p.action === 'decide') return decide_(p.id, p.t, p.decision, p.note);
     if (p.review) return review_(p.review, p.t);
+    if (p.action === 'submit') {
+      var body = JSON.parse(p.payload || '{}');
+      return submit_(body, verify_(body.token));
+    }
     var user = verify_(p.token);
-    var year = Number(p.year) || currentYear_();
-    return loadData_(year, user);
+    return loadData_(resolveYear_(Number(p.year) || currentYear_()), user);
   });
 }
 
@@ -89,6 +95,7 @@ function loadData_(year, user) {
   });
   return {
     year: year,
+    years: tabYears_(),
     admin: admin,
     types: TYPES,
     employees: emp.map(function (p) {
@@ -108,8 +115,8 @@ function submit_(b, user) {
   var start = parseIso_(b.start), end = parseIso_(b.end);
   if (!start || !end) throw new Error('Tanggal belum lengkap.');
   if (end < start) throw new Error('Tanggal selesai tidak boleh sebelum tanggal mulai.');
-  var year = start.getFullYear();
-  if (end.getFullYear() !== year) throw new Error('Pengajuan yang melewati pergantian tahun perlu dipisah per tahun.');
+  var year = resolveYear_(start.getFullYear());
+  if (resolveYear_(end.getFullYear()) !== year) throw new Error('Pengajuan yang melewati pergantian tahun perlu dipisah per tahun.');
   var days = Math.round(Number(b.days) * 2) / 2;
   var maxDays = Math.round((end - start) / 864e5) + 1;
   if (!(days >= 0.5) || days > maxDays) throw new Error('Jumlah hari cuti tidak valid.');
@@ -175,7 +182,7 @@ function submit_(b, user) {
     mailed = false;
     console.error('Email gagal untuk ' + req.id + ': ' + err);
   }
-  return { id: req.id, row: req.row, name: req.name, status: req.status,
+  return { id: req.id, row: req.row, name: req.name, status: req.status, trackerYear: req.year,
            mode: req.status === 'Approved' ? 'notify' : 'approval', lead: req.lead, mailed: mailed };
 }
 
@@ -383,6 +390,27 @@ function shell_(inner) {
 /* ---------- sheet helpers ---------- */
 
 function ss_() { return SpreadsheetApp.openById(SHEET_ID); }
+
+function tabYears_() {
+  var names = {};
+  ss_().getSheets().forEach(function (sh) { names[sh.getName()] = true; });
+  var out = [];
+  Object.keys(names).forEach(function (n) {
+    var m = /^Annual Leave Budget (\d{4})$/.exec(n);
+    if (m && names['Leave Tracker ' + m[1]]) out.push(Number(m[1]));
+  });
+  return out.sort();
+}
+
+// Tahun tab yang dipakai: tahun yang diminta kalau tab "Annual Leave Budget <tahun>" dan
+// "Leave Tracker <tahun>" sudah ada; kalau belum (mis. cuti Januari tahun depan), pakai tahun terakhir yang ada.
+function resolveYear_(year) {
+  var ss = ss_();
+  for (var y = year; y >= year - 3; y--) {
+    if (ss.getSheetByName('Annual Leave Budget ' + y) && ss.getSheetByName('Leave Tracker ' + y)) return y;
+  }
+  throw new Error('Tab "Annual Leave Budget ' + year + '" dan "Leave Tracker ' + year + '" belum ada. Hubungi HR.');
+}
 
 function budgetSheet_(year) {
   var sh = ss_().getSheetByName('Annual Leave Budget ' + year);

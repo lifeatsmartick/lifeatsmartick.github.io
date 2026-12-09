@@ -222,10 +222,18 @@ function norm(s){ return String(s||'').toLowerCase().replace(/[^a-z ]/g,'').repl
 
 async function api(body){
   const tok = SmartickAuth.token(); if(!tok) throw new Error('Sesi login habis. Masuk lagi.');
-  const r = body
-    ? await fetch(LEAVE_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(Object.assign({token:tok}, body))})
-    : await fetch(LEAVE_API + (LEAVE_API.includes('?')?'&':'?') + 'token=' + encodeURIComponent(tok));
-  const j = await r.json();
+  const sep = LEAVE_API.includes('?') ? '&' : '?';
+  let j;
+  if(body){
+    const payload = JSON.stringify(Object.assign({token:tok}, body));
+    j = await fetch(LEAVE_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:payload}).then(r=>r.json());
+    // Sebagian browser HP mengubah POST ke Apps Script jadi GET tanpa isi → ulangi lewat GET.
+    if(!j.ok && /belum login/.test(j.error||'')){
+      j = await fetch(LEAVE_API + sep + 'action=' + encodeURIComponent(body.action) + '&payload=' + encodeURIComponent(payload)).then(r=>r.json());
+    }
+  } else {
+    j = await fetch(LEAVE_API + sep + 'token=' + encodeURIComponent(tok)).then(r=>r.json());
+  }
   if(!j.ok){ if(/^auth/.test(j.error||'')) SmartickAuth.signOut(); throw new Error((j.error||'Gagal').replace(/^auth:\s*/,'')) }
   return j.data;
 }
@@ -267,6 +275,12 @@ function renderNames(){
   }
 }
 
+// Tahun tab Leave Tracker yang dipakai untuk tanggal di tahun y (tab tahun depan bisa belum dibuat).
+function tabYear(y){
+  const ys = (DATA && DATA.years && DATA.years.length) ? DATA.years : [DATA ? DATA.year : y];
+  const ok = ys.filter(x=>x<=y);
+  return ok.length ? Math.max(...ok) : y;
+}
 function person(){ return DATA && DATA.employees.find(p=>p.name===$('name').value) }
 
 function renderAll(){
@@ -307,9 +321,9 @@ function validate(){
   const type = $('type').value, a = parse($('start').value), b = parse($('end').value), days = Number($('days').value);
   let block = '';
   if(a && b && b < a) block = 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
-  else if(a && b && a.getFullYear() !== b.getFullYear()) block = 'Pengajuan yang melewati pergantian tahun perlu dipisah per tahun.';
+  else if(a && b && tabYear(a.getFullYear()) !== tabYear(b.getFullYear())) block = 'Pengajuan yang melewati pergantian tahun perlu dipisah per tahun.';
   else if(a && b && (!(days >= 0.5) || Math.round(days*2) !== days*2 || days > Math.round((b-a)/864e5)+1)) block = 'Jumlah hari cuti tidak valid (minimal 0,5 dan kelipatan setengah hari).';
-  if(!block && p && type === 'Annual Leave' && days > 0 && a && DATA && a.getFullYear() === DATA.year){
+  if(!block && p && type === 'Annual Leave' && days > 0 && a && DATA && tabYear(a.getFullYear()) === DATA.year){
     const can = p.available - p.pending;
     if(days > can) block = `Saldo cuti tahunan tidak cukup: bisa diajukan ${fmtNum(Math.max(0,can))} hari. Hubungi HR untuk unpaid leave.`;
   }
@@ -348,6 +362,7 @@ async function submit(ev){
     msg(r.mode === 'notify'
       ? `Cuti tercatat (ID ${r.id}) dengan status Approved. Pemberitahuan sudah dikirim.`
       : `Pengajuan terkirim (ID ${r.id}). Menunggu persetujuan ${r.lead || 'HR'}` + (r.mailed ? ', email sudah dikirim.' : '. Email gagal terkirim, kabari Lead kamu langsung.'), 'ok');
+    if(r.trackerYear && Number(body.start.slice(0,4)) > r.trackerYear) msg($('msg').textContent + ` Dicatat di Leave Tracker ${r.trackerYear} karena tab ${body.start.slice(0,4)} belum dibuat HR.`, 'ok');
     $('form').reset(); $('hints').innerHTML='';
     DATA = await api(); renderAll();
   }catch(e){ msg('Pengajuan gagal: ' + e.message, 'err') }
