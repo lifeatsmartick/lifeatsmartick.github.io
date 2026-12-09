@@ -49,6 +49,7 @@ var LOG_HEAD = ['Dikirim', 'ID', 'Email', 'Nama', 'Jenis Cuti', 'Mulai', 'Selesa
 // Apps Script dialihkan dulu dan berubah jadi GET tanpa isi, sehingga perintahnya hilang.
 function doGet(e) {
   var p = e.parameter || {};
+  BAL_CACHE_ = {};
   return respond_(function () {
     if (p.action === 'decide') return decide_(p.id, p.t, p.decision, p.note);
     if (p.review) return review_(p.review, p.t);
@@ -62,6 +63,7 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  BAL_CACHE_ = {};
   return respond_(function () {
     var body = JSON.parse((e.postData && e.postData.contents) || '{}');
     if (body.action === 'decide') return decide_(body.id, body.t, body.decision, body.note);
@@ -99,8 +101,11 @@ function loadData_(year, user) {
     admin: admin,
     types: TYPES,
     employees: emp.map(function (p) {
+      var bal = {};
+      [year - 1, year + 1].forEach(function (y) { var b = balance_(y, p.name); if (b) bal[y] = b; });
+      bal[year] = { available: p.available, used: p.used, pending: p.pending };
       return { name: p.name, division: p.division, available: p.available, used: p.used, pending: p.pending,
-               lead: p.lead, notifyOnly: isNotifyOnly_(p) };
+               lead: p.lead, notifyOnly: isNotifyOnly_(p), balances: bal };
     }),
     me: mine ? mine.name : '',
     history: track.map(function (r) {
@@ -115,8 +120,6 @@ function submit_(b, user) {
   var start = parseIso_(b.start), end = parseIso_(b.end);
   if (!start || !end) throw new Error('Tanggal belum lengkap.');
   if (end < start) throw new Error('Tanggal selesai tidak boleh sebelum tanggal mulai.');
-  var year = resolveYear_(start.getFullYear());
-  if (resolveYear_(end.getFullYear()) !== year) throw new Error('Pengajuan yang melewati pergantian tahun perlu dipisah per tahun.');
   var days = Math.round(Number(b.days) * 2) / 2;
   var maxDays = Math.round((end - start) / 864e5) + 1;
   if (!(days >= 0.5) || days > maxDays) throw new Error('Jumlah hari cuti tidak valid.');
@@ -126,17 +129,24 @@ function submit_(b, user) {
   lock.waitLock(20000);
   var req;
   try {
+    // Kenali karyawan dari tab tahun berjalan, lalu tentukan tab tahun mana yang dipakai.
+    var idYear = resolveYear_(currentYear_());
+    var idBudget = budgetSheet_(idYear);
+    var me = identify_(idBudget, readEmployees_(idBudget, idYear), user);
+    if (!me) throw new Error('Akun ' + user.email + ' belum terhubung ke nama karyawan di Annual Leave Budget ' + idYear + '. Hubungi HR (Septi).');
+    var plan = plan_(me.name, type, start, end, days);
+    var year = plan.year;
     var budget = budgetSheet_(year);
-    var emp = readEmployees_(budget, year);
+    var p = null;
+    readEmployees_(budget, year).forEach(function (x) { if (same_(x.name, me.name)) p = x; });
+    if (!p) throw new Error('Nama "' + me.name + '" tidak ada di Annual Leave Budget ' + year + '. Hubungi HR (Septi).');
     var track = readTracker_(trackerSheet_(year));
-    var p = identify_(budget, emp, user);
-    if (!p) throw new Error('Akun ' + user.email + ' belum terhubung ke nama karyawan di Annual Leave Budget ' + year + '. Hubungi HR (Septi).');
     var pending = 0;
     track.forEach(function (r) {
       if (same_(r.name, p.name) && r.type === ANNUAL && PENDING.indexOf(r.status) > -1) pending += r.days;
     });
     if (type === ANNUAL && days > p.available - pending) {
-      throw new Error('Saldo cuti tahunan tidak cukup: sisa ' + p.available + ' hari' +
+      throw new Error('Saldo cuti tahunan ' + year + ' tidak cukup: sisa ' + p.available + ' hari' +
         (pending ? ', ' + pending + ' hari sedang menunggu persetujuan' : '') +
         '. Hubungi HR untuk unpaid leave.');
     }
@@ -164,7 +174,7 @@ function submit_(b, user) {
       token: Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''),
       email: user.email, name: p.name, type: type, start: start, end: end, days: days, reason: reason,
       year: year, row: at, lead: p.lead, approvers: approvers, status: status,
-      available: p.available, pending: pending
+      available: p.available, pending: pending, carry: plan.carry
     };
     var log = logSheet_();
     log.appendRow([new Date(), req.id, req.email, req.name, type, start, end, days, reason,
@@ -182,7 +192,7 @@ function submit_(b, user) {
     mailed = false;
     console.error('Email gagal untuk ' + req.id + ': ' + err);
   }
-  return { id: req.id, row: req.row, name: req.name, status: req.status, trackerYear: req.year,
+  return { id: req.id, row: req.row, name: req.name, status: req.status, trackerYear: req.year, carry: !!req.carry,
            mode: req.status === 'Approved' ? 'notify' : 'approval', lead: req.lead, mailed: mailed };
 }
 
@@ -390,6 +400,56 @@ function shell_(inner) {
 /* ---------- sheet helpers ---------- */
 
 function ss_() { return SpreadsheetApp.openById(SHEET_ID); }
+
+function tabsExist_(y) {
+  var ss = ss_();
+  return !!(ss.getSheetByName('Annual Leave Budget ' + y) && ss.getSheetByName('Leave Tracker ' + y));
+}
+
+// Saldo cuti tahunan semua karyawan di tab tahun y: {nama-lowercase: {available, used, pending}}, atau null.
+var BAL_CACHE_ = {};
+function balances_(y) {
+  if (y in BAL_CACHE_) return BAL_CACHE_[y];
+  if (!tabsExist_(y)) return (BAL_CACHE_[y] = null);
+  var out = {};
+  readEmployees_(budgetSheet_(y), y).forEach(function (x) {
+    out[x.name.trim().toLowerCase()] = { available: x.available, used: x.used, pending: 0 };
+  });
+  readTracker_(trackerSheet_(y)).forEach(function (r) {
+    var b = out[r.name.trim().toLowerCase()];
+    if (b && r.type === ANNUAL && PENDING.indexOf(r.status) > -1) b.pending += r.days;
+  });
+  return (BAL_CACHE_[y] = out);
+}
+function balance_(y, name) {
+  var all = balances_(y);
+  return all ? all[String(name).trim().toLowerCase()] || null : null;
+}
+
+/**
+ * Tab tahun mana yang dipakai untuk sebuah pengajuan (SOP: sisa cuti tahunan boleh dibawa ke
+ * tahun berikutnya dan harus diambil sebelum 31 Maret):
+ *  - Annual Leave yang jatuh 1 Jan – 31 Mar dan sisa tahun lalu masih cukup → tab tahun lalu (carry-over).
+ *  - Kalau sisa tahun lalu ada tapi kurang → minta dipecah: pakai sisa tahun lalu dulu.
+ *  - Selain itu → tab sesuai tahun tanggal mulai (atau tahun terakhir yang ada kalau tab-nya belum dibuat).
+ */
+function plan_(name, type, start, end, days) {
+  var Y = start.getFullYear();
+  var mar31 = new Date(Y, 2, 31);
+  if (type === ANNUAL && start <= mar31 && tabsExist_(Y - 1)) {
+    if (!tabsExist_(Y)) return { year: Y - 1, carry: true };
+    var prev = balance_(Y - 1, name);
+    var can = prev ? Math.max(0, prev.available - prev.pending) : 0;
+    if (can > 0) {
+      if (end <= mar31 && days <= can) return { year: Y - 1, carry: true };
+      throw new Error('Sisa cuti ' + (Y - 1) + ' kamu masih ' + fmtDays_(can) + ' hari dan harus dipakai sampai 31 Maret ' + Y +
+        '. Ajukan dulu maksimal ' + fmtDays_(can) + ' hari (sampai 31 Maret) untuk memakai sisa itu, lalu sisanya di pengajuan terpisah.');
+    }
+  }
+  var year = resolveYear_(Y);
+  if (resolveYear_(end.getFullYear()) !== year) throw new Error('Pengajuan yang melewati pergantian tahun perlu dipisah per tahun.');
+  return { year: year, carry: type === ANNUAL && year < Y };
+}
 
 function tabYears_() {
   var names = {};

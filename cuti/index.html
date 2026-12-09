@@ -142,6 +142,7 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
     <p class="hint warn" id="viewOnly" hidden></p>
     <p class="hint bad" id="notReg" hidden></p>
     <p class="approver" id="approver" hidden></p>
+    <p class="hint" id="carryNote" hidden></p>
 
     <div class="stats" aria-live="polite">
       <div class="stat main"><b id="sCan">–</b><span>Bisa diajukan (Annual)</span></div>
@@ -281,6 +282,23 @@ function tabYear(y){
   const ok = ys.filter(x=>x<=y);
   return ok.length ? Math.max(...ok) : y;
 }
+// Sama dengan plan_() di backend: tab tahun mana yang dipakai (SOP: sisa cuti tahun lalu berlaku s.d. 31 Maret).
+function plan(p, type, a, b, days){
+  const has = y => (DATA.years||[]).includes(y);
+  const Y = a.getFullYear(), mar31 = new Date(Y, 2, 31);
+  if(type === 'Annual Leave' && a <= mar31 && has(Y-1)){
+    if(!has(Y)) return {year:Y-1, carry:true};
+    const prev = (p.balances||{})[Y-1];
+    const can = prev ? Math.max(0, prev.available - prev.pending) : 0;
+    if(can > 0){
+      if(b <= mar31 && days <= can) return {year:Y-1, carry:true};
+      return {block:`Sisa cuti ${Y-1} kamu masih ${fmtNum(can)} hari dan harus dipakai sampai 31 Maret ${Y}. Ajukan dulu maksimal ${fmtNum(can)} hari (sampai 31 Maret) untuk memakai sisa itu, lalu sisanya di pengajuan terpisah.`};
+    }
+  }
+  const year = tabYear(Y);
+  if(tabYear(b.getFullYear()) !== year) return {block:'Pengajuan yang melewati pergantian tahun perlu dipisah per tahun.'};
+  return {year, carry: type === 'Annual Leave' && year < Y};
+}
 function person(){ return DATA && DATA.employees.find(p=>p.name===$('name').value) }
 
 function renderAll(){
@@ -297,6 +315,10 @@ function renderAll(){
   $('formTitle').textContent = self || !p ? 'Form pengajuan' : 'Form pengajuan (hanya untuk cutimu sendiri)';
   $('histTitle').firstChild.textContent = self || !p ? 'Riwayat cuti ' : 'Riwayat cuti ' + nm + ' ';
   if(!p){ ['sCan','sAvail','sUsed','sPend'].forEach(i=>$(i).textContent='–'); $('hist').innerHTML='<p class="empty">Belum ada data cuti untuk akun ini.</p>'; validate(); return }
+  const prev = (p.balances||{})[DATA.year-1], today = parse(todayIso());
+  const prevCan = prev ? Math.max(0, prev.available - prev.pending) : 0;
+  $('carryNote').hidden = !(prevCan > 0 && today <= new Date(DATA.year, 2, 31));
+  if(!$('carryNote').hidden) $('carryNote').textContent = `Sisa cuti ${DATA.year-1}: ${fmtNum(prevCan)} hari. Bisa dipakai untuk cuti sampai 31 Maret ${DATA.year}, setelah itu hangus.`;
   $('sAvail').textContent = fmtNum(p.available);
   $('sUsed').textContent = fmtNum(p.used);
   $('sPend').textContent = fmtNum(p.pending);
@@ -321,11 +343,19 @@ function validate(){
   const type = $('type').value, a = parse($('start').value), b = parse($('end').value), days = Number($('days').value);
   let block = '';
   if(a && b && b < a) block = 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
-  else if(a && b && tabYear(a.getFullYear()) !== tabYear(b.getFullYear())) block = 'Pengajuan yang melewati pergantian tahun perlu dipisah per tahun.';
   else if(a && b && (!(days >= 0.5) || Math.round(days*2) !== days*2 || days > Math.round((b-a)/864e5)+1)) block = 'Jumlah hari cuti tidak valid (minimal 0,5 dan kelipatan setengah hari).';
-  if(!block && p && type === 'Annual Leave' && days > 0 && a && DATA && tabYear(a.getFullYear()) === DATA.year){
-    const can = p.available - p.pending;
-    if(days > can) block = `Saldo cuti tahunan tidak cukup: bisa diajukan ${fmtNum(Math.max(0,can))} hari. Hubungi HR untuk unpaid leave.`;
+  let pl = null;
+  if(!block && p && a && b && days > 0){
+    pl = plan(p, type, a, b, days);
+    if(pl.block) block = pl.block;
+  }
+  if(!block && pl && type === 'Annual Leave'){
+    const bal = (p.balances||{})[pl.year];
+    if(bal){
+      const can = bal.available - bal.pending;
+      if(days > can) block = `Saldo cuti tahunan ${pl.year} tidak cukup: bisa diajukan ${fmtNum(Math.max(0,can))} hari. Hubungi HR untuk unpaid leave.`;
+    }
+    if(!block && pl.carry) hints.push(['info', `Memakai sisa cuti ${pl.year} (carry-over). Sesuai SOP, sisa cuti tahun lalu berlaku sampai 31 Maret ${pl.year+1}.`]);
   }
   if(!block && a){
     const lead = Math.round((a - parse(todayIso()))/864e5);
@@ -362,7 +392,9 @@ async function submit(ev){
     msg(r.mode === 'notify'
       ? `Cuti tercatat (ID ${r.id}) dengan status Approved. Pemberitahuan sudah dikirim.`
       : `Pengajuan terkirim (ID ${r.id}). Menunggu persetujuan ${r.lead || 'HR'}` + (r.mailed ? ', email sudah dikirim.' : '. Email gagal terkirim, kabari Lead kamu langsung.'), 'ok');
-    if(r.trackerYear && Number(body.start.slice(0,4)) > r.trackerYear) msg($('msg').textContent + ` Dicatat di Leave Tracker ${r.trackerYear} karena tab ${body.start.slice(0,4)} belum dibuat HR.`, 'ok');
+    if(r.trackerYear && Number(body.start.slice(0,4)) > r.trackerYear) msg($('msg').textContent + (body.type === 'Annual Leave'
+      ? ` Memakai sisa cuti ${r.trackerYear} (dicatat di Leave Tracker ${r.trackerYear}).`
+      : ` Dicatat di Leave Tracker ${r.trackerYear} karena tab ${body.start.slice(0,4)} belum dibuat HR.`), 'ok');
     $('form').reset(); $('hints').innerHTML='';
     DATA = await api(); renderAll();
   }catch(e){ msg('Pengajuan gagal: ' + e.message, 'err') }

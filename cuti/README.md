@@ -19,7 +19,12 @@ Form pengajuan cuti karyawan (pengganti form ClickUp) yang tersambung langsung k
    Rumus Used Leaves memotong saldo Annual Leave yang `Approved`.
 5. **Tanpa Lead** (kolom Lead kosong, contohnya CEO): cuti langsung `Approved` dan hanya ada email pemberitahuan. Penerimanya Email Lead orang itu, atau `NO_LEAD_NOTIFY` (Hadi, Barry, Septi) kalau Email Lead kosong.
    Kalau nama Lead terisi tapi Email Lead kosong, permintaan persetujuan dikirim ke `FALLBACK_APPROVERS` (Septi).
-6. Pengajuan Annual Leave ditolak otomatis kalau melebihi (sisa − yang masih menunggu persetujuan). HR tetap bisa mengubah Status langsung di sheet.
+6. **Carry-over (SOP):** sisa cuti tahunan tahun lalu berlaku sampai 31 Maret.
+   - Annual Leave yang jatuh 1 Jan–31 Mar memakai sisa tahun lalu dan dicatat di tab tahun lalu selama sisanya cukup.
+   - Kalau sisanya ada tapi kurang, atau tanggalnya melewati 31 Maret, form meminta pengajuan dipecah.
+   - Kalau sisanya habis, cuti dicatat di tab tahun berjalan.
+   - Kalau tab tahun berjalan belum dibuat, misalnya `Leave Tracker 2027`, semua pengajuan masuk ke tab tahun terakhir yang ada.
+7. Pengajuan Annual Leave ditolak otomatis kalau melebihi (sisa − yang masih menunggu persetujuan). HR tetap bisa mengubah Status langsung di sheet.
 
 ## Pemasangan (sekali saja, oleh pemilik spreadsheet)
 
