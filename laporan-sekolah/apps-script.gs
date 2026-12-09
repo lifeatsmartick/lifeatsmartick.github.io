@@ -211,7 +211,7 @@ function periodSql_(col, period) {
 }
 function queryBatch_(curIds, period) {
   var ids = (curIds || []).map(function (x) { return parseInt(x, 10); }).filter(function (x) { return isFinite(x); });
-  if (!ids.length) return { agg: { cols: [], rows: [] }, uni: { cols: [], rows: [] }, units: { cols: [], rows: [] }, monthly: { cols: [], rows: [] } };
+  if (!ids.length) return { agg: { cols: [], rows: [] }, uni: { cols: [], rows: [] }, other: { cols: [], rows: [] }, units: { cols: [], rows: [] }, monthly: { cols: [], rows: [] } };
   if (ids.length > 1000) throw new Error('Batch too large.');
   var inList = ids.map(function () { return '?'; }).join(','), conn = conn_();
   try {
@@ -221,7 +221,13 @@ function queryBatch_(curIds, period) {
       "  SUM(CASE WHEN estado='REALIZADA' THEN 1.0 ELSE 0.0 END)/SUM(CASE WHEN estado<>'ANULADA' THEN 1.0 ELSE 0.0 END) AS pctg_attendance",
       'FROM sesion WHERE curriculo IN (' + inList + ')' + periodSql_('fecha', period),
       "GROUP BY curriculo HAVING COUNT(*)>0 AND SUM(CASE WHEN estado<>'ANULADA' THEN 1.0 ELSE 0.0 END)>0"].join('\n'), ids);
-    var uni = q_(conn, "SELECT curriculo, COUNT(DISTINCT unidad) AS total_units FROM curriculo_unidad WHERE curriculo IN (" + inList +
+    // other session types, shown in their own columns (not counted as sessions)
+    var other = q_(conn, "SELECT curriculo, SUM(CASE WHEN tipo='PRACTICE' THEN 1 ELSE 0 END) AS practice_sessions, " +
+      "SUM(CASE WHEN tipo='TUTORIAL' THEN 1 ELSE 0 END) AS tutorial_sessions, SUM(CASE WHEN tipo='EXAMEN' THEN 1 ELSE 0 END) AS exam_sessions " +
+      "FROM sesion WHERE curriculo IN (" + inList + ") AND tipo IN ('PRACTICE','TUTORIAL','EXAMEN') AND duracion_segundos > 0" + periodSql_('fecha', period) +
+      " GROUP BY curriculo", ids);
+    var uni = q_(conn, "SELECT curriculo, COUNT(DISTINCT unidad) AS total_units, " +
+      "COUNT(DISTINCT CASE WHEN razon_superacion = 'TEST_ENTRADA' THEN unidad END) AS te_units FROM curriculo_unidad WHERE curriculo IN (" + inList +
       ") AND razon_superacion <> 'INICIO' AND superada = 1" + periodSql_('fecha_superacion', period) + " GROUP BY curriculo", ids);
     var st = conn.createStatement(); st.execute('SET SESSION group_concat_max_len = 16777216'); st.close();
     var uj = P.getProperty('UNIT_JOIN') && P.getProperty('UNIT_SECTION_EXPR') && P.getProperty('UNIT_LEVEL_EXPR');
@@ -234,8 +240,13 @@ function queryBatch_(curIds, period) {
       'WHERE cuu.superada = 1 AND cuu.curriculo IN (' + inList + ')' + periodSql_('cuu.fecha_superacion', period && { to: period.to }),
       'GROUP BY cuu.curriculo'].join('\n'), ids);
     var monthly = q_(conn, 'SELECT YEAR(fecha) AS year, MONTH(fecha) AS month, COUNT(DISTINCT id) AS sessions, COUNT(DISTINCT curriculo) AS active_students ' +
+<<<<<<< Updated upstream
       'FROM sesion WHERE duracion_segundos > 0 AND curriculo IN (' + inList + ')' + periodSql_('fecha', period) + ' GROUP BY YEAR(fecha), MONTH(fecha)', ids);
     return { agg: agg, uni: uni, units: units, unitsHaveLevel: !!uj, monthly: monthly };
+=======
+      'FROM sesion WHERE duracion_segundos > 0 AND curriculo IN (' + inList + ')' + periodSql_('fecha', period) + sessionTypeSql_('tipo') + ' GROUP BY YEAR(fecha), MONTH(fecha)', ids);
+    return { agg: agg, uni: uni, other: other, units: units, unitsHaveLevel: !!uj, monthly: monthly };
+>>>>>>> Stashed changes
   } finally { conn.close(); }
 }
 function getCatalog_() { return catalog_(); }
