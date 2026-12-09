@@ -1187,6 +1187,7 @@ LEFT JOIN (
         SUM(CASE WHEN estado='REALIZADA' THEN 1.0 ELSE 0.0 END) AS session_count_completed,
         SUM(CASE WHEN estado='REALIZADA' THEN 1.0 ELSE 0.0 END)/SUM(CASE WHEN estado<>'ANULADA' THEN 1.0 ELSE 0.0 END) AS attendance_rate
     FROM sesion
+    WHERE tipo = 'NORMAL'  -- daily sessions only (max one per day)
     GROUP BY curriculo
     HAVING COUNT(*)>0 AND SUM(CASE WHEN estado<>'ANULADA' THEN 1.0 ELSE 0.0 END)>0
 ) ses ON cu.id = ses.curriculo
@@ -1231,7 +1232,7 @@ FROM alumno a
 LEFT JOIN curriculo cu ON a.id = cu.alumno
 LEFT JOIN tutor t ON a.tutor_principal = t.id${tagJoin}
 LEFT JOIN sesion s ON cu.id = s.curriculo
-${where(['s.duracion_segundos > 0'])}
+${where(['s.duracion_segundos > 0', "s.tipo = 'NORMAL'"])}
 GROUP BY YEAR(s.fecha), MONTH(s.fecha)
 ORDER BY year, month;
 `;

@@ -209,6 +209,16 @@ function periodSql_(col, period) {
   if (t) out += ' AND ' + col + " < DATE('" + t + "') + INTERVAL 1 DAY";
   return out;
 }
+/* Which sesion.tipo values count as a session. Default NORMAL = the daily session (max one per day). The
+   other types are placement/assessment tests, tutorials, study-plan exercises (ANONIMA), virtual-world
+   practice, demo sessions… and would inflate "sessions per week". Script property SESSION_TYPES overrides
+   (comma separated, e.g. NORMAL,TUTORIAL); * = all types, as the original SQL files did. */
+function sessionTypeSql_(col) {
+  var raw = String(P.getProperty('SESSION_TYPES') || 'NORMAL').trim();
+  if (raw === '*') return '';
+  var t = raw.split(',').map(function (x) { return x.trim().toUpperCase().replace(/[^A-Z0-9_]/g, ''); }).filter(String);
+  return t.length ? ' AND ' + col + ' IN (' + t.map(function (x) { return "'" + x + "'"; }).join(',') + ')' : '';
+}
 function queryBatch_(curIds, period) {
   var ids = (curIds || []).map(function (x) { return parseInt(x, 10); }).filter(function (x) { return isFinite(x); });
   if (!ids.length) return { agg: { cols: [], rows: [] }, uni: { cols: [], rows: [] }, other: { cols: [], rows: [] }, units: { cols: [], rows: [] }, monthly: { cols: [], rows: [] } };
@@ -219,7 +229,7 @@ function queryBatch_(curIds, period) {
       'SELECT curriculo, COUNT(*) AS total_sessions, SUM(duracion_segundos)/3600 AS total_duration,',
       "  SUM(CASE WHEN estado='REALIZADA' THEN 1.0 ELSE 0.0 END) AS completed_sessions,",
       "  SUM(CASE WHEN estado='REALIZADA' THEN 1.0 ELSE 0.0 END)/SUM(CASE WHEN estado<>'ANULADA' THEN 1.0 ELSE 0.0 END) AS pctg_attendance",
-      'FROM sesion WHERE curriculo IN (' + inList + ')' + periodSql_('fecha', period),
+      'FROM sesion WHERE curriculo IN (' + inList + ')' + periodSql_('fecha', period) + sessionTypeSql_('tipo'),
       "GROUP BY curriculo HAVING COUNT(*)>0 AND SUM(CASE WHEN estado<>'ANULADA' THEN 1.0 ELSE 0.0 END)>0"].join('\n'), ids);
     // other session types, shown in their own columns (not counted as sessions)
     var other = q_(conn, "SELECT curriculo, SUM(CASE WHEN tipo='PRACTICE' THEN 1 ELSE 0 END) AS practice_sessions, " +
@@ -240,13 +250,8 @@ function queryBatch_(curIds, period) {
       'WHERE cuu.superada = 1 AND cuu.curriculo IN (' + inList + ')' + periodSql_('cuu.fecha_superacion', period && { to: period.to }),
       'GROUP BY cuu.curriculo'].join('\n'), ids);
     var monthly = q_(conn, 'SELECT YEAR(fecha) AS year, MONTH(fecha) AS month, COUNT(DISTINCT id) AS sessions, COUNT(DISTINCT curriculo) AS active_students ' +
-<<<<<<< Updated upstream
-      'FROM sesion WHERE duracion_segundos > 0 AND curriculo IN (' + inList + ')' + periodSql_('fecha', period) + ' GROUP BY YEAR(fecha), MONTH(fecha)', ids);
-    return { agg: agg, uni: uni, units: units, unitsHaveLevel: !!uj, monthly: monthly };
-=======
       'FROM sesion WHERE duracion_segundos > 0 AND curriculo IN (' + inList + ')' + periodSql_('fecha', period) + sessionTypeSql_('tipo') + ' GROUP BY YEAR(fecha), MONTH(fecha)', ids);
     return { agg: agg, uni: uni, other: other, units: units, unitsHaveLevel: !!uj, monthly: monthly };
->>>>>>> Stashed changes
   } finally { conn.close(); }
 }
 function getCatalog_() { return catalog_(); }
