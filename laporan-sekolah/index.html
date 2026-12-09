@@ -196,6 +196,11 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
         <small>cu.num_sesiones_totales &ge; N</small></label>
       <div id="f_min_box" style="display:none"><label>N sessions</label><input type="number" id="f_min" value="30" min="0"></div>
       <label class="check"><input type="checkbox" id="f_borrado" checked> Exclude deleted users <small>usuario NOT LIKE '%borrado%'</small></label>
+      <div class="grid g2" style="margin-top:6px">
+        <div><label>Periode data: dari <span class="hint">kosong = sejak awal</span></label><input type="date" id="f_from"></div>
+        <div><label>sampai <span class="hint">kosong = data terbaru</span></label><input type="date" id="f_to"></div>
+      </div>
+      <div class="note" style="margin:4px 0 8px">Sesi, jam belajar, unit, dan grafik bulanan hanya dihitung di dalam periode. Level awal murid yang sudah aktif sebelum periode = hasil TEST_ENTRADA di awal periode kalau ada; kalau tidak ada, level yang sudah ia capai (menurut definisi level) per tanggal awal periode.</div>
       <label class="check"><input type="checkbox" id="f_contract" checked> Hanya murid dengan kontrak aktif <small>alumno_contrato_colegio → contrato_colegio yang masih berjalan pada tanggal "Data cutoff" (hari ini kalau kosong)</small></label>
       <label class="check"><input type="checkbox" id="f_unitjoin"> Join section &amp; level directly in the units query
         <small>Only if you know the unit catalog table. Otherwise upload a unit catalog in step 2.</small></label>
@@ -518,10 +523,11 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
   }
 
   /* ---------- start_end ---------- */
-  function startEnd(ach, achTe, firstDay, clock) {
+  function startEnd(ach, achTe, firstDay, clock, forced) {
     const a = [...ach.entries()].map(([l, d], i) => ({ l, d, i })).sort((x, y) => x.d - y.d || x.i - y.i);
     let start, startDt, src;
-    if (achTe.size) {
+    if (forced) { start = forced.l; startDt = forced.d; src = forced.src; }
+    else if (achTe.size) {
       start = Math.max(...achTe.keys()); startDt = achTe.get(start); src = 'TEST_ENTRADA';
     } else { start = a[0].l; startDt = a[0].d; src = 'fallback'; }
     const end = Math.max(...ach.keys()); const endDt = ach.get(end);
@@ -550,29 +556,63 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
     };
   }
 
-  /* ---------- per-user computation (once) ---------- */
+  /* ---------- per-user computation (once) ----------
+     P.from / P.to (ms, optional) limit the analysis to a period. Units achieved before P.from still count
+     towards the level a student already had when the period starts:
+       - student's first activity falls inside the period -> the usual rule (TEST_ENTRADA within entryDays, else
+         the first level reached);
+       - student was already active before the period -> TEST_ENTRADA within entryDays of the period start if
+         there is one, otherwise the level they had by definition at the start of the period ("awal periode"),
+         i.e. the highest level reached with units achieved before P.from; if none, the first level reached.
+     Sessions, active days and unit counts only use the period; levels reached later than P.to are ignored. */
   function computeUsers(users, master, P) {
     const out = new Map();
-    for (const [u, g] of users) {
-      const firstDay = dayOf(g.first);
+    const hasFrom = P.from != null && isFinite(P.from), hasTo = P.to != null && isFinite(P.to);
+    const F = hasFrom ? P.from : -Infinity, T = hasTo ? P.to : Infinity;
+    for (const [u, g0] of users) {
+      let g = g0, prior = [], rowsIn = g0.rows, before = false;
+      if (hasFrom || hasTo) {
+        const active = g0.active.filter((d) => (!hasFrom || d >= dayOf(F)) && (!hasTo || d <= dayOf(T)));
+        if (!active.length) continue; // no activity in the period
+        const rowsTo = g0.rows.filter((r) => r.dt <= T);
+        rowsIn = rowsTo.filter((r) => r.dt >= F);
+        prior = rowsTo.filter((r) => r.dt < F);
+        before = hasFrom && g0.first < F;
+        g = { first: Math.max(g0.first, active[0] * DAY), last: Math.min(g0.last, (active[active.length - 1] + 1) * DAY - 1), active, rows: rowsTo };
+      }
+      const firstDay = dayOf(g.first), firstMs = firstDay * DAY;
       const m = master ? master.get(u) : null;
       const clock = makeClock(g.active, m ? m.finished : null);
-      const te = g.rows.filter((r) => r.te && (P.entryDays == null || P.entryDays < 0 || dayOf(r.dt) - firstDay <= P.entryDays));
-      const nTe = g.rows.reduce((s, r) => s + (r.te ? 1 : 0), 0);
+      // entry window: from the student's first day, or from the period start for students already active before it
+      const winDay = before ? dayOf(F) : firstDay;
+      const inWin = (r) => r.dt >= (before ? F : -Infinity) && (P.entryDays == null || P.entryDays < 0 || dayOf(r.dt) - winDay <= P.entryDays);
+      const te = g.rows.filter((r) => r.te && inWin(r));
+      const nTe = rowsIn.reduce((s, r) => s + (r.te ? 1 : 0), 0);
       const res = {
         user: u, first: g.first, last: g.last, days: dayOf(g.last) - firstDay, clock, sessions: clock.total,
-        teShare: g.rows.length ? nTe / g.rows.length : 0, nRows: g.rows.length, nTe,
-        distinctUnits: new Set(g.rows.map((r) => r.unit)).size,
+        teShare: rowsIn.length ? nTe / rowsIn.length : 0, nRows: rowsIn.length, nTe,
+        distinctUnits: new Set(rowsIn.map((r) => r.unit)).size,
         overall: null, ach: null, sections: new Map(), secUnits: new Map(),
       };
-      const ach = overallAch(g.rows, P);
-      if (ach.size) { res.ach = ach; res.overall = startEnd(ach, overallAch(te, P), firstDay, clock); }
-      const sAll = sectionAch(g.rows, P), sTe = sectionAch(te, P);
+      // levels reached before the period count as reached at its first day
+      const clampAch = (a) => { if (!before) return a; const o = new Map(); for (const [l, d] of a) o.set(l, Math.max(d, firstMs)); return o; };
+      const startAt = (achAll, achTe, achPrior) => {
+        if (!before || achTe.size) return null; // usual rule
+        if (achPrior && achPrior.size) return { l: Math.max(...achPrior.keys()), d: firstMs, src: 'Awal periode' };
+        return null;
+      };
+      const ach = clampAch(overallAch(g.rows, P));
+      if (ach.size) {
+        const achTe = overallAch(te, P);
+        res.ach = ach; res.overall = startEnd(ach, achTe, firstDay, clock, startAt(ach, achTe, before ? overallAch(prior, P) : null));
+      }
+      const sAll = sectionAch(g.rows, P), sTe = sectionAch(te, P), sPrior = before ? sectionAch(prior, P) : new Map();
       for (const sec of [...sAll.keys()].sort()) {
-        const st = startEnd(sAll.get(sec), sTe.get(sec) || new Map(), firstDay, clock);
-        st.ach = sAll.get(sec);
+        const sa = clampAch(sAll.get(sec)), st_ = sTe.get(sec) || new Map();
+        const st = startEnd(sa, st_, firstDay, clock, startAt(sa, st_, sPrior.get(sec)));
+        st.ach = sa;
         res.sections.set(sec, st);
-        const sd = g.rows.filter((r) => r.sec === sec);
+        const sd = rowsIn.filter((r) => r.sec === sec);
         res.secUnits.set(sec, { te: sd.filter((r) => r.te).length, sesi: sd.filter((r) => !r.te).length });
       }
       out.set(u, res);
@@ -1287,7 +1327,7 @@ async function handleFile(slot, file) {
       if (slot === 'units' && (!best.cm.section || !best.cm.level)) extra = '<br><b>No section/level columns.</b> Upload the unit catalog too.';
       setStatus(slot, extra ? 'warn' : 'ok', `✓ ${file.name}: ${fmt(best.rows.length)} rows${f.names.length > 1 ? ` (sheet "${esc(best.sheet)}")` : ''}<br>${pills(best.cm, slot)}${extra}`);
     }
-    S.mode = 'queries';
+    S.mode = 'queries'; S.fromDb = false;
     rebuildData();
   } catch (e) { console.error(e); setStatus(slot, 'err', 'Could not read file: ' + esc(e.message)); }
   finally { busy(false); }
@@ -1312,7 +1352,7 @@ function loadWorkbook(f, name) {
   for (const n of session) { if (quant.includes(n) && session.length > 1) continue; for (const r of f.sheets[n]) if (r.username != null) { const u = String(r.username).trim(); if (!sheetGroup.has(u)) sheetGroup.set(u, n); } }
   S.raw = { students: master.length ? normRows(f.sheets[master[0]], 'students').rows : null, units, monthly: monthly.length ? normRows(f.sheets[monthly[0]], 'monthly').rows : null, catalog: null, sheetGroup: session.length > 1 ? sheetGroup : null };
   if (master.length && !$('#r_code').value) setVal('r_code', master[0]);
-  S.mode = 'workbook';
+  S.mode = 'workbook'; S.fromDb = false;
   setStatus('workbook', 'ok', `✓ ${esc(name)}<br>Summary: <b>${esc(master[0] || '— (units counted from session data)')}</b> · Sessions: ${session.map(esc).join(', ')} · Read: ${readSess.map(esc).join(', ')}${monthly.length ? ` · Monthly: ${esc(monthly[0])}` : ''}<br>${fmt(units.length)} unit rows`);
   rebuildData();
 }
@@ -1522,7 +1562,8 @@ function settings() {
     type, year: val('r_year'), month: val('r_month') || `${BULAN[new Date().getMonth()]} ${new Date().getFullYear()}`, cutoff: val('r_cutoff'),
     noun: val('r_noun') || 'murid', teachers: val('r_teachers'), teacherLabel: val('r_teacher_label') || 'Guru Terlibat',
     phrase: ph === 'auto' ? (type === 'Tahunan' ? 'speed' : 'level') : ph, link: val('r_link'), conf: val('r_conf'),
-    P: { minUnits: +val('p_units') || 2, minSections: +val('p_secs') || 3, entryDays: val('p_days') === '' ? 7 : +val('p_days') },
+    P: { minUnits: +val('p_units') || 2, minSections: +val('p_secs') || 3, entryDays: val('p_days') === '' ? 7 : +val('p_days'), from: dayMs(periodFromForm().from), to: dayMs(periodFromForm().to, true) },
+    period: periodLabel(),
     ignoreInicio: val('p_inicio'), gmin: +val('g_min') || 3, groupBy: val('g_by'),
   };
 }
@@ -1534,10 +1575,11 @@ async function generate() {
     const st = settings(); const d = S.data;
     const raw = st.ignoreInicio ? d.units.filter((r) => String(r.test_type ?? '').trim().toUpperCase() !== 'INICIO') : d.units;
     const users = E.prepare(raw);
-    const results = E.computeUsers(users, d.master, st.P);
+    const master = periodMaster(d, users, st.P);
+    const results = E.computeUsers(users, master, st.P);
     const cohort = d.master ? d.order.filter((u) => results.has(u)) : [...results.keys()];
     for (const u of results.keys()) if (!cohort.includes(u)) cohort.push(u);
-    const all = E.groupStats(results, cohort, d.master, st.P);
+    const all = E.groupStats(results, cohort, master, st.P);
     // groups
     const groups = [];
     if (st.groupBy !== 'none') {
@@ -1545,14 +1587,14 @@ async function generate() {
       for (const u of cohort) { const g = groupKeyOf(u); if (!map.has(g)) map.set(g, []); map.get(g).push(u); }
       for (const [g, list] of [...map.entries()].sort((a, b) => natCmp(a[0], b[0]))) {
         if (S.groupSel && S.groupSel[g] === false) continue;
-        const gs = E.groupStats(results, list, d.master, st.P);
+        const gs = E.groupStats(results, list, master, st.P);
         if (gs.nQual >= st.gmin) groups.push({ name: g, users: list, stats: gs });
       }
     }
-    const table = E.studentTable(results, d.master, d.order);
+    const table = E.studentTable(results, master, master ? d.order.filter((u) => !isPeriod(st.P) || results.has(u)) : d.order);
     const groupOfUser = new Map(); for (const u of cohort) groupOfUser.set(u, st.groupBy === 'none' ? '' : groupKeyOf(u));
     for (const r of table.main) { r['Grup'] = groupOfUser.get(r.Username) || (d.master ? groupKeyOfSafe(r.Username) : ''); }
-    S.result = { st, results, cohort, all, groups, table, groupOfUser, usage: usageStats(results, cohort, d), qual: readQual() };
+    S.result = { st, results, cohort, all, groups, table, groupOfUser, usage: usageStats(results, cohort, { ...d, master }, st.P), qual: readQual() };
     busy(true, 'Drawing charts…'); await tick();
     await document.fonts.ready;
     await buildSlides();
@@ -1561,14 +1603,29 @@ async function generate() {
   } catch (e) { console.error(e); showError('Generation failed: ' + e.message); }
   finally { busy(false); }
 }
+const isPeriod = (P) => P && (P.from != null || P.to != null);
+/** With a period and data from uploaded files (all-time totals), scale each student's sessions and hours to
+    the share of their active days that fall in the period, and count units achieved in the period. The
+    database run needs none of this: its totals are already limited to the period. */
+function periodMaster(d, users, P) {
+  if (!d.master || !isPeriod(P) || S.fromDb) return d.master;
+  const F = P.from ?? -Infinity, T = P.to ?? Infinity, out = new Map();
+  for (const [u, m] of d.master) {
+    const g = users.get(u); if (!g) { out.set(u, { ...m, finished: 0, duration: 0, units: 0 }); continue; }
+    const inDays = g.active.filter((x) => x * E.DAY >= Math.floor(F / E.DAY) * E.DAY && x * E.DAY <= T).length, share = g.active.length ? inDays / g.active.length : 0;
+    out.set(u, { ...m, finished: Math.round((Number(m.finished) || 0) * share), duration: (Number(m.duration) || 0) * share,
+      units: new Set(g.rows.filter((r) => r.dt >= F && r.dt <= T).map((r) => r.unit)).size });
+  }
+  return out;
+}
 function groupKeyOfSafe(u) { try { return val('g_by') === 'none' ? '' : groupKeyOf(u); } catch (e) { return ''; } }
 $('#genBtn').onclick = generate;
 
-function usageStats(results, cohort, d) {
+function usageStats(results, cohort, d, P) {
   const M = d.master;
   const recs = M ? d.order.map((u) => ({ u, ...M.get(u), finished: Number(M.get(u).finished) || 0, dur: Number(M.get(u).duration) || 0 }))
     : cohort.map((u) => { const r = results.get(u); return { u, name: '', finished: r.sessions, units: r.distinctUnits, dur: NaN }; });
-  const active = recs.filter((r) => r.finished > 0);
+  const active = recs.filter((r) => r.finished > 0 && (!isPeriod(P) || results.has(r.u)));
   const units = active.map((r) => r.units);
   const meanU = E.mean(units);
   const avgWeeks = E.mean(cohort.map((u) => results.get(u)).filter((r) => r && r.days > 0).map((r) => r.days / 7));
@@ -1577,12 +1634,15 @@ function usageStats(results, cohort, d) {
   // monthly
   let monthly = null, monthlyEstimated = false;
   if (d.monthly && d.monthly.length) {
-    monthly = d.monthly.map((m) => ({ y: +m.year, m: +m.month, sessions: +m.sessions || 0, students: m.students != null ? +m.students : null })).filter((m) => m.y && m.m).sort((a, b) => a.y - b.y || a.m - b.m);
+    const ym = (ms) => { const t = new Date(ms); return t.getUTCFullYear() * 100 + t.getUTCMonth() + 1; };
+    const lo = P && P.from != null ? ym(P.from) : -Infinity, hi = P && P.to != null ? ym(P.to) : Infinity;
+    monthly = d.monthly.map((m) => ({ y: +m.year, m: +m.month, sessions: +m.sessions || 0, students: m.students != null ? +m.students : null }))
+      .filter((m) => m.y && m.m && m.y * 100 + m.m >= lo && m.y * 100 + m.m <= hi).sort((a, b) => a.y - b.y || a.m - b.m);
   } else {
     monthlyEstimated = true; const agg = new Map();
     for (const u of cohort) {
       const r = results.get(u); const sc = r.clock.scale; const seenM = new Set();
-      for (const day of r.clock ? activeDaysOf(u) : []) {
+      for (const day of r.clock ? activeDaysOf(u).filter((x) => (!P || P.from == null || x >= E.dayOf(P.from)) && (!P || P.to == null || x <= E.dayOf(P.to))) : []) {
         const dt = new Date(day * E.DAY); const k = dt.getUTCFullYear() * 100 + dt.getUTCMonth() + 1;
         const a = agg.get(k) || { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, sessions: 0, students: 0 };
         a.sessions += sc; if (!seenM.has(k)) { a.students++; seenM.add(k); } agg.set(k, a);
@@ -1883,7 +1943,7 @@ async function buildSlides() {
   // statistik
   divider(sec.stat, 'Statistik Penggunaan', `Seberapa sering dan seberapa banyak ${N} ${st.short} belajar bersama Smartick.`, D.strong, [['sdCewek', 9.6, 3.6], ['sdCowok', 11.3, 3.7]]);
   {
-    const els = [...title('Statistik Penggunaan', st.cutoff ? `Data hingga ${st.cutoff}` : `Ringkasan penggunaan Smartick oleh ${N} ${st.short}`)];
+    const els = [...title('Statistik Penggunaan', st.period ? `Periode data: ${st.period}` : st.cutoff ? `Data hingga ${st.cutoff}` : `Ringkasan penggunaan Smartick oleh ${N} ${st.short}`)];
     const groupsTxt = R.groups.length ? `dari ${R.groups.length} ${val('g_prefix') || 'grup'}` : 'terdaftar & menggunakan Smartick';
     const kpi = [[D.strong, `${NC} Aktif`, fmt(U.nActive), groupsTxt]];
     if (st.teachers) kpi.push([D.greenDeep, st.teacherLabel, fmt(+st.teachers), 'mendampingi & memantau progres']);
@@ -2208,7 +2268,8 @@ function statsText() {
     L.push('-'.repeat(72), '  TRANSISI LEVEL (OVERALL)  Dari  CapaiL  Lanjut  %Lanjut  MedSesi  P25  P75  MedHari');
     for (const t of gs.transitions) L.push(`  ${''.padEnd(25)} ${String(t.dari).padStart(4)} ${String(t.capai).padStart(7)} ${String(t.lanjut).padStart(7)} ${String(t.pctLanjut).padStart(8)} ${isFinite(t.medSesi) ? String(t.medSesi).padStart(8) : '       -'} ${isFinite(t.p25) ? String(E.pyRound(t.p25, 2)).padStart(4) : '   -'} ${isFinite(t.p75) ? String(E.pyRound(t.p75, 2)).padStart(4) : '   -'} ${isFinite(t.medHari) ? String(t.medHari).padStart(8) : '       -'}`);
   };
-  L.push(`Level overall : >= ${P.minUnits} unit berbeda di >= ${P.minSections} section pada level tsb`, `Level awal    : TEST_ENTRADA (${P.entryDays < 0 ? 'semua' : P.entryDays + ' hari pertama'}); fallback = level pertama dicapai`, '');
+  L.push(`Level overall : >= ${P.minUnits} unit berbeda di >= ${P.minSections} section pada level tsb`, `Level awal    : TEST_ENTRADA (${P.entryDays < 0 ? 'semua' : P.entryDays + ' hari pertama'}); fallback = level pertama dicapai`,
+    ...(st.period ? [`Periode       : ${st.period}; murid yang sudah aktif sebelumnya mulai dari TEST_ENTRADA di awal periode, atau level yang sudah dicapai per awal periode ("Awal periode")`] : []), '');
   block('All Students', R.all);
   for (const g of R.groups) block(g.name, g.stats);
   return L.join('\n');
@@ -2256,6 +2317,7 @@ $('#dlTable').onclick = () => {
   XLSX.utils.book_append_sheet(wb, sheetFrom(t.trRows), 'Level transitions');
   const P = st.P; XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Rules (v2)'], [`Level overall: >= ${P.minUnits} unit berbeda di >= ${P.minSections} section pada level tsb`],
     [`Level section: >= ${P.minUnits} unit berbeda pada level tsb di section itu (kolom section = awal->akhir)`], [`Level awal: TEST_ENTRADA (${P.entryDays < 0 ? 'semua' : P.entryDays + ' hari pertama'}); jika tidak ada -> level pertama dicapai`],
+    ...(st.period ? [[`Periode: ${st.period}. Murid yang sudah aktif sebelum periode: level awal = TEST_ENTRADA di awal periode, atau level yang sudah dicapai per tanggal awal periode (Sumber Level Awal = "Awal periode")`]] : []),
     ['Sesi ke-n: estimasi = hari aktif ke-k x (finished_sessions / jumlah hari aktif)']]), 'Rules');
   download(new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]), `${st.code}_STUDENTS_TABLE_v2.xlsx`);
 };
@@ -2319,6 +2381,7 @@ function demo() {
   }
   const monthly = [...monthlyMap.entries()].sort().map(([ym, n]) => ({ year: +ym.slice(0, 4), month: +ym.slice(5, 7), sessions: Math.round(n * 2), students: null }));
   S.raw = { students, units, monthly, catalog: null, sheetGroup: null };
+  S.fromDb = false; setVal('f_from', ''); setVal('f_to', '');
   ['students', 'units', 'monthly'].forEach((s) => setStatus(s, 'ok', `✓ demo data: ${fmt(S.raw[s].length)} rows`));
   setVal('f_school_on', true); setVal('f_tutor_names', 'Sekolah Demo');
   setVal('r_school', 'Sekolah Demo Nusantara'); setVal('r_code', 'DEMO'); setVal('r_type', 'Tahunan'); setVal('r_year', '2025/2026'); setVal('r_month', 'Desember 2026');
@@ -2379,10 +2442,18 @@ async function gasSave(blob, name) {
 }
 
 /* ---- step 2: run queries */
+/** The period inputs as { from, to } (YYYY-MM-DD or null). */
+function periodFromForm() {
+  const ok = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : null);
+  return { from: ok(val('f_from')), to: ok(val('f_to')) };
+}
+const dayMs = (iso, end) => { if (!iso) return null; const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d + (end ? 1 : 0)) - (end ? 1 : 0); };
+const idDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${BULAN[m - 1]} ${y}`; };
+function periodLabel() { const p = periodFromForm(); if (!p.from && !p.to) return ''; return p.from && p.to ? `${idDate(p.from)} – ${idDate(p.to)}` : p.from ? `sejak ${idDate(p.from)}` : `hingga ${idDate(p.to)}`; }
 function scopeFromForm() {
   const list = (id) => sqlList(val(id));
   return { usernames: val('f_user_on') ? usernameList() : [], tutorIds: val('f_school_on') ? list('f_tutor_ids') : [], tutorNames: val('f_school_on') ? list('f_tutor_names') : [],
-    tags: val('f_tag_on') ? list('f_tags') : [], minSessions: val('f_min_on') ? val('f_min') : null, excludeDeleted: val('f_borrado'), activeContract: !!val('f_contract'), contractDate: val('f_contract') ? cutoffDate() : null };
+    tags: val('f_tag_on') ? list('f_tags') : [], minSessions: val('f_min_on') ? val('f_min') : null, excludeDeleted: val('f_borrado'), activeContract: !!val('f_contract'), contractDate: val('f_contract') ? cutoffDate() : null, period: periodFromForm() };
 }
 const toObjs = (t) => (t ? t.rows.map((r) => Object.fromEntries(t.cols.map((c, i) => [c, r[i]]))) : null);
 /* ---- step 1: pull data from the database, in steps, with a progress panel */
@@ -2436,7 +2507,7 @@ function formRestore(f) {
 }
 const hhmm = (t) => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 function useCached(rec) {
-  S.raw = rec.raw; S.missingUsers = rec.missingUsers || []; S.noContract = rec.noContract || []; S.mode = 'queries'; _activeCache.clear();
+  S.raw = rec.raw; S.missingUsers = rec.missingUsers || []; S.noContract = rec.noContract || []; S.mode = 'queries'; S.fromDb = true; _activeCache.clear();
   rebuildData();
   ['students', 'units', 'monthly'].forEach((x) => setStatus(x, 'ok', `✓ dari query pukul ${hhmm(rec.at)} (tersimpan)`));
   $('#dbStatus').innerHTML = `✓ ${rec.summary} · <b>data tersimpan dari query pukul ${hhmm(rec.at)}</b>. Klik "Tarik ulang" untuk data terbaru dari database.`;
@@ -2463,6 +2534,7 @@ async function runDbQueries(fromStep1, force) {
   if (sc.activeContract && !sc.contractDate && String(val('r_cutoff') || '').trim()) {
     st1.innerHTML = st.innerHTML = '<b style="color:#B91C1C">Tanggal di "Data cutoff" tidak terbaca. Tulis seperti "3 Desember 2026 21:00 WIB" atau "2026-12-03", karena kontrak aktif dicek per tanggal itu.</b>'; return false;
   }
+  if (sc.period.from && sc.period.to && sc.period.from > sc.period.to) { st1.innerHTML = st.innerHTML = '<b style="color:#B91C1C">Tanggal awal periode harus sebelum tanggal akhirnya.</b>'; return false; }
   if (DBRUN) return false;
   const sig = QC.sig(sc);
   if (!force && QCACHE && QCACHE.sig === sig) { // same filters as the last pull in this session: reuse it
@@ -2529,7 +2601,7 @@ async function runDbQueries(fromStep1, force) {
     const worker = async () => {
       while (next < batches.length && !P.cancel) {
         const b = batches[next++];
-        const r = await gas('queryBatch', b);
+        const r = await gas('queryBatch', b, sc.period);
         if (P.cancel) return;
         r.agg.rows.forEach((row) => agg.set(String(row[0]), Object.fromEntries(r.agg.cols.map((c, i) => [c, row[i]]))));
         r.uni.rows.forEach((row) => uni.set(String(row[0]), row[1]));
@@ -2559,7 +2631,7 @@ async function runDbQueries(fromStep1, force) {
     const stuN = normRows(merged, 'students');
     const monthly = [...months.values()].sort((x, y) => x.year - y.year || x.month - y.month);
     S.raw = { students: stuN.rows, units, monthly, catalog: catalog && !catalog.miss.length ? catalog.rows : null, sheetGroup: null };
-    S.mode = 'queries'; _activeCache.clear();
+    S.mode = 'queries'; S.fromDb = true; _activeCache.clear();
     rebuildData();
     step(3, 'done', `${fmt(stuN.rows.length)} murid siap`);
     const lvlOk = S.data && S.data.withLevel;
