@@ -128,6 +128,11 @@ table.data tr:hover td{background:#FFF7ED}
 .gs-embed{position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;margin-top:10px}
 .gs-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #chartStage{position:fixed;left:-99999px;top:0;width:1600px;height:900px}
+.dlall{position:relative}
+.dlmenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.12);padding:6px;z-index:30;min-width:280px}
+.dlmenu[hidden]{display:none}
+.dlmenu button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:7px;padding:9px 12px;font:600 13px 'Open Sans';color:var(--ink);cursor:pointer}
+.dlmenu button:hover,.dlmenu button:focus-visible{background:var(--orange-soft);color:var(--blue);outline:none}
 
 /* login gate (sama dengan laporan-progres / okr-2027) */
 html.auth-pending body>:not(#authGate){display:none!important}
@@ -349,28 +354,19 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
   <div id="reportEmpty" class="note">Generate the report from step 3 (or press <b>Try demo data</b>).</div>
   <div id="reportBody" style="display:none">
     <div class="report-bar">
-      <div class="seg tabs2" id="outTabs"><button class="on" data-o="slides">Slides</button><button data-o="table">Student table</button><button data-o="bestcase">Best cases</button><button data-o="stats">Stats</button></div>
-      <button class="btn accent" id="dlPptx">⬇ Slides (.pptx)</button>
+      <div class="seg tabs2" id="outTabs"><button class="on" data-o="slides">Pratinjau</button><button data-o="table">Student table</button><button data-o="bestcase">Best cases</button><button data-o="stats">Stats</button></div>
+      <button class="btn accent" id="dlPptx">⬇ Report (.pptx)</button>
+      <button class="btn accent" id="dlPdf">⬇ Report (.pdf)</button>
       <button class="btn primary" id="dlTable">⬇ Student table (.xlsx)</button>
-      <button class="btn" id="dlTableCsv">.csv</button>
-      <button class="btn" id="dlWorkbook" title="Workbook in the exact format generate_*_v2.py expects">⬇ SKS workbook</button>
-      <button class="btn" id="dlStats">⬇ stats.txt</button>
+      <div class="dlall"><button class="btn" id="dlAllBtn" aria-haspopup="true">⬇ Download all ▾</button>
+        <div class="dlmenu" id="dlAllMenu" hidden>
+          <button data-k="pptx">Report .pptx + Student table .xlsx</button>
+          <button data-k="pdf">Report .pdf + Student table .xlsx</button>
+          <button data-k="all">Semua: .pptx + .pdf + .xlsx</button>
+        </div></div>
     </div>
     <div class="kpis" id="kpis"></div>
-    <div class="card" id="gcard" style="margin-bottom:18px;border-color:#F97316">
-      <h3>Google Slides from the original deck <span class="tag">same design as the previous school reports</span></h3>
-      <div id="gcard_off" class="note">This copies the original Google Slides deck and changes only the content, so the design stays identical. It runs through the Smartick Apps Script, which is available on lifeatsmartick.github.io after signing in with @smartick.id. Here you can use the .pptx download instead.</div>
-      <div id="gcard_on" style="display:none">
-        <div class="grid g3">
-          <div><label>Original deck to copy</label><select id="t_tpl"><option value="triwulan">Template Triwulan (no qualitative slides)</option><option value="tahunan">Template Tahunan (with qualitative slides)</option></select></div>
-          <div><label>Progress slides grouped by</label><select id="t_main"><option value="same">Same groups as the appendix</option><option value="jenjang">Jenjang (SD / SMP / SMA)</option></select></div>
-          <div class="row" style="align-self:end"><button class="btn" id="t_check" title="Dry run: checks that every text the generator replaces is still in the original deck">Check template</button><button class="btn accent" id="t_make">Create Google Slides + Sheet</button></div>
-        </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:8px">Kalau laporan dengan nama yang sama (sekolah + bulan) sudah pernah kamu buat, Slides dan Sheet lama yang diperbarui: link tetap sama, tidak ada file baru.</div>
-        <div id="t_out" style="margin-top:12px"></div>
-      </div>
-    </div>
-    <div id="out_slides"><p class="lead" style="margin-top:0">Click any text on a slide to edit it. Your edits go into the .pptx, but generating again resets them. The .pptx opens in PowerPoint and can be imported into Google Slides (File → Import slides).</p><div class="slides" id="slides"></div></div>
+    <div id="out_slides"><p class="lead" style="margin-top:0">Pratinjau laporan. Klik teks di slide untuk mengedit; editan ikut masuk ke .pptx dan .pdf, tapi generate ulang akan mereset editan. File .pptx bisa dibuka di PowerPoint atau di-import ke Google Slides (File → Import slides).</p><div class="slides" id="slides"></div></div>
     <div id="out_table" style="display:none"><div class="row" style="margin-bottom:10px"><input type="text" id="tblSearch" placeholder="Search username / name / group…" style="max-width:320px"><span id="tblCount" style="color:var(--muted)"></span></div><div class="table-wrap"><table class="data" id="tbl"></table></div></div>
     <div id="out_bestcase" style="display:none"><div class="card"><h3>Best-case student per group</h3><p style="color:var(--muted);margin-top:0">The default is the Python script's "Progres tercepat": highest Δ level, then fewest days, then most units. Change a pick and the slides regenerate.</p><div id="bcList"></div></div></div>
     <div id="out_stats" style="display:none"><pre class="stats-pre" id="statsPre"></pre></div>
@@ -2270,7 +2266,6 @@ function renderReport() {
     [`+${fmt1(A.avgDiff)}`, 'avg Δ level'], [fmt(U.unitsPer), 'units per student'], [fmt(R.groups.length), 'groups with slides']];
   $('#kpis').innerHTML = k.map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${esc(s)}</span></div>`).join('');
   renderSlides(); renderTable(); renderBestCase(); $('#statsPre').textContent = statsText();
-  if ($('#t_tpl')) { $('#t_tpl').value = R.qual ? 'tahunan' : 'triwulan'; $('#t_main').value = (R.qual && R.st.groupBy === 'grade') ? 'jenjang' : 'same'; }
 }
 $$('#outTabs button').forEach((b) => b.onclick = () => { $$('#outTabs button').forEach((x) => x.classList.toggle('on', x === b)); ['slides', 'table', 'bestcase', 'stats'].forEach((o) => { $('#out_' + o).style.display = o === b.dataset.o ? '' : 'none'; }); });
 
@@ -2329,41 +2324,168 @@ function statsText() {
 }
 
 /* ================================================================ EXPORTS */
-$('#dlPptx').onclick = async () => {
-  busy(true, 'Building .pptx…'); await tick();
-  try {
-    const st = S.result.st; const pptx = new PptxGenJS(); pptx.layout = 'LAYOUT_WIDE'; pptx.title = `Laporan ${st.type} Smartick — ${st.school}`; pptx.company = 'Smartick Indonesia';
-    for (const sl of S.slides) {
-      const s = pptx.addSlide(); s.background = { color: 'FFFFFF' };
-      for (const el of sl.els) {
-        if (el.t === 'rect') {
-          const shape = el.shape === 'ellipse' ? pptx.ShapeType.ellipse : el.radius ? pptx.ShapeType.roundRect : pptx.ShapeType.rect;
-          const o = { x: el.x, y: el.y, w: el.w, h: el.h, fill: { color: el.fill, transparency: el.alpha != null ? Math.round((1 - el.alpha) * 100) : 0 } };
-          o.line = el.line ? { color: el.line, width: 0.75 } : { type: 'none' };
-          if (el.radius) o.rectRadius = Math.min(0.5, el.radius / Math.min(el.w, el.h));
-          s.addShape(shape, o);
-        } else if (el.t === 'img') { if (el.data) s.addImage({ data: el.data.replace(/^data:/, ''), x: el.x, y: el.y, w: el.w, h: el.h }); }
-        else if (el.t === 'table') {
-          s.addTable(el.rows.map((r, ri) => r.map((c) => ({ text: String(c), options: ri === 0 ? { bold: true, color: 'FFFFFF', fontFace: 'Raleway', fill: { color: el.head || '1A3A6B' } }
-            : el.last && ri === el.rows.length - 1 ? { bold: true, fill: { color: 'EDF6FC' } } : ri % 2 ? {} : { fill: { color: 'F6F9F9' } } }))),
-            { x: el.x, y: el.y, w: el.w, colW: el.colW, fontSize: el.size, fontFace: 'Open Sans', color: '4A4A4A', border: { type: 'solid', color: 'E3E8EE', pt: 0.75 }, margin: 0.08, rowH: 0.42, valign: 'middle' });
-        } else {
-          const base = { x: el.x, y: el.y, w: el.w, h: el.h, fontFace: el.font, fontSize: el.size, color: el.color, bold: !!el.bold || (el.weight || 0) >= 600, italic: !!el.italic, align: el.align, valign: el.valign, margin: 3, lineSpacingMultiple: 1.0 };
-          if (el.spacing) base.charSpacing = el.spacing;
-          if (el.fill) base.fill = { color: el.fill };
-          if (el.link) base.hyperlink = { url: el.link };
-          if (el.runs) s.addText(el.runs.map((r) => ({ text: r.text, options: { ...(r.color ? { color: r.color } : {}), ...(r.size ? { fontSize: r.size } : {}), ...(r.bold != null ? { bold: r.bold } : {}), ...(r.italic ? { italic: true } : {}) } })), base);
-          else s.addText(el.text || '', base);
-        }
+const reportBase = () => { const st = S.result.st; return `${st.code}_Laporan_${st.type}_Smartick`; };
+const tableName = () => `${S.result.st.code}_STUDENTS_TABLE_v2.xlsx`;
+function loadScript(src, ready) {
+  if (ready()) return Promise.resolve();
+  return new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => (ready() ? ok() : bad(new Error('Library tidak termuat: ' + src))); sc.onerror = () => bad(new Error('Library tidak bisa dimuat: ' + src)); document.head.appendChild(sc); });
+}
+
+async function buildPptxBlob() {
+  const st = S.result.st; const pptx = new PptxGenJS(); pptx.layout = 'LAYOUT_WIDE'; pptx.title = `Laporan ${st.type} Smartick — ${st.school}`; pptx.company = 'Smartick Indonesia';
+  for (const sl of S.slides) {
+    const s = pptx.addSlide(); s.background = { color: 'FFFFFF' };
+    for (const el of sl.els) {
+      if (el.t === 'rect') {
+        const shape = el.shape === 'ellipse' ? pptx.ShapeType.ellipse : el.radius ? pptx.ShapeType.roundRect : pptx.ShapeType.rect;
+        const o = { x: el.x, y: el.y, w: el.w, h: el.h, fill: { color: el.fill, transparency: el.alpha != null ? Math.round((1 - el.alpha) * 100) : 0 } };
+        o.line = el.line ? { color: el.line, width: 0.75 } : { type: 'none' };
+        if (el.radius) o.rectRadius = Math.min(0.5, el.radius / Math.min(el.w, el.h));
+        s.addShape(shape, o);
+      } else if (el.t === 'img') { if (el.data) s.addImage({ data: el.data.replace(/^data:/, ''), x: el.x, y: el.y, w: el.w, h: el.h }); }
+      else if (el.t === 'table') {
+        s.addTable(el.rows.map((r, ri) => r.map((c) => ({ text: String(c), options: ri === 0 ? { bold: true, color: 'FFFFFF', fontFace: 'Raleway', fill: { color: el.head || '1A3A6B' } }
+          : el.last && ri === el.rows.length - 1 ? { bold: true, fill: { color: 'EDF6FC' } } : ri % 2 ? {} : { fill: { color: 'F6F9F9' } } }))),
+          { x: el.x, y: el.y, w: el.w, colW: el.colW, fontSize: el.size, fontFace: 'Open Sans', color: '4A4A4A', border: { type: 'solid', color: 'E3E8EE', pt: 0.75 }, margin: 0.08, rowH: 0.42, valign: 'middle' });
+      } else {
+        const base = { x: el.x, y: el.y, w: el.w, h: el.h, fontFace: el.font, fontSize: el.size, color: el.color, bold: !!el.bold || (el.weight || 0) >= 600, italic: !!el.italic, align: el.align, valign: el.valign, margin: 3, lineSpacingMultiple: 1.0 };
+        if (el.spacing) base.charSpacing = el.spacing;
+        if (el.fill) base.fill = { color: el.fill };
+        if (el.link) base.hyperlink = { url: el.link };
+        if (el.runs) s.addText(el.runs.map((r) => ({ text: r.text, options: { ...(r.color ? { color: r.color } : {}), ...(r.size ? { fontSize: r.size } : {}), ...(r.bold != null ? { bold: r.bold } : {}), ...(r.italic ? { italic: true } : {}) } })), base);
+        else s.addText(el.text || '', base);
       }
     }
-    const blob = await pptx.write({ outputType: 'blob' });
-    busy(false);
-    if (await download(blob, `${st.code}_Laporan_${st.type}_Smartick.pptx`)) toast('Slides saved');
-  } catch (e) { console.error(e); showError('PPTX export failed: ' + e.message); } finally { busy(false); }
+  }
+  return pptx.write({ outputType: 'blob' });
+}
+
+/* ---- PDF: the same slide elements drawn as vectors with jsPDF, fonts embedded (Raleway / Open Sans) */
+const PDF_LIB = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
+const PDF_FONTS = {
+  Raleway: { pkg: 'raleway', name: 'Raleway', w: { 400: '400Regular', 600: '600SemiBold', 700: '700Bold', 800: '800ExtraBold', 900: '900Black' }, i: { 400: '400Regular_Italic', 700: '700Bold_Italic' }, asc: 0.94, desc: 0.234 },
+  'Open Sans': { pkg: 'open-sans', name: 'OpenSans', w: { 400: '400Regular', 600: '600SemiBold', 700: '700Bold' }, i: { 400: '400Regular_Italic', 700: '700Bold_Italic' }, asc: 1.069, desc: 0.293 },
 };
+const pdfFontCache = new Map();   // url -> base64 (kept for the session)
+const PDF_GLYPH = { '→': '->', '←': '<-', '✓': 'v', '▲': '^', '▼': 'v', ' ': ' ', '﻿': '' };
+async function buildPdfBlob() {
+  await loadScript(PDF_LIB, () => window.jspdf && window.jspdf.jsPDF);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'in', format: [W, H], orientation: 'landscape', compress: true });
+  const st = S.result.st; doc.setProperties({ title: `Laporan ${st.type} Smartick — ${st.school}`, author: 'Smartick Indonesia', creator: 'Smartick Indonesia' });
+  const registered = new Set();
+  const pick = (avail, w) => { const ks = Object.keys(avail).map(Number); return ks.reduce((b, k) => (Math.abs(k - w) < Math.abs(b - w) || (Math.abs(k - w) === Math.abs(b - w) && k > b) ? k : b), ks[0]); };
+  // resolve a style to a registered jsPDF font name, loading the TTF on first use
+  const need = [];
+  const fontKey = (sty) => {
+    const F = PDF_FONTS[sty.font];
+    if (!F) return { name: 'helvetica', style: sty.weight >= 600 ? (sty.italic ? 'bolditalic' : 'bold') : (sty.italic ? 'italic' : 'normal'), m: { asc: 0.905, desc: 0.212 } };
+    const tbl = sty.italic ? F.i : F.w; const w = pick(tbl, sty.weight); const file = tbl[w];
+    const name = `${F.name}_${file}`;
+    if (!registered.has(name)) need.push({ name, url: `https://cdn.jsdelivr.net/npm/@expo-google-fonts/${F.pkg}@0.4.2/${file}/${F.name}_${file}.ttf` });
+    return { name, style: 'normal', m: F };
+  };
+  const styleOf = (el, r) => {
+    let weight = el.weight || (el.bold ? 700 : 400);
+    if (r && r.bold != null) weight = r.bold ? Math.max(700, weight) : 400;
+    return { font: PDF_FONTS[el.font] ? el.font : (/raleway/i.test(el.font || '') ? 'Raleway' : /open sans/i.test(el.font || '') ? 'Open Sans' : 'Helvetica'), weight, italic: !!((r && r.italic) || el.italic), size: (r && r.size) || el.size || 12, color: (r && r.color) || el.color || '000000' };
+  };
+  // pass 1: collect fonts used, then fetch + register them
+  const tableStyles = (el) => [{ font: 'Raleway', weight: 700, italic: false }, { font: 'Open Sans', weight: 400, italic: false }, { font: 'Open Sans', weight: 700, italic: false }];
+  for (const sl of S.slides) for (const el of sl.els) {
+    if (el.t === 'text' || (!el.t || (el.t !== 'rect' && el.t !== 'img' && el.t !== 'table'))) { fontKey(styleOf(el)); (el.runs || []).forEach((r) => fontKey(styleOf(el, r))); }
+    else if (el.t === 'table') tableStyles(el).forEach(fontKey);
+  }
+  const uniq = [...new Map(need.map((n) => [n.name, n])).values()];
+  await Promise.all(uniq.map(async (f) => {
+    let b64 = pdfFontCache.get(f.url);
+    if (!b64) {
+      const res = await fetch(f.url); if (!res.ok) throw new Error(`Font ${f.name} tidak bisa diunduh (HTTP ${res.status})`);
+      const bytes = new Uint8Array(await res.arrayBuffer()); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      b64 = btoa(bin); pdfFontCache.set(f.url, b64);
+    }
+    doc.addFileToVFS(f.name + '.ttf', b64); doc.addFont(f.name + '.ttf', f.name, 'normal'); registered.add(f.name);
+  }));
+  const PT = 1 / 72, LH = 1.2;
+  const clean = (t) => String(t ?? '').replace(/[→←✓▲▼ ﻿]/g, (c) => PDF_GLYPH[c]);
+  const hex = (c) => '#' + String(c || '000000').replace(/^#/, '');
+  const setFont = (sty) => { const k = fontKey(sty); doc.setFont(k.name, k.style); doc.setFontSize(sty.size); return k; };
+  const widthOf = (txt, sty, cs) => { setFont(sty); return doc.getTextWidth(txt) + (cs || 0) * txt.length; };
+  // lay out styled runs into lines inside maxW (word wrap, hard breaks on \n)
+  function layout(runs, maxW, cs) {
+    const lines = [[]]; let cur = 0;
+    const push = (seg) => { lines[lines.length - 1].push(seg); cur += seg.w; };
+    for (const r of runs) {
+      for (const tok of clean(r.text).split(/(\n|[ \t]+)/)) {
+        if (!tok) continue;
+        if (tok === '\n') { lines.push([]); cur = 0; continue; }
+        const w = widthOf(tok, r.sty, cs);
+        if (/^[ \t]+$/.test(tok)) { if (lines[lines.length - 1].length) push({ text: ' ', sty: r.sty, w: widthOf(' ', r.sty, cs), sp: true }); continue; }
+        const line = lines[lines.length - 1];
+        if (cur + w > maxW + 1e-4 && line.some((x) => !x.sp)) { while (line.length && line[line.length - 1].sp) cur -= line.pop().w; lines.push([]); cur = 0; }
+        push({ text: tok, sty: r.sty, w });
+      }
+    }
+    return lines.map((l) => { while (l.length && l[l.length - 1].sp) l.pop(); const size = Math.max(...l.map((x) => x.sty.size), runs[0] ? runs[0].sty.size : 12); return { segs: l, w: l.reduce((a, x) => a + x.w, 0), size }; });
+  }
+  function drawText(runs, box, o) {
+    const cs = (o.spacing || 0) * PT;
+    const lines = layout(runs, box.w - 2 * o.padX, cs);
+    const heights = lines.map((l) => l.size * LH * PT); const total = heights.reduce((a, b) => a + b, 0);
+    const inner = box.h - 2 * o.padY;
+    let y = box.y + o.padY + (o.valign === 'middle' ? (inner - total) / 2 : o.valign === 'bottom' ? inner - total : 0);
+    doc.setCharSpace(cs);
+    lines.forEach((l, i) => {
+      const m = (l.segs[0] ? fontKey(l.segs[0].sty).m : PDF_FONTS['Open Sans']);
+      const base = y + l.size * PT * (m.asc + (LH - (m.asc + m.desc)) / 2);
+      let x = box.x + o.padX + (o.align === 'center' ? (box.w - 2 * o.padX - l.w) / 2 : o.align === 'right' ? box.w - 2 * o.padX - l.w : 0);
+      for (const sg of l.segs) { if (!sg.sp) { setFont(sg.sty); doc.setTextColor(hex(sg.sty.color)); doc.text(sg.text, x, base); } x += sg.w; }
+      y += heights[i];
+    });
+    doc.setCharSpace(0);
+  }
+  const opacity = (a) => { if (doc.GState) doc.setGState(new doc.GState({ opacity: a == null ? 1 : a })); };
+  S.slides.forEach((sl, si) => {
+    if (si) doc.addPage([W, H], 'landscape');
+    for (const el of sl.els) {
+      if (el.t === 'rect') {
+        doc.setFillColor(hex(el.fill)); opacity(el.alpha);
+        const style = el.line ? 'FD' : 'F'; if (el.line) { doc.setDrawColor(hex(el.line)); doc.setLineWidth(0.75 * PT); }
+        if (el.shape === 'ellipse') doc.ellipse(el.x + el.w / 2, el.y + el.h / 2, el.w / 2, el.h / 2, style);
+        else if (el.radius) { const r = Math.min(el.radius, el.w / 2, el.h / 2); doc.roundedRect(el.x, el.y, el.w, el.h, r, r, style); }
+        else doc.rect(el.x, el.y, el.w, el.h, style);
+        opacity(1);
+      } else if (el.t === 'img') {
+        if (!el.data) continue;
+        const fmt = /^data:image\/jpe?g/i.test(el.data) ? 'JPEG' : 'PNG';
+        doc.addImage(el.data, fmt, el.x, el.y, el.w, el.h, undefined, 'FAST');
+      } else if (el.t === 'table') {
+        const pad = { x: 0.08, y: 0.08 }; let y = el.y;
+        el.rows.forEach((row, ri) => {
+          const head = ri === 0, last = el.last && ri === el.rows.length - 1;
+          const sty = { font: head ? 'Raleway' : 'Open Sans', weight: head || last ? 700 : 400, italic: false, size: el.size, color: head ? 'FFFFFF' : '4A4A4A' };
+          const cells = row.map((c, ci) => layout([{ text: String(c ?? ''), sty }], el.colW[ci] - 2 * pad.x, 0));
+          const rh = Math.max(0.42, ...cells.map((ls) => ls.length * el.size * LH * PT + 2 * pad.y));
+          const bg = head ? (el.head || '1A3A6B') : last ? 'EDF6FC' : ri % 2 ? null : 'F6F9F9';
+          if (bg) { doc.setFillColor(hex(bg)); doc.rect(el.x, y, el.w, rh, 'F'); }
+          doc.setDrawColor('#E3E8EE'); doc.setLineWidth(0.75 * PT); doc.line(el.x, y + rh, el.x + el.w, y + rh);
+          let x = el.x;
+          row.forEach((c, ci) => { drawText([{ text: String(c ?? ''), sty }], { x, y, w: el.colW[ci], h: rh }, { padX: pad.x, padY: pad.y, valign: 'middle', align: 'left' }); x += el.colW[ci]; });
+          y += rh;
+        });
+      } else {
+        if (el.fill) { doc.setFillColor(hex(el.fill)); doc.rect(el.x, el.y, el.w, el.h, 'F'); }
+        const runs = el.runs ? el.runs.map((r) => ({ text: r.text, sty: styleOf(el, r) })) : [{ text: el.text || '', sty: styleOf(el) }];
+        drawText(runs, el, { padX: 3 * PT, padY: 3 * PT, valign: el.valign || 'top', align: el.align || 'left', spacing: el.spacing });
+        if (el.link) doc.link(el.x, el.y, el.w, el.h, { url: el.link });
+      }
+    }
+  });
+  return doc.output('blob');
+}
+
 function sheetFrom(rows) { const ws = XLSX.utils.json_to_sheet(rows); if (rows.length) ws['!cols'] = Object.keys(rows[0]).map((k) => ({ wch: Math.min(40, Math.max(10, k.length + 2)) })); return ws; }
-$('#dlTable').onclick = () => {
+function buildTableBlob() {
   const t = S.result.table, st = S.result.st; const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, sheetFrom(t.main), 'Students');
   XLSX.utils.book_append_sheet(wb, sheetFrom(t.secRows), 'Sections');
@@ -2372,35 +2494,36 @@ $('#dlTable').onclick = () => {
     [`Level section: >= ${P.minUnits} unit berbeda pada level tsb di section itu (kolom section = awal->akhir)`], [`Level awal: TEST_ENTRADA (${P.entryDays < 0 ? 'semua' : P.entryDays + ' hari pertama'}); jika tidak ada -> level tertinggi yang sudah tercapai menurut definisi di akhir ${P.entryDays < 0 ? 'periode awal' : P.entryDays + ' hari pertama'} ("Awal program"); jika belum ada -> level pertama dicapai`],
     ...(st.period ? [[`Periode: ${st.period}. Murid yang sudah aktif sebelum periode: level awal = TEST_ENTRADA di awal periode, atau level yang sudah dicapai per tanggal awal periode (Sumber Level Awal = "Awal periode")`]] : []),
     ['Sesi ke-n: estimasi = hari aktif ke-k x (finished_sessions / jumlah hari aktif)']]), 'Rules');
-  download(new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]), `${st.code}_STUDENTS_TABLE_v2.xlsx`);
-};
-$('#dlTableCsv').onclick = () => { const t = S.result.table; download(new Blob(['﻿' + XLSX.utils.sheet_to_csv(sheetFrom(t.main))], { type: 'text/csv' }), `${S.result.st.code}_STUDENTS_TABLE_v2.csv`); };
-$('#dlStats').onclick = () => download(new Blob([statsText()], { type: 'text/plain' }), `${S.result.st.code}_PROGRESSION_v2_stats.txt`);
-$('#dlWorkbook').onclick = () => {
-  const R = S.result, st = R.st, d = S.data; const wb = XLSX.utils.book_new(); const code = st.code.slice(0, 20);
-  if (d.master) {
-    const rows = d.order.map((u) => { const m = d.master.get(u); return { username: u, name: m.name, class_name: m.cls, group: R.groupOfUser.get(u) || '', schools: m.school, birthdate: m.birthdate,
-      finished_sessions: m.finished, total_duration: m.duration, units_overcome: m.units }; });
-    XLSX.utils.book_append_sheet(wb, sheetFrom(rows), code);
-  }
-  const sessRows = (filter) => {
-    const aoa = [['datetime', 'username', 'test_type', 'units', 'section', 'level (ordinal)', 'unit_en']];
-    for (const r of d.units) { const u = String(r.username ?? '').trim(); if (filter && !filter.has(u)) continue; const ms = E.toMs(r.datetime);
-      aoa.push([isNaN(ms) ? r.datetime : ms / E.DAY + 25569, u, r.test_type, r.units, r.section, r.level, r.unit_en || '']); }
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    for (let i = 1; i < aoa.length; i++) { const c = ws[XLSX.utils.encode_cell({ r: i, c: 0 })]; if (c && c.t === 'n') c.z = 'yyyy-mm-dd hh:mm:ss'; }
-    return ws;
-  };
-  XLSX.utils.book_append_sheet(wb, sessRows(null), `${code}_quant`);
-  const used = new Set(wb.SheetNames.map((n) => n.toLowerCase()));
-  for (const g of R.groups) {
-    let nm = `${code}_${g.name}`.replace(/[\[\]:*?/\\]/g, '_').slice(0, 31); while (used.has(nm.toLowerCase())) nm = nm.slice(0, 29) + '_' + Math.floor(Math.random() * 9);
-    used.add(nm.toLowerCase()); XLSX.utils.book_append_sheet(wb, sessRows(new Set(g.users)), nm);
-  }
-  if (R.usage.monthly && !R.usage.monthlyEstimated) XLSX.utils.book_append_sheet(wb, sheetFrom(R.usage.monthly.map((m) => ({ year: m.y, month: m.m, sessions: m.sessions, active_students: m.students }))), 'monthly');
-  download(new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]), `SKS_${st.code}.xlsx`);
-  toast(`SKS_${st.code}.xlsx: run python3 generate_learning_progression_v2.py SKS_${st.code}.xlsx --all-sheets`);
-};
+  return new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+async function exportRun(label, fn) {
+  if (!S.result) return;
+  busy(true, label); await tick();
+  try { await fn(); }
+  catch (e) { console.error(e); showError(`${label.replace(/…$/, '')} gagal: ${e.message}`); }
+  finally { busy(false); }
+}
+$('#dlPptx').onclick = () => exportRun('Membuat .pptx…', async () => { const b = await buildPptxBlob(); busy(false); if (await download(b, reportBase() + '.pptx')) toast('Laporan .pptx tersimpan'); });
+$('#dlPdf').onclick = () => exportRun('Membuat .pdf…', async () => { const b = await buildPdfBlob(); busy(false); if (await download(b, reportBase() + '.pdf')) toast('Laporan .pdf tersimpan'); });
+$('#dlTable').onclick = () => exportRun('Membuat .xlsx…', async () => { busy(false); if (await download(buildTableBlob(), tableName())) toast('Student table tersimpan'); });
+const DL_ALL = { pptx: ['pptx'], pdf: ['pdf'], all: ['pptx', 'pdf'] };
+async function downloadAll(kind) {
+  $('#dlAllMenu').hidden = true;
+  await exportRun('Menyiapkan file…', async () => {
+    await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', () => window.JSZip);
+    const zip = new JSZip(); const base = reportBase();
+    for (const k of DL_ALL[kind]) { busy(true, `Membuat .${k}…`); await tick(); zip.file(`${base}.${k}`, k === 'pdf' ? await buildPdfBlob() : await buildPptxBlob()); }
+    zip.file(tableName(), buildTableBlob());
+    busy(true, 'Mengemas .zip…'); await tick();
+    const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/zip' });
+    busy(false);
+    if (await download(blob, `${base}${kind === 'all' ? '' : '_' + kind}.zip`)) toast('File laporan tersimpan (.zip)');
+  });
+}
+$('#dlAllBtn').onclick = (e) => { e.stopPropagation(); $('#dlAllMenu').hidden = !$('#dlAllMenu').hidden; };
+$$('#dlAllMenu button').forEach((b) => b.onclick = () => downloadAll(b.dataset.k));
+document.addEventListener('click', (e) => { const m = $('#dlAllMenu'); if (m && !m.hidden && !e.target.closest('.dlall')) m.hidden = true; });
 
 /* ================================================================ DEMO */
 function demo() {
@@ -2461,6 +2584,7 @@ $('#demoBtn').onclick = demo;
 // Backend: Apps Script web app (Execute as Me, Anyone) that verifies the @smartick.id sign-in token, like /cuti/.
 const REPORT_API = window.SMK_REPORT_API || '';
 const GAS = !!REPORT_API;
+let SETUP = null;
 async function gas(fn, ...args) {
   const tok = window.SmartickAuth && SmartickAuth.token();
   if (!tok) throw new Error('Sesi login sudah berakhir. Masuk lagi.');
@@ -2470,28 +2594,6 @@ async function gas(fn, ...args) {
   let j; try { j = await r.json(); } catch (e) { throw new Error('Jawaban Apps Script tidak terbaca (HTTP ' + r.status + '). Cek pengaturan deployment.'); }
   if (!j.ok) throw new Error(j.error || 'Apps Script error');
   return j.data;
-}
-async function ensureTemplates() {
-  if (window.SmkTemplates) return window.SmkTemplates;
-  busy(true, 'Loading template rules…');
-  const code = await gas('getTemplatesJs');
-  try { (new Function(code))(); }
-  catch (e) { throw new Error(`File "templates" di Apps Script rusak atau masih versi lama (HTML). Hapus file templates yang lama, tambahkan script file "templates" berisi templates.gs dari zip terbaru, lalu Deploy → Manage deployments → Edit → New version. (${e.message})`); }
-  if (!window.SmkTemplates) throw new Error('Template rules could not be loaded from Apps Script (file "templates").');
-  return window.SmkTemplates;
-}
-const blobToB64 = (blob) => new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-let SETUP = null;
-function linkHtml(label, url) { return `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`; }
-function addSaved(label, url) {
-  const box = $('#t_out'); if (!box) return;
-  box.insertAdjacentHTML('beforeend', `<div class="note" style="margin-top:6px">✓ ${linkHtml(label, url)}</div>`);
-}
-async function gasSave(blob, name) {
-  busy(true, `Saving ${name} to Drive…`);
-  try { const f = await gas('saveFile', name, await blobToB64(blob), blob.type || ''); addSaved(`Saved to Drive: ${f.name}`, f.url); toast('Saved to Google Drive'); return true; }
-  catch (e) { showError('Saving to Drive failed: ' + e.message); return false; }
-  finally { busy(false); }
 }
 
 /* ---- step 2: run queries */
@@ -2710,185 +2812,16 @@ async function runDbQueries(fromStep1, force) {
   return ok;
 }
 
-/* ---- step 4: Google Slides from the original deck */
-function groupsText(groups) {
-  const names = groups.map((g) => g.name);
-  if (!names.length) return '';
-  return names.length <= 4 ? `dari ${names.join(', ')}` : `dari ${names.length} ${val('g_prefix') || 'grup'}`;
-}
-function templateValues(sheetUrl) {
-  const R = S.result, d = S.data; const m = (u) => (d.master ? d.master.get(u) : null);
-  return { st: R.st, U: R.usage, A: R.all, Q: R.qual, sheetUrl, groupsText: groupsText(R.groups),
-    name: displayName, first: (u) => shortName(displayName(u)), group: (u) => R.groupOfUser.get(u) || '',
-    cls: (u) => (m(u) && m(u).cls) || R.groupOfUser.get(u) || '', days: (u) => (R.results.get(u) || {}).days || 0 };
-}
-function jenjangOf(u) {
-  const m = S.data.master && S.data.master.get(u); const s = m && m.cls ? m.cls : '';
-  const mm = s.match(/kelas\s*(\d+)/i) || s.match(/^\s*(\d+)/) || s.match(/(\d+)/); const n = mm ? +mm[1] : NaN;
-  if (/smp/i.test(s) || (n >= 7 && n <= 9)) return 'SMP'; if (/sma/i.test(s) || n >= 10) return 'SMA'; if (isFinite(n) || /sd/i.test(s)) return 'SD'; return 'Lainnya';
-}
-function withBest(g) { g.best = (S.bestPick[g.name] && g.stats.se.find((x) => x.user === S.bestPick[g.name])) || g.stats.top; return g; }
-function mainGroupsFor(mode) {
-  const R = S.result;
-  if (mode !== 'jenjang') return (R.groups.length ? R.groups : [{ name: R.st.short, users: R.cohort, stats: R.all }]).map(withBest);
-  const map = new Map(); for (const u of R.cohort) { const j = jenjangOf(u); if (!map.has(j)) map.set(j, []); map.get(j).push(u); }
-  return ['SD', 'SMP', 'SMA', 'Lainnya'].filter((j) => map.has(j)).map((j) => ({ name: j, users: map.get(j), stats: E.groupStats(R.results, map.get(j), S.data.master, R.st.P) }))
-    .filter((g) => g.stats.nQual >= R.st.gmin).map(withBest);
-}
-const PX_W = 13.33; // charts are drawn 2000px wide (150 px per inch)
-const chartBox = (info, fallback) => { const a = info ? info.w / info.h : fallback; return [PX_W, PX_W / a]; };
-function opsFor(tpl, insp, V, groupsMain, groupsApp, withCharts) {
-  const global = tpl.global(V); const R = S.result;
-  const GROUP_ROLES = ['main', 'appAvg', 'appBest'];
-  const yMax = Math.max(4, ...[...R.results.values()].filter((r) => r.overall).map((r) => r.overall.end));
-  const singles = [];
-  for (const s of insp.slides) {
-    if (GROUP_ROLES.includes(s.role)) continue;
-    const own = tpl.single[s.role] ? tpl.single[s.role](V) : [];
-    const op = { slideId: s.id, role: s.role, nOwn: own.length, rules: [...own, ...global] };
-    if (withCharts && s.chart && s.role === 'monthly' && R.usage.monthly && R.usage.monthly.length) op.chart = { anchor: tpl.anchors.monthly, data: monthlyChartImg(R.usage.monthly, s.chart.w, s.chart.h) };
-    if (withCharts && s.role === 'dist') {
-      // the original slide has two charts: completed sessions on top, units overcome below (one chart = units)
-      const cs = s.charts || (s.chart ? [s.chart] : []);
-      if (cs.length >= 2) op.charts = [{ rank: 0, data: sessDistImg(cs[0].w, cs[0].h) }, { rank: 1, data: unitsDistImg(cs[1].w, cs[1].h) }];
-      else if (cs.length === 1) op.charts = [{ rank: 0, data: unitsDistImg(cs[0].w, cs[0].h) }];
-    }
-    singles.push(op);
-  }
-  const first = (role) => insp.slides.find((s) => s.role === role);
-  const pm = first('main'), pa = first('appAvg'), pb = first('appBest');
-  const mainItems = pm ? groupsMain.map((g) => ({ name: g.name, ops: [{ role: 'main', nOwn: tpl.main(V, g).length, rules: [...tpl.main(V, g), ...global],
-    chart: withCharts && pm.chart ? { anchor: tpl.anchors.main, data: progressionChartImg(g.users, 'Overall', null, ...chartBox(pm.chart, 4 / 3), yMax) } : null }] })) : [];
-  const appItems = (pa && pb) ? groupsApp.map((g) => ({ name: g.name, ops: [
-    { role: 'appAvg', nOwn: tpl.appAvg(V, g).length, rules: [...tpl.appAvg(V, g), ...global], chart: withCharts && pa.chart ? { anchor: tpl.anchors.appAvg, data: progressionChartImg(g.users, 'Overall', null, ...chartBox(pa.chart, 16 / 9), yMax) } : null },
-    { role: 'appBest', nOwn: tpl.appBest(V, g).length, rules: [...tpl.appBest(V, g), ...global], chart: withCharts && pb.chart && g.best ? { anchor: tpl.anchors.appBest, data: progressionChartImg(g.users, 'Overall', g.best.user, ...chartBox(pb.chart, 16 / 9), yMax) } : null }] })) : [];
-  return { singles, mainItems, appItems, protoMain: pm, protoAvg: pa, protoBest: pb, removeIds: insp.slides.filter((s) => GROUP_ROLES.includes(s.role)).map((s) => s.id),
-    noNumberIds: insp.slides.filter((s) => tpl.noNumber.includes(s.role)).map((s) => s.id) };
-}
-function reviewList(tpl, insp, results, V) {
-  // results: [{role, group?, rules, nOwn, counts}]
-  const out = [];
-  for (const r of results) {
-    if (!r.counts) { out.push(`${r.role}${r.group ? ' · ' + r.group : ''}: slide not found`); continue; }
-    r.rules.slice(0, r.nOwn).forEach((rule, i) => {
-      const c = r.counts[i], want = Array.isArray(rule.v) ? rule.v.length : (rule.p != null ? 1 : null);
-      if (rule.v == null) { if (c) out.push(`${r.role}: kept the original text "${(rule.p || rule.f).slice(0, 60)}…" (no new value). Check it.`); return; }
-      if (c === 0) out.push(`${r.role}${r.group ? ' · ' + r.group : ''}: text not found in the deck: "${(rule.p || rule.f).slice(0, 70)}"`);
-      else if (want != null && c !== want) out.push(`${r.role}${r.group ? ' · ' + r.group : ''}: "${(rule.p || rule.f).slice(0, 50)}" found ${c}×, expected ${want}×`);
-    });
-  }
-  const roles = new Set(insp.slides.map((s) => s.role));
-  for (const [role, msg] of Object.entries(tpl.review || {})) if (roles.has(role)) out.push(msg);
-  if (tpl.key === 'tahunan') {
-    const Q = V.Q || {};
-    if (!V.Q) out.push('No qualitative data: the Sorotan, Lini Masa, Tematik, Dampak and Rekomendasi slides keep the original text. Fill step 3 or remove those slides.');
-    else {
-      if ((Q.timeline || []).length && Q.timeline.length !== 8) out.push(`Lini masa has 8 points in the deck and you gave ${Q.timeline.length}: unused points are left blank.`);
-      if ((Q.guru || []).length > 4 || (Q.murid || []).length > 2) out.push('The Tematik slide has room for 4 teacher and 2 student themes: extra items were not placed.');
-      if (((Q.guru || []).length && Q.guru.length < 4) || ((Q.murid || []).length && Q.murid.length < 2)) out.push(`Tematik: you gave ${(Q.guru || []).length} teacher / ${(Q.murid || []).length} student themes; the deck has 4 / 2 cards, so the rest are blank. Delete the empty cards.`);
-      if ((Q.rekSekolah || []).length && Q.rekSekolah.length < 3 || (Q.rekGuru || []).length && Q.rekGuru.length < 3) out.push('Rekomendasi: the deck has 3 lines per column; unused lines are blank.');
-      if (!(Q.guru || []).length || !(Q.murid || []).length) out.push('Tematik: a perspective with no themes keeps the original text. Fill it in step 3.');
-      if (!(Q.rekSekolah || []).length || !(Q.rekGuru || []).length) out.push('Rekomendasi: a column with no items keeps the original text. Fill it in step 3.');
-    }
-  }
-  if (!V.st.teachers) out.push('Teacher count is empty (shown as "–").');
-  return out;
-}
-function renderReview(list, header) {
-  return `<div class="note ${list.length ? 'warn' : ''}" style="margin-top:8px"><b>${esc(header)}</b>${list.length ? `<ul style="margin:6px 0 0 18px;padding:0">${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ' Everything matched.'}</div>`;
-}
-async function checkTemplate() {
-  const tplKey = val('t_tpl');
-  busy(true, 'Reading the original deck…');
-  try {
-    const tpl = (await ensureTemplates()).all[tplKey];
-    const insp = await gas('tplInspect', tplKey, tpl.roles, tpl.anchors);
-    const V = templateValues('https://docs.google.com');
-    const groupsMain = mainGroupsFor(val('t_main')), groupsApp = (S.result.groups.length ? S.result.groups : [{ name: S.result.st.short, users: S.result.cohort, stats: S.result.all }]).map(withBest);
-    const o = opsFor(tpl, insp, V, groupsMain.slice(0, 1), groupsApp.slice(0, 1), false);
-    const ops = [...o.singles, ...(o.mainItems[0] ? [{ ...o.mainItems[0].ops[0], slideId: o.protoMain.id }] : []),
-      ...(o.appItems[0] ? [{ ...o.appItems[0].ops[0], slideId: o.protoAvg.id }, { ...o.appItems[0].ops[1], slideId: o.protoBest.id }] : [])];
-    const dry = await gas('tplDryRun', tplKey, ops.map((x) => ({ slideId: x.slideId, rules: x.rules })));
-    const res = ops.map((x, i) => ({ ...x, counts: dry[i].counts }));
-    const roleCount = {}; insp.slides.forEach((s) => { roleCount[s.role || 'other'] = (roleCount[s.role || 'other'] || 0) + 1; });
-    const charts = insp.slides.filter((s) => s.chart).length;
-    $('#t_out').innerHTML = renderReview(reviewList(tpl, insp, res, V), `Template check: ${insp.name} (${insp.slides.length} slides, ${charts} charts found).`) +
-      `<div style="font-size:12px;color:var(--muted);margin-top:6px">Slides by role: ${Object.entries(roleCount).map(([k, v]) => `${k} ${v}`).join(' · ')}</div>`;
-  } catch (e) { showError('Template check failed: ' + e.message); }
-  finally { busy(false); }
-}
-async function createGoogleReport() {
-  const R = S.result, st = R.st, tplKey = val('t_tpl');
-  const out = $('#t_out'); out.innerHTML = '';
-  try {
-    const tpl = (await ensureTemplates()).all[tplKey];
-    busy(true, 'Reading the original deck…');
-    const insp = await gas('tplInspect', tplKey, tpl.roles, tpl.anchors);
-    // 1. student table as a Google Sheet
-    busy(true, 'Creating the student table (Google Sheets)…');
-    const sheet = await gas('sheetCreate', `${st.code} – Tabel Capaian ${st.school} (${st.month})`);
-    const tabs = [['Students', R.table.main], ['Sections', R.table.secRows], ['Level transitions', R.table.trRows]];
-    for (let t = 0; t < tabs.length; t++) {
-      const [name, rows] = tabs[t]; if (!rows.length) continue;
-      const cols = Object.keys(rows[0]); const aoa = [cols, ...rows.map((r) => cols.map((c) => (r[c] == null ? '' : r[c])))];
-      for (let i = 0; i < aoa.length; i += 2000) { busy(true, `Writing ${name} (${Math.min(i + 2000, aoa.length)}/${aoa.length} rows)…`); await gas('sheetWrite', sheet.id, name, aoa.slice(i, i + 2000), i + 1, t === 0); }
-    }
-    addSaved('Student table (Google Sheets)', sheet.url);
-    // 2. copy the deck and fill it
-    busy(true, 'Copying the original deck…');
-    const deckName = `Laporan Smartick ke ${st.school} (${st.month})`;
-    const deck = await gas('deckStart', { template: tplKey, name: deckName });
-    const V = templateValues(sheet.url);
-    const groupsMain = mainGroupsFor(val('t_main')), groupsApp = (R.groups.length ? R.groups : [{ name: st.short, users: R.cohort, stats: R.all }]).map(withBest);
-    busy(true, 'Drawing charts…'); await tick();
-    const o = opsFor(tpl, insp, V, groupsMain, groupsApp, true);
-    const results = [];
-    busy(true, 'Filling the slides…');
-    const rep1 = await gas('deckApply', deck.deckId, o.singles.map((x) => ({ slideId: x.slideId, rules: x.rules, chart: x.chart || null, charts: x.charts || null })));
-    o.singles.forEach((x, i) => results.push({ ...x, counts: rep1[i].counts, chartDone: rep1[i].chart, chartsDone: rep1[i].charts }));
-    const runGroups = async (items, protoIds, label) => {
-      for (let i = 0; i < items.length; i += 2) {
-        busy(true, `${label} ${Math.min(i + 2, items.length)}/${items.length}…`);
-        const batch = items.slice(i, i + 2);
-        const rep = await gas('deckGroups', deck.deckId, { protoIds, items: batch.map((it) => ({ name: it.name, ops: it.ops.map((op) => ({ rules: op.rules, chart: op.chart })) })) });
-        let k = 0; batch.forEach((it) => it.ops.forEach((op) => { results.push({ ...op, group: it.name, counts: rep[k++].counts }); }));
-      }
-    };
-    if (o.protoMain) await runGroups(o.mainItems, [o.protoMain.id], 'Progress slides');
-    if (o.protoAvg && o.protoBest) await runGroups(o.appItems, [o.protoAvg.id, o.protoBest.id], 'Appendix');
-    busy(true, 'Removing the original school\'s slides and renumbering…');
-    const fin = await gas('deckFinish', deck.deckId, { removeIds: o.removeIds, noNumberIds: o.noNumberIds, renumber: true, name: deckName });
-    const finalId = fin.deckId || deck.deckId;
-    addSaved(`Google Slides: Laporan Smartick ke ${st.school}`, fin.url);
-    const what = [sheet.replaced ? 'Sheet lama diperbarui (link sama)' : 'Sheet baru dibuat', fin.replaced ? 'Slides lama diperbarui (link sama)' : 'Slides baru dibuat'];
-    out.insertAdjacentHTML('beforeend', `<div class="note" style="margin-top:8px">${what.join(' · ')}.${fin.note ? ` Deck lama tidak bisa ditimpa (${esc(fin.note)}), jadi deck lama dipindah ke Sampah dan diganti yang baru.` : ''}</div>`);
-    out.insertAdjacentHTML('beforeend', `<div class="gs-embed"><iframe title="Google Slides" loading="lazy" allowfullscreen src="https://docs.google.com/presentation/d/${encodeURIComponent(finalId)}/embed?start=false&loop=false&t=${Date.now()}"></iframe></div>`);
-    const extra = [];
-    const mon = insp.slides.find((x) => x.role === 'monthly');
-    if (mon && !(R.usage.monthly && R.usage.monthly.length)) extra.push('Tren bulanan: tidak ada data sesi per bulan, jadi slide ini masih berisi data asli. Tarik ulang data.');
-    for (const r of results) {
-      if (r.chart && r.chartDone === false) extra.push(`${r.role}: chart tidak ditemukan di slide, gambar tidak diganti.`);
-      if (r.charts && r.chartsDone && r.chartsDone.some((x) => !x)) extra.push(`${r.role}: sebagian chart tidak ditemukan di slide.`);
-    }
-    out.insertAdjacentHTML('beforeend', renderReview([...extra, ...reviewList(tpl, insp, results, V)], 'Review before sending:'));
-    toast(fin.replaced || sheet.replaced ? 'Google Slides and Sheet updated' : 'Google Slides and Sheet created');
-  } catch (e) { console.error(e); showError('Creating the Google report failed: ' + e.message); }
-  finally { busy(false); }
-}
 let gasInit = false;
 async function initGas() {
   if (!GAS || gasInit || !(window.SmartickAuth && SmartickAuth.token())) return;
   gasInit = true;
-  $('#dbcard').style.display = ''; $('#gcard_off').style.display = 'none'; $('#gcard_on').style.display = '';
+  $('#dbcard').style.display = '';
   $('#dbRun').onclick = () => runDbQueries(false, true); $('#dbRun1').onclick = () => runDbQueries(true);
   $('#dbRun1').style.display = ''; $('#next1').textContent = 'Upload file sendiri →'; $('#next1').classList.remove('primary');
   $('#sqlCard').open = false; $('#sqlSummary').textContent = 'Lihat SQL yang dijalankan';
   $('#step1 .lead').textContent = 'Pilih subset murid dan isi detail laporan, lalu klik "Tarik data dari database". Ketiga query dijalankan langsung oleh Apps Script, jadi tidak perlu export atau upload.';
   const uj = $('#f_unitjoin'); if (uj) { uj.checked = false; uj.closest('label').style.display = 'none'; $('#f_unitjoin_box').style.display = 'none'; }
-  $('#t_check').onclick = checkTemplate; $('#t_make').onclick = createGoogleReport;
-  const tabS = $('#outTabs button[data-o="slides"]'); if (tabS) tabS.textContent = 'Pratinjau cepat';
-  const lead = $('#out_slides .lead'); if (lead) lead.innerHTML = '<b>Pratinjau cepat dengan desain sederhana</b>, untuk mengecek angka dan teks. Desain final (salinan deck asli) dibuat oleh tombol <b>Create Google Slides + Sheet</b> di atas dan langsung tampil di sana.';
-  $('#dlPptx').textContent = '⬇ .pptx (desain sederhana)';
   try {
     SETUP = await gas('getSetup');
     if (!SETUP.db) { $('#dbStatus1').innerHTML = $('#dbStatus').innerHTML = 'Database belum dikonfigurasi di Apps Script (DB_URL, DB_USER, DB_PASS). Upload file tetap bisa.'; $('#dbRun').disabled = $('#dbRun1').disabled = true; }
