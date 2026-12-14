@@ -224,6 +224,7 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
         <div><label>Learner noun</label><select id="r_noun"><option value="murid">murid</option><option value="anak">anak</option><option value="anak binaan">anak binaan</option><option value="siswa">siswa</option></select></div>
         <div><label>Teachers / mentors involved <span class="hint">count</span></label><input type="number" id="r_teachers" placeholder="8"></div>
         <div><label>Teacher label</label><input type="text" id="r_teacher_label" value="Guru Terlibat"></div>
+        <div><label>Target sesi per minggu <span class="hint">ekspektasi program, opsional</span></label><input type="number" id="r_target" min="0" step="0.5" placeholder="mis. 3"></div>
         <div><label>Progress headline</label><select id="r_phrase"><option value="auto">Auto (Tahunan → "x lebih cepat", else "+ level")</option><option value="speed">"x lebih cepat"</option><option value="level">"+ level dalam ~N hari"</option></select></div>
         <div><label>Link to full student table <span class="hint">optional</span></label><input type="url" id="r_link" placeholder="https://docs.google.com/…"></div>
       </div>
@@ -596,20 +597,28 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
       };
       // levels reached before the period count as reached at its first day
       const clampAch = (a) => { if (!before) return a; const o = new Map(); for (const [l, d] of a) o.set(l, Math.max(d, firstMs)); return o; };
-      const startAt = (achAll, achTe, achPrior) => {
-        if (!before || achTe.size) return null; // usual rule
-        if (achPrior && achPrior.size) return { l: Math.max(...achPrior.keys()), d: firstMs, src: 'Awal periode' };
-        return null;
+      /* Without a usable TEST_ENTRADA, the starting level is the highest level the student had reached BY
+         DEFINITION at the end of the entry window (first entryDays days: placement units, initial units and
+         the first sessions together), source "Awal program". Taking the first (lowest) level reached instead
+         would turn the placement itself into progress: e.g. TKB at 09:00 and SMP 1 at 09:05 on day 1 read
+         as "+7 levels in 2 sessions". Only when nothing is reached in the window does the first level reached
+         count (source "fallback"). With a period and prior activity, see above ("Awal periode"). */
+      const winRows = before || P.legacyStart || P.entryDays == null || P.entryDays < 0 ? null : g.rows.filter((r) => dayOf(r.dt) - firstDay <= P.entryDays);
+      const atWindowEnd = (achWin) => { if (!achWin || !achWin.size) return null; const l = Math.max(...achWin.keys()); return { l, d: achWin.get(l), src: 'Awal program' }; };
+      const startAt = (achAll, achTe, achPrior, achWin) => {
+        if (achTe.size) return null; // TEST_ENTRADA rule
+        if (before) return achPrior && achPrior.size ? { l: Math.max(...achPrior.keys()), d: firstMs, src: 'Awal periode' } : null;
+        return atWindowEnd(achWin);
       };
       const ach = clampAch(overallAch(g.rows, P));
       if (ach.size) {
         const achTe = overallAch(te, P);
-        res.ach = ach; res.overall = startEnd(ach, achTe, firstDay, clock, startAt(ach, achTe, before ? overallAch(prior, P) : null));
+        res.ach = ach; res.overall = startEnd(ach, achTe, firstDay, clock, startAt(ach, achTe, before ? overallAch(prior, P) : null, winRows && overallAch(winRows, P)));
       }
-      const sAll = sectionAch(g.rows, P), sTe = sectionAch(te, P), sPrior = before ? sectionAch(prior, P) : new Map();
+      const sAll = sectionAch(g.rows, P), sTe = sectionAch(te, P), sPrior = before ? sectionAch(prior, P) : new Map(), sWin = winRows ? sectionAch(winRows, P) : new Map();
       for (const sec of [...sAll.keys()].sort()) {
         const sa = clampAch(sAll.get(sec)), st_ = sTe.get(sec) || new Map();
-        const st = startEnd(sa, st_, firstDay, clock, startAt(sa, st_, sPrior.get(sec)));
+        const st = startEnd(sa, st_, firstDay, clock, startAt(sa, st_, sPrior.get(sec), sWin.get(sec)));
         st.ach = sa;
         res.sections.set(sec, st);
         const sd = rowsIn.filter((r) => r.sec === sec);
@@ -1589,7 +1598,7 @@ function settings() {
   return {
     school: val('r_school') || 'Sekolah', short: val('r_short') || val('r_school') || 'Sekolah', code: (val('r_code') || 'REPORT').replace(/[^\w-]+/g, '_'),
     type, year: val('r_year'), month: val('r_month') || `${BULAN[new Date().getMonth()]} ${new Date().getFullYear()}`, cutoff: val('r_cutoff'),
-    noun: val('r_noun') || 'murid', teachers: val('r_teachers'), teacherLabel: val('r_teacher_label') || 'Guru Terlibat',
+    noun: val('r_noun') || 'murid', teachers: val('r_teachers'), target: +val('r_target') > 0 ? +val('r_target') : null, teacherLabel: val('r_teacher_label') || 'Guru Terlibat',
     phrase: ph === 'auto' ? (type === 'Tahunan' ? 'speed' : 'level') : ph, link: val('r_link'), conf: val('r_conf'),
     P: { minUnits: +val('p_units') || 2, minSections: +val('p_secs') || 3, entryDays: val('p_days') === '' ? 7 : +val('p_days'), from: dayMs(periodFromForm().from), to: dayMs(periodFromForm().to, true) },
     period: periodLabel(),
@@ -1692,6 +1701,12 @@ function usageStats(results, cohort, d, P) {
     totalUnits: units.reduce((s, v) => s + v, 0), unitsPer: meanU, medianU: E.median(units),
     below: units.filter((v) => v < meanU).length, above: units.filter((v) => v >= meanU).length, units, sessions: active.map((r) => r.finished),
     pct15: active.length ? active.filter((r) => r.finished > 15).length / active.length * 100 : NaN,
+    // program expectation (sessions per week): share of students at or above it, sessions over active weeks
+    ...(() => {
+      const t = settings().target; if (!t || !active.length) return { pctTarget: NaN, target: null };
+      const perWeek = active.map((r) => { const x = results.get(r.u); const w = Math.max(1, ((x ? x.days : 0) + 1) / 7); return (Number(r.finished) || 0) / w; });
+      return { target: t, pctTarget: perWeek.filter((v) => v >= t - 1e-9).length / perWeek.length * 100, avgPerWeek: E.mean(perWeek) };
+    })(),
     avgWeeks, unitsPerWeek: meanUSesi / avgWeeks, unitsSesiPer: meanUSesi, minPerWeek: hasDur ? (totalHours / active.length) * 60 / avgWeeks : NaN,
     monthly, monthlyEstimated,
     mostSess: by('finished', -1), leastSess: by('finished', 1), mostUnits: by('units', -1), leastUnits: by('units', 1),
@@ -2031,7 +2046,9 @@ async function buildSlides() {
     rows.forEach(([l, v], i) => { const y = 2.55 + i * 0.5;
       els.push(T(9.45, y, 2.0, 0.45, l, { size: 9.5, color: D.muted, valign: 'middle' }), T(11.35, y, 1.32, 0.45, v, { size: 12.5, bold: true, color: D.strong, font: HF, align: 'right', valign: 'middle' }));
       if (i) els.push(R_(9.45, y - 0.02, 3.2, 0.01, D.line)); });
-    if (isFinite(U.pct15)) els.push(R_(9.2, 5.3, 3.63, 1.47, D.cta, { radius: 0.14 }), T(9.45, 5.38, 1.5, 0.75, `${fmt(U.pct15)}%`, { size: 32, bold: true, weight: 900, color: D.white, font: HF }),
+    if (U.target && isFinite(U.pctTarget)) els.push(R_(9.2, 5.3, 3.63, 1.47, D.cta, { radius: 0.14 }), T(9.45, 5.38, 1.5, 0.75, `${fmt(U.pctTarget)}%`, { size: 32, bold: true, weight: 900, color: D.white, font: HF }),
+      TF(9.45, 6.05, 3.2, 0.65, `${N} ${st.short} mencapai target program ${fmt1(U.target)} sesi per minggu (rata-rata ${fmt1(U.avgPerWeek)} sesi/minggu).`, { size: 10.5, color: D.white }));
+    else if (isFinite(U.pct15)) els.push(R_(9.2, 5.3, 3.63, 1.47, D.cta, { radius: 0.14 }), T(9.45, 5.38, 1.5, 0.75, `${fmt(U.pct15)}%`, { size: 32, bold: true, weight: 900, color: D.white, font: HF }),
       TF(9.45, 6.05, 3.2, 0.65, `${N} ${st.short} sudah mengerjakan lebih dari 15 sesi Smartick.`, { size: 11, color: D.white }));
     add(chrome(els, ['Statistik Penggunaan', 'Distribusi Penggunaan'], page));
   }
@@ -2304,7 +2321,7 @@ function statsText() {
     L.push('-'.repeat(72), '  TRANSISI LEVEL (OVERALL)  Dari  CapaiL  Lanjut  %Lanjut  MedSesi  P25  P75  MedHari');
     for (const t of gs.transitions) L.push(`  ${''.padEnd(25)} ${String(t.dari).padStart(4)} ${String(t.capai).padStart(7)} ${String(t.lanjut).padStart(7)} ${String(t.pctLanjut).padStart(8)} ${isFinite(t.medSesi) ? String(t.medSesi).padStart(8) : '       -'} ${isFinite(t.p25) ? String(E.pyRound(t.p25, 2)).padStart(4) : '   -'} ${isFinite(t.p75) ? String(E.pyRound(t.p75, 2)).padStart(4) : '   -'} ${isFinite(t.medHari) ? String(t.medHari).padStart(8) : '       -'}`);
   };
-  L.push(`Level overall : >= ${P.minUnits} unit berbeda di >= ${P.minSections} section pada level tsb`, `Level awal    : TEST_ENTRADA (${P.entryDays < 0 ? 'semua' : P.entryDays + ' hari pertama'}); fallback = level pertama dicapai`,
+  L.push(`Level overall : >= ${P.minUnits} unit berbeda di >= ${P.minSections} section pada level tsb`, `Level awal    : TEST_ENTRADA (${P.entryDays < 0 ? 'semua' : P.entryDays + ' hari pertama'}); kalau tidak ada = level tertinggi yang sudah tercapai menurut definisi di akhir ${P.entryDays < 0 ? 'periode awal' : P.entryDays + ' hari pertama'} ("Awal program"); kalau belum ada = level pertama dicapai`,
     ...(st.period ? [`Periode       : ${st.period}; murid yang sudah aktif sebelumnya mulai dari TEST_ENTRADA di awal periode, atau level yang sudah dicapai per awal periode ("Awal periode")`] : []), '');
   block('All Students', R.all);
   for (const g of R.groups) block(g.name, g.stats);
@@ -2352,7 +2369,7 @@ $('#dlTable').onclick = () => {
   XLSX.utils.book_append_sheet(wb, sheetFrom(t.secRows), 'Sections');
   XLSX.utils.book_append_sheet(wb, sheetFrom(t.trRows), 'Level transitions');
   const P = st.P; XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Rules (v2)'], [`Level overall: >= ${P.minUnits} unit berbeda di >= ${P.minSections} section pada level tsb`],
-    [`Level section: >= ${P.minUnits} unit berbeda pada level tsb di section itu (kolom section = awal->akhir)`], [`Level awal: TEST_ENTRADA (${P.entryDays < 0 ? 'semua' : P.entryDays + ' hari pertama'}); jika tidak ada -> level pertama dicapai`],
+    [`Level section: >= ${P.minUnits} unit berbeda pada level tsb di section itu (kolom section = awal->akhir)`], [`Level awal: TEST_ENTRADA (${P.entryDays < 0 ? 'semua' : P.entryDays + ' hari pertama'}); jika tidak ada -> level tertinggi yang sudah tercapai menurut definisi di akhir ${P.entryDays < 0 ? 'periode awal' : P.entryDays + ' hari pertama'} ("Awal program"); jika belum ada -> level pertama dicapai`],
     ...(st.period ? [[`Periode: ${st.period}. Murid yang sudah aktif sebelum periode: level awal = TEST_ENTRADA di awal periode, atau level yang sudah dicapai per tanggal awal periode (Sumber Level Awal = "Awal periode")`]] : []),
     ['Sesi ke-n: estimasi = hari aktif ke-k x (finished_sessions / jumlah hari aktif)']]), 'Rules');
   download(new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })]), `${st.code}_STUDENTS_TABLE_v2.xlsx`);
