@@ -8,7 +8,14 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>document.documentElement.classList.add('auth-pending')</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#EDF6FC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1726" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="To-Do">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>document.documentElement.classList.add('auth-pending');if('ontouchstart' in window||navigator.maxTouchPoints>0)document.documentElement.classList.add('touch')</script>
 <script src="../assets/auth.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,7 +44,8 @@ h1{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;color:var(--brand)}
 .eyebrow a{color:inherit;text-decoration:none}
 .eyebrow a:hover{text-decoration:underline}
 .wrap{max-width:920px;margin:0 auto;padding:0 18px}
-header.hero{padding:calc(env(safe-area-inset-top,0px) + 28px) 0 8px}
+header.hero{padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:8px}
+.wrap{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 .lede{color:var(--muted);max-width:64ch;margin:6px 0 0}
 input,select,textarea,button{font:inherit;color:var(--text)}
 button{cursor:pointer}
@@ -86,7 +94,18 @@ textarea.t:focus{border-color:var(--brand);background:var(--sunk);outline:none}
 .done>.line>textarea.t{text-decoration:line-through;color:var(--muted)}
 .acts{display:flex;gap:2px;align-items:center;flex:none;opacity:0;transition:opacity .12s}
 .line:hover>.acts,.line:focus-within>.acts{opacity:1}
-@media (hover:none){.acts{opacity:1}}
+.touch-only,.hint-touch{display:none}
+html.touch .acts{display:none;opacity:1}
+html.touch .line{flex-wrap:wrap}
+html.touch .sel>.line>.acts{display:flex;flex-basis:100%;flex-wrap:wrap;gap:4px;padding:4px 0 2px 56px}
+html.touch .row.sel>.line>.acts{padding-left:54px}
+html.touch .sel>.line>.acts .ib{width:40px;height:36px;background:var(--chip);font-size:1rem}
+html.touch .touch-only{display:inline-block}
+html.touch .hint-key{display:none}
+html.touch .hint-touch{display:block}
+html.touch input,html.touch select,html.touch textarea{font-size:16px!important}
+html.touch .ck{width:22px;height:22px;margin-top:3px}
+html.touch .caret{height:32px;width:28px}
 .ib{border:0;background:transparent;border-radius:6px;width:28px;height:28px;font-size:.92rem;color:var(--muted);position:relative}
 .ib:hover{background:var(--chip);color:var(--ink)}
 .ib.del:hover{background:var(--red-soft);color:var(--red)}
@@ -120,8 +139,12 @@ kbd{font:600 .74rem/1 ui-monospace,monospace;background:var(--card);border:1px s
 #toast.on{transform:translateX(-50%) translateY(0)}
 #toast button{border:0;background:none;color:var(--hl);font-weight:800;padding:0}
 @media (max-width:620px){
-  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+  .stat{padding:8px 12px}
+  .stat b{font-size:1.25rem}
+  .toolbar .sp{display:none}
   .meta{margin-left:30px}
+  html.touch .sel>.line>.acts,html.touch .row.sel>.line>.acts{padding-left:30px}
   textarea.notes,.row>textarea.notes{width:calc(100% - 30px);margin-left:30px}
   ul.tree{padding-left:14px}
   ul.tree ul.tree{padding-left:14px;margin-left:6px}
@@ -173,7 +196,8 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
     <input id="newGoal" type="text" placeholder="Add a high-level task, e.g. “Plan Q1 team offsite”" aria-label="New high-level task">
     <button type="submit">Add</button>
   </form>
-  <p class="hint">In a title: <kbd>Enter</kbd> new item below · <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> nest or un-nest a step · <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Backspace</kbd> on an empty title deletes it.</p>
+  <p class="hint hint-touch">Tap any task or step to edit it. Its buttons appear underneath: 📝 notes, ＋ break down, → nest, ← un-nest, ↑↓ move, ✕ delete.</p>
+  <p class="hint hint-key">In a title: <kbd>Enter</kbd> new item below · <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> nest or un-nest a step · <kbd>Alt</kbd>+<kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Backspace</kbd> on an empty title deletes it.</p>
 
   <div class="toolbar">
     <div class="seg" role="group" aria-label="View">
@@ -262,6 +286,8 @@ function rowHTML(n,depth){
       <div class="acts">
         <button type="button" class="ib${n.notes.trim()?' has':''}" data-a="notes" title="Details / notes">📝</button>
         ${depth<MAXD?'<button type="button" class="ib" data-a="add" title="Break down into smaller steps">＋</button>':''}
+        <button type="button" class="ib touch-only" data-a="indent" title="Nest under the step above">→</button>
+        ${depth>1?'<button type="button" class="ib touch-only" data-a="outdent" title="Un-nest">←</button>':''}
         <button type="button" class="ib" data-a="up" title="Move up">↑</button>
         <button type="button" class="ib" data-a="down" title="Move down">↓</button>
         <button type="button" class="ib del" data-a="del" title="Delete">✕</button>
@@ -324,6 +350,7 @@ function render(){
   $('vHigh').setAttribute('aria-pressed',open.length>0&&open.every(g=>!g.open));
   $('vDetail').setAttribute('aria-pressed',open.length>0&&open.every(g=>g.open));
   $('hideDone').checked=S.hideDone;$('sort').value=S.sort;
+  if(window.__markSel)window.__markSel();
   if(pendingFocus){
     const el=list.querySelector(`[data-id="${pendingFocus.id}"] > ${pendingFocus.sel||'.line > textarea.t'}`);
     if(el){el.focus();const L=el.value.length;try{el.setSelectionRange(L,L)}catch(e){}}
@@ -396,7 +423,14 @@ list.addEventListener('click',e=>{
   else if(a==='del')del(id);
   else if(a==='up')move(id,-1);
   else if(a==='down')move(id,1);
+  else if(a==='indent')indent(id);
+  else if(a==='outdent')outdent(id);
 });
+// touch: tapping a task/step selects it and reveals its buttons
+let selId=null;
+list.addEventListener('focusin',e=>{const id=idOf(e.target);if(id&&id!==selId){selId=id;markSel()}});
+function markSel(){list.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));const el=selId&&list.querySelector(`[data-id="${selId}"]`);if(el)el.classList.add('sel')}
+window.__markSel=markSel;
 list.addEventListener('change',e=>{
   const t=e.target, id=idOf(t), r=id&&locate(id);if(!r)return;
   if(t.classList.contains('ck')){setDone(r.n,t.checked);syncUp(r.anc);commit()}
@@ -494,6 +528,9 @@ function start(user){
   KEY='smartick_todo:'+((user&&user.email)||'local').toLowerCase();
   load();render();
 }
+const regrow=()=>list.querySelectorAll('textarea').forEach(grow);
+window.addEventListener('resize',regrow);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(regrow);
 window.TodoPlanner={start};
 })();
 </script>
