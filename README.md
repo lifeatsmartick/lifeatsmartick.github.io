@@ -8,7 +8,9 @@ Khusus akun Google @smartick.id.
 | Path | Isi |
 |---|---|
 | `index.html` | Halaman utama: beranda dan semua halaman SOP (satu file, pindah halaman lewat `#cuti`, `#payroll`, dst.) |
-| `styles.css` | Gaya halaman utama (Smartick Indonesia Design System) |
+| `assets/smartick.css` | **Gaya bersama semua halaman**: warna (terang + gelap), font, bar atas tool, tombol, layar login, pop-up, toast |
+| `assets/theme.js` | Mode terang/gelap: ikut pengaturan perangkat, bisa diganti lewat tombol 🌙/☀️, pilihan disimpan |
+| `styles.css` | Gaya khusus halaman utama, memakai token dari `assets/smartick.css` |
 | `assets/app.js` | Perilaku halaman utama: routing, sidebar, pencarian isi SOP, login |
 | `assets/links.js` | **Semua link eksternal** (Google Sheets, Monit, ClickUp, Privy, dll.). Ganti link di sini saja |
 | `assets/auth.js` | Login Google, dipakai semua halaman |
@@ -19,6 +21,7 @@ Khusus akun Google @smartick.id.
 ## Mengedit konten
 
 - **Teks SOP:** cari bagiannya di `index.html` (tiap halaman diawali komentar `═══ NAMA ═══`).
+- **Warna & gaya:** pakai token `var(--smk-…)` dari `assets/smartick.css` (mis. `--smk-surface`, `--smk-heading`, `--smk-primary`), jangan tulis kode warna langsung, supaya mode gelap ikut benar. Halaman baru: muat `assets/theme.js` di `<head>` (tanpa `defer`) dan `assets/smartick.css` sebelum gaya halaman.
 - **Link:** ubah URL di `assets/links.js`. Di HTML, link ditulis `<a href="#link" data-link="nama">`.
 - **Kartu di beranda:** tambahkan kata kunci pencarian di atribut `data-keywords`. Pencarian juga membaca seluruh isi SOP.
 - **Halaman SOP baru:** tambahkan `<section class="page" id="page-NAMA" data-title="Judul">`, satu `nav-item` di sidebar, dan satu kartu di beranda.
