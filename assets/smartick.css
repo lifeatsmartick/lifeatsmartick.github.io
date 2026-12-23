@@ -141,6 +141,8 @@
   max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .smk-bar .smk-user b { color: var(--smk-heading); font-weight: 700; }
+/* halaman yang punya navigasi sticky sendiri: bar ikut menggulir */
+.smk-bar.smk-bar-static { position: relative; }
 @media (max-width: 640px) {
   .smk-bar { padding-left: 12px; padding-right: 12px; gap: 8px; }
   .smk-bar .smk-back-label, .smk-bar .smk-user { display: none; }
