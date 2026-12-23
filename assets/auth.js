@@ -114,10 +114,15 @@
     if (!el || !gisReady) return;
     el.innerHTML = '';
     google.accounts.id.renderButton(el, {
-      type: 'standard', theme: 'outline', size: 'large', shape: 'pill',
+      type: 'standard', theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'filled_black' : 'outline', size: 'large', shape: 'pill',
       text: 'signin_with', logo_alignment: 'left', width: 280
     });
   }
+
+  // Tombol Google ikut tema terang/gelap (assets/theme.js).
+  window.addEventListener('smartick-theme', function () {
+    if (document.documentElement.classList.contains('auth-pending')) renderButton();
+  });
 
   function loadGis() {
     if (document.getElementById('gsi-client')) return;

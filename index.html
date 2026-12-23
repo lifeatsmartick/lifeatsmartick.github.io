@@ -13,8 +13,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/smartick.css" />
   <link rel="stylesheet" href="styles.css" />
-  <script>document.documentElement.classList.add('auth-pending')</script>
+  <script src="assets/theme.js"></script>
+<script>document.documentElement.classList.add('auth-pending')</script>
   <script src="assets/auth.js"></script>
   <script src="assets/links.js"></script>
   <script src="assets/app.js" defer></script>
@@ -26,7 +28,6 @@
   <aside class="gate-brand-panel">
     <div class="gate-eyebrow">Portal internal</div>
     <div class="gate-display" aria-hidden="true">Life at <span>Smartick Indonesia</span></div>
-    <p class="gate-lede">Aturan, alur kerja, dan form tim Smartick Indonesia, semuanya di satu tempat.</p>
     <ul class="gate-points">
       <li><span aria-hidden="true">📘</span> SOP People &amp; Ops dan Finance</li>
       <li><span aria-hidden="true">🔗</span> Form dan link kerja sehari-hari</li>
@@ -34,6 +35,7 @@
     </ul>
   </aside>
   <main class="gate-panel">
+    <button type="button" class="smk-icon-btn gate-theme" data-theme-toggle aria-label="Ganti tema"></button>
     <div class="gate-box">
       <img class="gate-logo" src="Smartick-Blue.png" alt="Smartick Indonesia" />
       <h1 id="gate-title">Masuk</h1>
@@ -105,6 +107,7 @@
     </div>
     <div class="topbar-right">
       <div class="topbar-meta" id="auth-user" title="">Internal Wiki</div>
+      <button type="button" class="smk-icon-btn" data-theme-toggle aria-label="Ganti tema"></button>
       <button type="button" class="btn-ghost" id="auth-logout">Keluar</button>
     </div>
   </header>
