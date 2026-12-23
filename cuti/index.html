@@ -88,6 +88,9 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}
 th{text-align:left;font-size:.78rem;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
 td{padding:9px 8px;border-bottom:1px solid var(--grid)}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.why-row td{padding-top:0;color:var(--muted);font-size:.88em;white-space:normal;overflow-wrap:anywhere}
+tr.why-row span{font-weight:700}
+tr:has(+ tr.why-row) td{border-bottom:0}
 .chip{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:700;white-space:nowrap;background:var(--ctl);color:var(--muted)}
 .chip.Approved{background:var(--good-bg);color:var(--good)}
 .chip.Rejected{background:var(--bad-bg);color:var(--bad)}
@@ -325,7 +328,7 @@ function renderAll(){
   $('sCan').textContent = fmtNum(Math.max(0, p.available - p.pending));
   const rows = DATA.history.filter(r=>r.name.toLowerCase()===p.name.toLowerCase()).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
   $('hist').innerHTML = rows.length ? `<table><thead><tr><th>Tanggal mulai</th><th>Jenis</th><th style="text-align:right">Hari</th><th>Status</th></tr></thead><tbody>${
-    rows.map(r=>`<tr><td>${fmtDate(r.start)}</td><td>${esc(r.type)}</td><td class="n">${fmtNum(r.days)}</td><td><span class="chip ${esc(r.status.replace(/\s+/g,'-'))}">${esc(r.status||'–')}</span></td></tr>`).join('')
+    rows.map(r=>`<tr><td>${fmtDate(r.start)}</td><td>${esc(r.type)}</td><td class="n">${fmtNum(r.days)}</td><td><span class="chip ${esc(r.status.replace(/\s+/g,'-'))}">${esc(r.status||'–')}</span></td></tr>${r.reason?`<tr class="why-row"><td colspan="4"><span>Alasan:</span> ${esc(r.reason)}</td></tr>`:''}`).join('')
   }</tbody></table>` : '<p class="empty">Belum ada cuti tercatat tahun ini.</p>';
   validate();
 }

@@ -33,11 +33,14 @@ var USER = null; // the verified @smartick.id user of the current request
    The page (lifeatsmartick.github.io/laporan-sekolah/) POSTs {token, fn, args}.
    Every request is verified with Google before anything runs. All other
    functions end with "_" so they cannot be called any other way. */
-var API = {
-  getSetup: getSetup_, queryStudents: queryStudents_, queryBatch: queryBatch_, getCatalog: getCatalog_, getTemplatesJs: getTemplatesJs_,
-  saveFile: saveFile_, sheetCreate: sheetCreate_, sheetWrite: sheetWrite_,
-  tplInspect: tplInspect_, tplDryRun: tplDryRun_, deckStart: deckStart_, deckApply: deckApply_, deckGroups: deckGroups_, deckFinish: deckFinish_,
-};
+/* Only what the page uses. The old Google Slides/Sheet actions (saveFile, sheet*, tpl*, deck*, getTemplatesJs)
+   are no longer callable: they let any signed-in account write files into the owner's Drive and could return
+   template text that quotes children's names. */
+var API = { getSetup: getSetup_, getCatalog: getCatalog_, queryStudents: queryStudents_, queryBatch: queryBatch_ };
+/* Actions that read student data from the database: only for the accounts in the script properties
+   ALLOWED_EMAILS (comma separated) or ALLOWED_GROUPS (Google Group addresses, comma separated).
+   With neither set, nobody can run them. */
+var DB_ACTIONS = { queryStudents: true, queryBatch: true };
 function doGet() {
   return ContentService.createTextOutput(JSON.stringify({ ok: true, data: 'Smartick report API. Use the page at lifeatsmartick.github.io/laporan-sekolah/.' }))
     .setMimeType(ContentService.MimeType.JSON);
@@ -53,7 +56,30 @@ function doPost(e) {
 }
 function dispatch_(fn, args) {
   if (!Object.prototype.hasOwnProperty.call(API, fn)) throw new Error('Unknown action: ' + fn);
-  return API[fn].apply(null, args);
+  if (DB_ACTIONS[fn]) {
+    if (!allowed_(USER.email)) throw new Error('Akun ' + USER.email + ' belum diberi akses ke data murid. Minta admin menambahkannya ke ALLOWED_EMAILS di Apps Script.');
+    // audit trail: who pulled which scope (Apps Script → Executions / Cloud Logging)
+    console.log(JSON.stringify({ audit: fn, user: USER.email, scope: fn === 'queryStudents' ? args[0] : { batch: (args[0] || []).length, period: args[1] } }));
+  }
+  try {
+    return API[fn].apply(null, args);
+  } catch (err) {
+    var msg = String(err && err.message || err);
+    // database errors can contain table names and query text: keep them in the log, not in the browser
+    if (DB_ACTIONS[fn] && /sql|jdbc|syntax|column|table/i.test(msg) && !/^(Set at least|Daftar username|Batch too large)/.test(msg)) {
+      console.error(JSON.stringify({ dbError: msg, user: USER.email, fn: fn }));
+      throw new Error('Query ke database gagal. Detailnya tercatat di log Apps Script; kabari admin.');
+    }
+    throw err;
+  }
+}
+function allowed_(email) {
+  email = String(email || '').toLowerCase();
+  var list = function (k) { return String(P.getProperty(k) || '').split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(String); };
+  if (list('ALLOWED_EMAILS').indexOf(email) > -1) return true;
+  return list('ALLOWED_GROUPS').some(function (g) {
+    try { return GroupsApp.getGroupByEmail(g).hasUser(email); } catch (e) { return false; }
+  });
 }
 function verify_(token) {
   if (!token) throw new Error('auth: belum login');
@@ -106,6 +132,7 @@ function getSetup_() {
     catalog: !!P.getProperty('UNIT_CATALOG_SHEET_ID'),
     folder: P.getProperty('OUTPUT_FOLDER_ID') || '',
     user: USER ? USER.email : '',
+    allowed: !!(USER && allowed_(USER.email)),
   };
 }
 /** Template rules (they quote the original decks, which contain children's names) live only in this

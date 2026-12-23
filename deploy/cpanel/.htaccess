@@ -1,0 +1,16 @@
+# Semua request lewat gate.php (login Google @smartick.id). Isi situs ada di luar public_html.
+Options -Indexes
+DirectoryIndex gate.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  RewriteCond %{REQUEST_URI} !^/gate\.php$
+  RewriteRule ^ gate.php [L,QSA]
+</IfModule>
+
+# file tersembunyi (.htaccess, .git, .env, dll.) tidak boleh dibuka
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>

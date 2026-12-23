@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Portal internal Life at Smartick Indonesia: SOP People &amp; Ops dan Finance, form, dan link kerja sehari-hari." />
   <meta name="theme-color" content="#3BA7F1" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Life at Smartick Indonesia</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -13,78 +14,76 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script>document.documentElement.classList.add('auth-pending')</script>
   <script src="assets/auth.js"></script>
+  <script src="assets/links.js"></script>
+  <script src="assets/app.js" defer></script>
 </head>
 <body>
 
-<!-- ─── LOGIN OVERLAY ───────────────────────── -->
-<div id="login-overlay" style="position:fixed;inset:0;z-index:1000;background:var(--surface-brand);display:flex;align-items:center;justify-content:center;padding:20px;">
-  <div style="background:var(--white);border-radius:var(--radius-lg);padding:40px;max-width:380px;width:100%;box-shadow:var(--shadow-lg);">
-    <div style="margin-bottom:24px;display:flex;flex-direction:column;align-items:center;text-align:center;">
-      <img src="Smartick-Blue.png" alt="Smartick Indonesia" style="width:160px;display:block;" />
-      <div class="sidebar-logo-text" style="margin-top:12px;color:var(--blue-dark);">Life at Smartick Indonesia</div>
-    </div>
-
-    <h2 style="font-family:var(--font-body);font-size:20px;font-weight:800;color:var(--gray-900);margin-bottom:6px;text-align:center;">Masuk</h2>
-    <p style="font-size:13px;color:var(--gray-500);margin-bottom:20px;line-height:1.5;text-align:center;">Gunakan akun Google @smartick.id kamu.</p>
-
-    <div id="gsi-btn" style="display:flex;justify-content:center;min-height:44px;"></div>
-
-    <div id="login-error" role="alert" hidden style="color:var(--accent-red);font-size:12px;font-weight:600;margin-top:14px;line-height:1.5;text-align:center;"></div>
+<!-- ─── LOGIN ───────────────────────────────── -->
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-card">
+    <img class="gate-logo" src="Smartick-Blue.png" alt="Smartick Indonesia" />
+    <div class="gate-brand">Life at Smartick Indonesia</div>
+    <h2 id="gate-title">Masuk</h2>
+    <p>Gunakan akun Google @smartick.id kamu.</p>
+    <div id="gsi-btn" class="gate-btn"></div>
+    <p id="login-error" class="gate-err" role="alert" hidden></p>
   </div>
 </div>
 
 
 <!-- ─── SIDEBAR ─────────────────────────────── -->
-<nav class="sidebar" id="sidebar" aria-label="Navigasi utama" style="display:none;">
+<nav class="sidebar" id="sidebar" aria-label="Navigasi utama">
   <div class="sidebar-logo">
     <a href="#beranda" aria-label="Beranda"><img src="Smartick-Blue.png" alt="Smartick Indonesia" /></a>
-    <button type="button" class="sidebar-close" onclick="closeSidebar()" aria-label="Tutup menu">✕</button>
+    <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Tutup menu">✕</button>
   </div>
 
   <div class="sidebar-section">
-    <a class="nav-item" href="#beranda" data-page="beranda"><span class="nav-icon">🏠</span> Beranda</a>
-    <a class="nav-item" href="#link" data-page="link"><span class="nav-icon">🔗</span> Link &amp; Form</a>
+    <a class="nav-item" href="#beranda" data-page="beranda"><span class="nav-icon" aria-hidden="true">🏠</span> Beranda</a>
+    <a class="nav-item" href="#link" data-page="link"><span class="nav-icon" aria-hidden="true">🔗</span> Link &amp; Form</a>
   </div>
 
   <div class="sidebar-section">
     <div class="sidebar-section-label">Untuk semua karyawan</div>
-    <a class="nav-item" href="#cuti" data-page="cuti"><span class="nav-icon">🏖️</span> Cuti</a>
-    <a class="nav-item" href="#payroll" data-page="payroll"><span class="nav-icon">💰</span> Payroll &amp; Lembur</a>
-    <a class="nav-item" href="#reimbursement" data-page="reimbursement"><span class="nav-icon">💸</span> Reimbursement</a>
-    <a class="nav-item" href="#kacamata" data-page="kacamata"><span class="nav-icon">👓</span> Reimbursement Kacamata</a>
-    <a class="nav-item" href="#surat-dokumen" data-page="surat-dokumen"><span class="nav-icon">📄</span> Surat &amp; Dokumen</a>
+    <a class="nav-item" href="#cuti" data-page="cuti"><span class="nav-icon" aria-hidden="true">🏖️</span> Cuti</a>
+    <a class="nav-item" href="#payroll" data-page="payroll"><span class="nav-icon" aria-hidden="true">💰</span> Payroll &amp; Lembur</a>
+    <a class="nav-item" href="#reimbursement" data-page="reimbursement"><span class="nav-icon" aria-hidden="true">💸</span> Reimbursement</a>
+    <a class="nav-item" href="#kacamata" data-page="kacamata"><span class="nav-icon" aria-hidden="true">👓</span> Reimbursement Kacamata</a>
+    <a class="nav-item" href="#surat-dokumen" data-page="surat-dokumen"><span class="nav-icon" aria-hidden="true">📄</span> Surat &amp; Dokumen</a>
   </div>
 
   <div class="sidebar-section">
     <div class="sidebar-section-label">Operasional</div>
-    <a class="nav-item" href="#refund" data-page="refund"><span class="nav-icon">↩️</span> Refund Pelanggan</a>
-    <a class="nav-item" href="#procurement" data-page="procurement"><span class="nav-icon">🛒</span> Procurement</a>
-    <a class="nav-item" href="#invoice-masuk" data-page="invoice-masuk"><span class="nav-icon">📥</span> Invoice Masuk</a>
-    <a class="nav-item" href="#invoice-keluar" data-page="invoice-keluar"><span class="nav-icon">📤</span> Invoice Keluar</a>
+    <a class="nav-item" href="#refund" data-page="refund"><span class="nav-icon" aria-hidden="true">↩️</span> Refund Pelanggan</a>
+    <a class="nav-item" href="#procurement" data-page="procurement"><span class="nav-icon" aria-hidden="true">🛒</span> Procurement</a>
+    <a class="nav-item" href="#invoice-masuk" data-page="invoice-masuk"><span class="nav-icon" aria-hidden="true">📥</span> Invoice Masuk</a>
+    <a class="nav-item" href="#invoice-keluar" data-page="invoice-keluar"><span class="nav-icon" aria-hidden="true">📤</span> Invoice Keluar</a>
   </div>
 
   <div class="sidebar-section">
     <div class="sidebar-section-label">Tools</div>
-    <a class="nav-item" href="cuti/"><span class="nav-icon">📝</span> Pengajuan Cuti</a>
-    <a class="nav-item" href="okr-2027/"><span class="nav-icon">🎯</span> OKR Planning 2027</a>
-    <a class="nav-item" href="laporan-progres/"><span class="nav-icon">📈</span> Laporan Progres Siswa</a>
-    <a class="nav-item" href="laporan-sekolah/"><span class="nav-icon">🏫</span> Laporan Sekolah</a>
+    <a class="nav-item" href="cuti/"><span class="nav-icon" aria-hidden="true">📝</span> Pengajuan Cuti</a>
+    <a class="nav-item" href="okr-2027/"><span class="nav-icon" aria-hidden="true">🎯</span> OKR Planning 2027</a>
+    <a class="nav-item" href="laporan-progres/"><span class="nav-icon" aria-hidden="true">📈</span> Laporan Progres Siswa</a>
+    <a class="nav-item" href="laporan-sekolah/"><span class="nav-icon" aria-hidden="true">🏫</span> Laporan Sekolah</a>
   </div>
 
   <div class="sidebar-footer">
     PT Tumbuh Cerdas Bestari<br>
-    <span>Diperbarui 3 Des 2026</span>
+    <span><!-- build-date --></span>
   </div>
 </nav>
-<div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()" hidden></div>
+<div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
 
 <!-- ─── MAIN ────────────────────────────────── -->
-<div class="main" id="main-content" style="display:none;">
+<div class="main" id="main-content">
 
   <header class="topbar">
     <div class="topbar-left">
-      <button type="button" class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false">☰</button>
       <div class="topbar-breadcrumb">
         <a href="#beranda" class="crumb-root">Life at Smartick</a>
         <span class="crumb-sep" aria-hidden="true">›</span>
@@ -93,7 +92,7 @@
     </div>
     <div class="topbar-right">
       <div class="topbar-meta" id="auth-user" title="">Internal Wiki</div>
-      <button type="button" class="btn-ghost" id="auth-logout" onclick="SmartickAuth.signOut()">Keluar</button>
+      <button type="button" class="btn-ghost" id="auth-logout">Keluar</button>
     </div>
   </header>
 
@@ -107,45 +106,45 @@
         <p class="hero-sub">Aturan, alur, dan form kerja di Smartick, semuanya di satu tempat. Cari yang kamu butuhkan atau pilih dari daftar di bawah.</p>
         <label class="search" for="sop-search">
           <span class="search-icon" aria-hidden="true">🔍</span>
-          <input type="search" id="sop-search" placeholder="Cari: cuti, lembur, refund, invoice…" autocomplete="off" />
+          <input type="search" id="sop-search" placeholder="Cari apa saja: BPJS, Privy, cut-off, kacamata…" autocomplete="off" />
         </label>
       </div>
     </div>
 
     <div class="page-inner">
+      <section class="search-results" id="search-results" aria-live="polite" hidden>
+        <h2 class="group-title">Ditemukan di dalam SOP</h2>
+        <ol id="search-results-list"></ol>
+      </section>
+
       <div id="sop-directory">
         <div class="dir-group">
           <h2 class="group-title">Untuk semua karyawan</h2>
           <div class="cards-grid">
             <a class="card" href="#cuti" data-keywords="cuti tahunan khusus sakit melahirkan haid izin libur unpaid saldo carry-over resign form pengajuan ajukan">
-              <div class="card-icon tint-green">🏖️</div>
+              <div class="card-icon tint-green" aria-hidden="true">🏖️</div>
               <h3>Cuti</h3>
               <p>Jatah cuti, jenis cuti khusus, dan cara mengajukannya.</p>
-              <span class="card-arrow">Buka SOP →</span>
             </a>
             <a class="card" href="#payroll" data-keywords="payroll gaji slip lembur cut-off bpjs potongan tarif freelance">
-              <div class="card-icon tint-blue">💰</div>
+              <div class="card-icon tint-blue" aria-hidden="true">💰</div>
               <h3>Payroll &amp; Lembur</h3>
               <p>Jadwal gajian, cut-off tanggal 20, potongan, dan tarif lembur.</p>
-              <span class="card-arrow">Buka SOP →</span>
             </a>
             <a class="card" href="#reimbursement" data-keywords="reimbursement reimburse klaim biaya monit nota invoice">
-              <div class="card-icon tint-orange">💸</div>
+              <div class="card-icon tint-orange" aria-hidden="true">💸</div>
               <h3>Reimbursement</h3>
               <p>Klaim biaya kerja lewat Monit, paling lambat 7 hari setelah transaksi.</p>
-              <span class="card-arrow">Buka SOP →</span>
             </a>
             <a class="card" href="#kacamata" data-keywords="kacamata reimbursement reimburse optik lensa mata resep">
-              <div class="card-icon tint-sky">👓</div>
+              <div class="card-icon tint-sky" aria-hidden="true">👓</div>
               <h3>Reimbursement Kacamata</h3>
               <p>Penggantian kacamata untuk karyawan tetap, maks. Rp 1.000.000 per periode.</p>
-              <span class="card-arrow">Buka SOP →</span>
             </a>
             <a class="card" href="#surat-dokumen" data-keywords="surat dokumen kontrak spk penawaran kuasa pernyataan tanda tangan privy clickup">
-              <div class="card-icon tint-yellow">📄</div>
+              <div class="card-icon tint-yellow" aria-hidden="true">📄</div>
               <h3>Surat &amp; Dokumen</h3>
               <p>Minta dibuatkan surat atau dokumen resmi, dari request sampai dikirim.</p>
-              <span class="card-arrow">Buka SOP →</span>
             </a>
           </div>
         </div>
@@ -154,28 +153,50 @@
           <h2 class="group-title">Operasional</h2>
           <div class="cards-grid">
             <a class="card" href="#refund" data-keywords="refund pengembalian dana pelanggan cs customer langganan xendit">
-              <div class="card-icon tint-red">↩️</div>
+              <div class="card-icon tint-red" aria-hidden="true">↩️</div>
               <h3>Refund Pelanggan</h3>
               <p>Syarat dan alur pengembalian dana pelanggan. Untuk Tim CS dan Finance.</p>
-              <span class="card-arrow">Buka SOP →</span>
             </a>
             <a class="card" href="#procurement" data-keywords="procurement pengadaan beli barang budget vendor monit top up">
-              <div class="card-icon tint-purple">🛒</div>
+              <div class="card-icon tint-purple" aria-hidden="true">🛒</div>
               <h3>Procurement</h3>
               <p>Siklus bulanan pengadaan barang dan jasa, dari budget sampai audit.</p>
-              <span class="card-arrow">Buka SOP →</span>
             </a>
             <a class="card" href="#invoice-masuk" data-keywords="invoice masuk vendor tagihan pajak pph npwp bukti potong">
-              <div class="card-icon tint-mint">📥</div>
+              <div class="card-icon tint-mint" aria-hidden="true">📥</div>
               <h3>Invoice Masuk</h3>
               <p>Verifikasi dan pembayaran tagihan vendor, termasuk potongan pajak.</p>
-              <span class="card-arrow">Buka SOP →</span>
             </a>
             <a class="card" href="#invoice-keluar" data-keywords="invoice keluar tagihan sekolah brand mitra mou receipt privy">
-              <div class="card-icon tint-yellow">📤</div>
+              <div class="card-icon tint-yellow" aria-hidden="true">📤</div>
               <h3>Invoice Keluar</h3>
               <p>Membuat dan mengirim tagihan ke sekolah, brand, dan mitra.</p>
-              <span class="card-arrow">Buka SOP →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="dir-group">
+          <h2 class="group-title">Tools</h2>
+          <div class="cards-grid">
+            <a class="card" href="cuti/" data-keywords="cuti pengajuan ajukan saldo form leave">
+              <div class="card-icon tint-green" aria-hidden="true">📝</div>
+              <h3>Pengajuan Cuti</h3>
+              <p>Cek saldo cuti dan ajukan cuti, langsung disetujui Lead lewat email.</p>
+            </a>
+            <a class="card" href="okr-2027/" data-keywords="okr kpi planning 2027 target tracker">
+              <div class="card-icon tint-purple" aria-hidden="true">🎯</div>
+              <h3>OKR Planning 2027</h3>
+              <p>OKR company, OKR &amp; KPI divisi, dan tracker persiapan 2027.</p>
+            </a>
+            <a class="card" href="laporan-progres/" data-keywords="laporan progres siswa murid orang tua pdf looker">
+              <div class="card-icon tint-blue" aria-hidden="true">📈</div>
+              <h3>Laporan Progres Siswa</h3>
+              <p>Laporan progres belajar untuk orang tua, dari ekspor Looker ke PDF.</p>
+            </a>
+            <a class="card" href="laporan-sekolah/" data-keywords="laporan sekolah klien triwulan tahunan murid capaian pptx">
+              <div class="card-icon tint-orange" aria-hidden="true">🏫</div>
+              <h3>Laporan Sekolah</h3>
+              <p>Laporan penggunaan Smartick untuk klien sekolah, plus tabel capaian murid.</p>
             </a>
           </div>
         </div>
@@ -223,25 +244,25 @@
         <h3>Untuk semua karyawan</h3>
         <div class="links-grid">
           <a class="link-item" href="cuti/">
-            <span class="link-icon">📝</span><span class="link-text"><strong>Form Pengajuan Cuti</strong><small>SOP Cuti</small></span>
+            <span class="link-icon" aria-hidden="true">📝</span><span class="link-text"><strong>Form Pengajuan Cuti</strong><small>SOP Cuti</small></span>
           </a>
-          <a class="link-item" href="https://docs.google.com/spreadsheets/d/1LbjGs7dCP97Oa0ymLx71f4y0rL-DX7zssE8TOGp7-Yk/edit?usp=sharing" target="_blank" rel="noopener">
-            <span class="link-icon">📊</span><span class="link-text"><strong>Tracker Saldo Cuti</strong><small>SOP Cuti</small></span>
+          <a class="link-item" href="cuti/">
+            <span class="link-icon" aria-hidden="true">📊</span><span class="link-text"><strong>Saldo &amp; Riwayat Cuti</strong><small>SOP Cuti</small></span>
           </a>
-          <a class="link-item" href="https://docs.google.com/spreadsheets/d/1narVdfTAlVaUZRjhv4wz2XJ4hYWJhSMEYWfF0q84Ku0/edit?usp=sharing" target="_blank" rel="noopener">
-            <span class="link-icon">⏱️</span><span class="link-text"><strong>Form Lembur</strong><small>SOP Payroll &amp; Lembur</small></span>
+          <a class="link-item" href="#link" data-link="form-lembur">
+            <span class="link-icon" aria-hidden="true">⏱️</span><span class="link-text"><strong>Form Lembur</strong><small>SOP Payroll &amp; Lembur</small></span>
           </a>
-          <a class="link-item" href="https://cash.monitpay.com/login" target="_blank" rel="noopener">
-            <span class="link-icon">💳</span><span class="link-text"><strong>Monit</strong><small>Reimbursement, refund, procurement</small></span>
+          <a class="link-item" href="#link" data-link="monit">
+            <span class="link-icon" aria-hidden="true">💳</span><span class="link-text"><strong>Monit</strong><small>Reimbursement, refund, procurement</small></span>
           </a>
-          <a class="link-item" href="https://docs.google.com/document/d/1OiA-2zsmbObkZ6v37htcpxgytlFDMe3tDg6FO3iry1c/edit?usp=sharing" target="_blank" rel="noopener">
-            <span class="link-icon">📝</span><span class="link-text"><strong>Lembar Pengajuan Reimbursement Kacamata</strong><small>SOP Reimbursement Kacamata</small></span>
+          <a class="link-item" href="#link" data-link="kacamata-lembar">
+            <span class="link-icon" aria-hidden="true">📝</span><span class="link-text"><strong>Lembar Pengajuan Reimbursement Kacamata</strong><small>SOP Reimbursement Kacamata</small></span>
           </a>
-          <a class="link-item" href="https://forms.gle/h5vcYmLcdfuudBr4A" target="_blank" rel="noopener">
-            <span class="link-icon">👓</span><span class="link-text"><strong>Form Submit Reimbursement Kacamata</strong><small>SOP Reimbursement Kacamata</small></span>
+          <a class="link-item" href="#link" data-link="kacamata-form">
+            <span class="link-icon" aria-hidden="true">👓</span><span class="link-text"><strong>Form Submit Reimbursement Kacamata</strong><small>SOP Reimbursement Kacamata</small></span>
           </a>
-          <a class="link-item" href="https://app.clickup.com/90181448152/v/li/901810786646" target="_blank" rel="noopener">
-            <span class="link-icon">✅</span><span class="link-text"><strong>ClickUp: Request Dokumen</strong><small>SOP Surat &amp; Dokumen</small></span>
+          <a class="link-item" href="#link" data-link="clickup-dokumen">
+            <span class="link-icon" aria-hidden="true">✅</span><span class="link-text"><strong>ClickUp: Request Dokumen</strong><small>SOP Surat &amp; Dokumen</small></span>
           </a>
         </div>
       </div>
@@ -249,14 +270,14 @@
       <div class="links-section">
         <h3>Operasional</h3>
         <div class="links-grid">
-          <a class="link-item" href="https://docs.google.com/spreadsheets/d/1wepLNmngTNPC8XERKWS1U4Bk4cbvlonDE6PBjrFDc50/edit?usp=sharing" target="_blank" rel="noopener">
-            <span class="link-icon">📋</span><span class="link-text"><strong>Form Refund</strong><small>SOP Refund Pelanggan</small></span>
+          <a class="link-item" href="#link" data-link="form-refund">
+            <span class="link-icon" aria-hidden="true">📋</span><span class="link-text"><strong>Form Refund</strong><small>SOP Refund Pelanggan</small></span>
           </a>
-          <a class="link-item" href="https://docs.google.com/spreadsheets/d/1ahB-zjiLALdOb0UlmjAZHxh4e8p2dwCxOJRdMGMhwV4/edit?usp=sharing" target="_blank" rel="noopener">
-            <span class="link-icon">📊</span><span class="link-text"><strong>Spreadsheet Procurement</strong><small>SOP Procurement</small></span>
+          <a class="link-item" href="#link" data-link="procurement-sheet">
+            <span class="link-icon" aria-hidden="true">📊</span><span class="link-text"><strong>Spreadsheet Procurement</strong><small>SOP Procurement</small></span>
           </a>
-          <a class="link-item" href="https://privy.id/id" target="_blank" rel="noopener">
-            <span class="link-icon">✍️</span><span class="link-text"><strong>Privy (tanda tangan digital)</strong><small>Surat &amp; dokumen, invoice keluar</small></span>
+          <a class="link-item" href="#link" data-link="privy">
+            <span class="link-icon" aria-hidden="true">✍️</span><span class="link-text"><strong>Privy (tanda tangan digital)</strong><small>Surat &amp; dokumen, invoice keluar</small></span>
           </a>
         </div>
       </div>
@@ -280,7 +301,6 @@
         </dl>
         <div class="sop-actions">
           <a class="btn-action" href="cuti/">Cek saldo &amp; ajukan cuti →</a>
-          <a class="btn-action btn-action--secondary" href="https://docs.google.com/spreadsheets/d/1LbjGs7dCP97Oa0ymLx71f4y0rL-DX7zssE8TOGp7-Yk/edit?usp=sharing" target="_blank" rel="noopener">Leave Tracker ↗</a>
         </div>
       </div>
 
@@ -458,7 +478,7 @@
           <div><dt>Gajian</dt><dd>Tanggal 24–25</dd></div>
         </dl>
         <div class="sop-actions">
-          <a class="btn-action" href="https://docs.google.com/spreadsheets/d/1narVdfTAlVaUZRjhv4wz2XJ4hYWJhSMEYWfF0q84Ku0/edit?usp=sharing" target="_blank" rel="noopener">Buka Form Lembur ↗</a>
+          <a class="btn-action" href="#link" data-link="form-lembur">Buka Form Lembur ↗</a>
         </div>
       </div>
 
@@ -473,7 +493,7 @@
             <div class="mini-icon">⏱️</div>
             <h4>Form Lembur</h4>
             <p>Diisi oleh Project Owner.</p>
-            <a class="mini-link" href="https://docs.google.com/spreadsheets/d/1narVdfTAlVaUZRjhv4wz2XJ4hYWJhSMEYWfF0q84Ku0/edit?usp=sharing" target="_blank" rel="noopener">Buka Form Lembur ↗</a>
+            <a class="mini-link" href="#link" data-link="form-lembur">Buka Form Lembur ↗</a>
           </div>
           <div class="mini-card">
             <div class="mini-icon">🎯</div>
@@ -531,7 +551,7 @@
           <div><dt>Waktu proses</dt><dd>Maks. 6 hari kerja</dd></div>
         </dl>
         <div class="sop-actions">
-          <a class="btn-action" href="https://cash.monitpay.com/login" target="_blank" rel="noopener">Ajukan di Monit ↗</a>
+          <a class="btn-action" href="#link" data-link="monit">Ajukan di Monit ↗</a>
         </div>
       </div>
 
@@ -602,8 +622,8 @@
           <div><dt>Waktu proses</dt><dd>± 9 hari kerja</dd></div>
         </dl>
         <div class="sop-actions">
-          <a class="btn-action btn-action--secondary" href="https://docs.google.com/document/d/1OiA-2zsmbObkZ6v37htcpxgytlFDMe3tDg6FO3iry1c/edit?usp=sharing" target="_blank" rel="noopener">Lembar pengajuan ↗</a>
-          <a class="btn-action" href="https://forms.gle/h5vcYmLcdfuudBr4A" target="_blank" rel="noopener">Submit dokumen ↗</a>
+          <a class="btn-action btn-action--secondary" href="#link" data-link="kacamata-lembar">Lembar pengajuan ↗</a>
+          <a class="btn-action" href="#link" data-link="kacamata-form">Submit dokumen ↗</a>
         </div>
       </div>
 
@@ -735,7 +755,7 @@
           <div><dt>Dibuat oleh</dt><dd>Septi (People &amp; Ops)</dd></div>
         </dl>
         <div class="sop-actions">
-          <a class="btn-action" href="https://app.clickup.com/90181448152/v/li/901810786646" target="_blank" rel="noopener">Request di ClickUp ↗</a>
+          <a class="btn-action" href="#link" data-link="clickup-dokumen">Request di ClickUp ↗</a>
         </div>
       </div>
 
@@ -838,7 +858,7 @@
           <div><dt>Jam proses</dt><dd>09.00–17.00</dd></div>
         </dl>
         <div class="sop-actions">
-          <a class="btn-action" href="https://docs.google.com/spreadsheets/d/1wepLNmngTNPC8XERKWS1U4Bk4cbvlonDE6PBjrFDc50/edit?usp=sharing" target="_blank" rel="noopener">Buka Form Refund ↗</a>
+          <a class="btn-action" href="#link" data-link="form-refund">Buka Form Refund ↗</a>
         </div>
       </div>
 
@@ -930,7 +950,7 @@
           <div><dt>Pembelian oleh</dt><dd>Tim GA (kartu People &amp; Ops)</dd></div>
         </dl>
         <div class="sop-actions">
-          <a class="btn-action" href="https://docs.google.com/spreadsheets/d/1ahB-zjiLALdOb0UlmjAZHxh4e8p2dwCxOJRdMGMhwV4/edit?usp=sharing" target="_blank" rel="noopener">Spreadsheet Procurement ↗</a>
+          <a class="btn-action" href="#link" data-link="procurement-sheet">Spreadsheet Procurement ↗</a>
         </div>
       </div>
 
@@ -1142,7 +1162,7 @@
           <div><dt>Follow-up bayar</dt><dd>H-7 · jatuh tempo · H+7</dd></div>
         </dl>
         <div class="sop-actions">
-          <a class="btn-action" href="https://privy.id/id" target="_blank" rel="noopener">Buka Privy ↗</a>
+          <a class="btn-action" href="#link" data-link="privy">Buka Privy ↗</a>
         </div>
       </div>
 
@@ -1238,98 +1258,5 @@
   </main>
 </div><!-- end .main -->
 
-<script>
-  // ─── Routing berbasis hash: tiap halaman punya URL sendiri (mis. #cuti) ───
-  var DEFAULT_PAGE = 'beranda';
-
-  function currentSlug() {
-    var s = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
-    return document.getElementById('page-' + s) ? s : DEFAULT_PAGE;
-  }
-
-  function render() {
-    var slug = currentSlug();
-    var page = document.getElementById('page-' + slug);
-    document.querySelectorAll('.page').forEach(function (p) { p.classList.toggle('active', p === page); });
-    document.querySelectorAll('.nav-item[data-page]').forEach(function (n) {
-      var on = n.getAttribute('data-page') === slug;
-      n.classList.toggle('active', on);
-      if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
-    });
-    var title = page.getAttribute('data-title') || 'Beranda';
-    document.getElementById('breadcrumb-current').textContent = title;
-    document.title = (slug === DEFAULT_PAGE ? '' : title + ' · ') + 'Life at Smartick Indonesia';
-    window.scrollTo(0, 0);
-    closeSidebar();
-  }
-  window.addEventListener('hashchange', render);
-
-  // ─── Sidebar (drawer di layar kecil) ───
-  function openSidebar() {
-    document.getElementById('sidebar').classList.add('open');
-    document.getElementById('sidebar-backdrop').hidden = false;
-    document.getElementById('menu-toggle').setAttribute('aria-expanded', 'true');
-    document.body.classList.add('no-scroll');
-  }
-  function closeSidebar() {
-    document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('sidebar-backdrop').hidden = true;
-    document.getElementById('menu-toggle').setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('no-scroll');
-  }
-  function toggleSidebar() {
-    if (document.getElementById('sidebar').classList.contains('open')) closeSidebar(); else openSidebar();
-  }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSidebar(); });
-  document.querySelectorAll('.sidebar a').forEach(function (a) { a.addEventListener('click', closeSidebar); });
-
-  // ─── Pencarian SOP di beranda ───
-  document.getElementById('sop-search').addEventListener('input', function (e) {
-    var q = e.target.value.trim().toLowerCase();
-    var any = false;
-    document.querySelectorAll('#sop-directory .dir-group').forEach(function (g) {
-      var shown = 0;
-      g.querySelectorAll('.card').forEach(function (c) {
-        var hay = (c.textContent + ' ' + (c.getAttribute('data-keywords') || '')).toLowerCase();
-        var ok = !q || hay.indexOf(q) !== -1;
-        c.hidden = !ok;
-        if (ok) shown++;
-      });
-      g.hidden = shown === 0;
-      if (shown) any = true;
-    });
-    document.getElementById('search-empty').hidden = any;
-  });
-
-  // ─── Tabel jadi kartu di layar kecil: label kolom ditempel ke tiap sel ───
-  document.querySelectorAll('.info-table').forEach(function (t) {
-    var heads = Array.prototype.map.call(t.querySelectorAll('thead th'), function (th) { return th.textContent; });
-    t.querySelectorAll('tbody tr').forEach(function (tr) {
-      Array.prototype.forEach.call(tr.children, function (td, i) { if (heads[i]) td.setAttribute('data-label', heads[i]); });
-    });
-  });
-
-  // ─── Login Google (khusus @smartick.id) ───
-  try { sessionStorage.removeItem('lifeatsmartick_auth'); } catch (e) {} // sisa login password lama
-
-  function setSignedIn(on) {
-    document.getElementById('login-overlay').style.display = on ? 'none' : 'flex';
-    document.getElementById('sidebar').style.display = on ? '' : 'none';
-    document.getElementById('main-content').style.display = on ? '' : 'none';
-    if (on) render();
-  }
-
-  SmartickAuth.init({
-    buttonEl: 'gsi-btn',
-    errorEl: 'login-error',
-    onSignIn: function (u) {
-      setSignedIn(true);
-      var el = document.getElementById('auth-user');
-      el.textContent = u.name;
-      el.title = u.email;
-    },
-    onSignOut: function () { setSignedIn(false); }
-  });
-</script>
 </body>
 </html>

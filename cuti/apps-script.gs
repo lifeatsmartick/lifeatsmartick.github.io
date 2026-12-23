@@ -108,9 +108,14 @@ function loadData_(year, user) {
                lead: p.lead, notifyOnly: isNotifyOnly_(p), balances: bal };
     }),
     me: mine ? mine.name : '',
-    history: track.map(function (r) {
-      return { requested: r.requested, start: r.start, name: r.name, status: r.status, days: r.days, type: r.type };
-    })
+    history: (function () {
+      // alasan dari tab Pengajuan Web; karyawan biasa hanya menerima riwayatnya sendiri (track sudah difilter di atas)
+      var why = reasons_();
+      return track.map(function (r) {
+        return { requested: r.requested, start: r.start, name: r.name, status: r.status, days: r.days, type: r.type,
+                 reason: r.reason || why[reasonKey_(r.name, r.start, r.type)] || '' };
+      });
+    })()
   };
 }
 
@@ -515,8 +520,22 @@ function headerMap_(sh) {
   return {
     raw: m,
     requested: m['date requested'], leave: m['date leave'], name: m['name'],
-    status: m['status'], duration: m['duration'], types: m['types']
+    status: m['status'], duration: m['duration'], types: m['types'],
+    reason: ['reason', 'alasan', 'keterangan'].map(function (k) { return m[k]; }).filter(function (x) { return x !== undefined; })[0]
   };
+}
+
+/* Alasan cuti yang diajukan lewat web, dari tab Pengajuan Web: kunci nama|tanggal mulai|jenis. */
+function reasonKey_(name, start, type) { return normName_(name) + '|' + String(start || '') + '|' + String(type || '').toLowerCase(); }
+function reasons_() {
+  var out = {}, sh = ss_().getSheetByName(LOG_SHEET);
+  if (!sh || sh.getLastRow() < 2) return out;
+  var c = logCols_(sh);
+  sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(sh.getLastColumn(), c.reason + 1)).getValues().forEach(function (r) {
+    var why = String(r[c.reason] || '').trim();
+    if (why) out[reasonKey_(r[c.name], iso_(r[c.start]), r[c.type])] = why; // baris terbaru menang
+  });
+  return out;
 }
 
 function put_(row, col, key, val) {
@@ -578,7 +597,8 @@ function readTracker_(sh) {
       name: name,
       status: String(r[col.status] || '').trim(),
       days: num_(r[col.duration]),
-      type: String(r[col.types] || '').trim()
+      type: String(r[col.types] || '').trim(),
+      reason: col.reason === undefined ? '' : String(r[col.reason] || '').trim()
     });
   });
   return out;

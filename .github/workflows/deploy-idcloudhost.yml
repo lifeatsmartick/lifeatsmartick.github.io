@@ -1,0 +1,69 @@
+# Deploy ke IDCloudHost setiap ada perubahan di main.
+# Belum aktif sampai variable repo DEPLOY_METHOD diisi "ssh" atau "ftp" (Settings → Secrets and variables → Actions).
+# Panduan lengkap: deploy/README.md
+name: Deploy ke IDCloudHost
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-idcloudhost
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_METHOD == 'ssh' || vars.DEPLOY_METHOD == 'ftp'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: bash deploy/build.sh dist
+
+      # ── Cloud VPS, atau cPanel dengan akses SSH ──
+      - name: Upload lewat SSH (rsync)
+        if: vars.DEPLOY_METHOD == 'ssh'
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          USER_NAME: ${{ secrets.DEPLOY_USER }}
+          SITE_PATH: ${{ vars.DEPLOY_SITE_PATH }}
+          PUBLIC_PATH: ${{ vars.DEPLOY_PUBLIC_PATH }}
+        run: |
+          set -euo pipefail
+          test -n "$SITE_PATH" || { echo "Isi variable DEPLOY_SITE_PATH"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          SSH="ssh -i ~/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes"
+          rsync -az --delete -e "$SSH" dist/site/ "$USER_NAME@$HOST:$SITE_PATH/"
+          # cPanel: gerbang login ke public_html (VPS memakai nginx + oauth2-proxy, jadi kosongkan DEPLOY_PUBLIC_PATH)
+          if [ -n "$PUBLIC_PATH" ]; then
+            rsync -az -e "$SSH" dist/public/ "$USER_NAME@$HOST:$PUBLIC_PATH/"
+          fi
+
+      # ── cPanel tanpa SSH ──
+      - name: Upload lewat FTPS (lftp)
+        if: vars.DEPLOY_METHOD == 'ftp'
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER_NAME: ${{ secrets.DEPLOY_USER }}
+          FTP_PASSWORD: ${{ secrets.DEPLOY_FTP_PASSWORD }}
+          SITE_PATH: ${{ vars.DEPLOY_SITE_PATH }}
+          PUBLIC_PATH: ${{ vars.DEPLOY_PUBLIC_PATH }}
+        run: |
+          set -euo pipefail
+          test -n "$SITE_PATH" && test -n "$PUBLIC_PATH" || { echo "Isi DEPLOY_SITE_PATH dan DEPLOY_PUBLIC_PATH"; exit 1; }
+          sudo apt-get install -y -qq lftp
+          lftp -u "$USER_NAME,$FTP_PASSWORD" "ftp://$HOST" -e "
+            set ftp:ssl-force true; set ssl:verify-certificate true;
+            mirror -R --delete --verbose dist/site '$SITE_PATH';
+            mirror -R --verbose dist/public '$PUBLIC_PATH';
+            bye"
