@@ -23,14 +23,27 @@
 
 <!-- ─── LOGIN ───────────────────────────────── -->
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-  <div class="gate-card">
-    <img class="gate-logo" src="Smartick-Blue.png" alt="Smartick Indonesia" />
-    <div class="gate-brand">Life at Smartick Indonesia</div>
-    <h2 id="gate-title">Masuk</h2>
-    <p>Gunakan akun Google @smartick.id kamu.</p>
-    <div id="gsi-btn" class="gate-btn"></div>
-    <p id="login-error" class="gate-err" role="alert" hidden></p>
-  </div>
+  <aside class="gate-brand-panel">
+    <div class="gate-eyebrow">Portal internal</div>
+    <div class="gate-display" aria-hidden="true">Life at <span>Smartick Indonesia</span></div>
+    <p class="gate-lede">Aturan, alur kerja, dan form tim Smartick Indonesia, semuanya di satu tempat.</p>
+    <ul class="gate-points">
+      <li><span aria-hidden="true">📘</span> SOP People &amp; Ops dan Finance</li>
+      <li><span aria-hidden="true">🔗</span> Form dan link kerja sehari-hari</li>
+      <li><span aria-hidden="true">🧰</span> Tools tim: cuti, OKR, laporan</li>
+    </ul>
+  </aside>
+  <main class="gate-panel">
+    <div class="gate-box">
+      <img class="gate-logo" src="Smartick-Blue.png" alt="Smartick Indonesia" />
+      <h1 id="gate-title">Masuk</h1>
+      <p class="gate-sub">Gunakan akun Google kantor kamu (<b>@smartick.id</b>).</p>
+      <div id="gsi-btn" class="gate-btn"></div>
+      <p id="login-error" class="gate-err" role="alert" hidden></p>
+      <div class="gate-note"><span aria-hidden="true">🔒</span> Khusus tim Smartick Indonesia. Isi portal ini bersifat internal, jangan dibagikan ke luar.</div>
+    </div>
+    <footer class="gate-foot">PT Tumbuh Cerdas Bestari</footer>
+  </main>
 </div>
 
 
