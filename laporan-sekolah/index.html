@@ -101,6 +101,22 @@ table.data tr:hover td{background:#FFF7ED}
 .stats-pre{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;max-height:70vh}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:50}
 .toast.show{opacity:1}
+/* pop-up: belum ada akses ke data murid */
+dialog.na{border:0;padding:0;border-radius:16px;max-width:460px;width:calc(100% - 32px);box-shadow:0 24px 60px rgba(15,23,42,.28);color:var(--ink)}
+dialog.na::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(2px)}
+dialog.na[open]{animation:na-in .18s ease-out}
+@keyframes na-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.na-head{background:var(--blue);color:#fff;padding:22px 24px 18px;display:flex;gap:14px;align-items:center}
+.na-icon{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:22px}
+.na-head h2{color:#fff;font-size:17px;line-height:1.3}
+.na-body{padding:18px 24px 6px}
+.na-body p{margin:0 0 12px;color:var(--ink)}
+.na-who{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-weight:600;font-size:13px;word-break:break-all}
+.na-alt{background:var(--orange-soft);border-radius:10px;padding:12px 14px;margin:4px 0 12px;font-size:13px}
+.na-alt b{color:var(--warn)}
+.na-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:8px 24px 22px}
+@media (max-width:480px){.na-foot .btn{flex:1;justify-content:center}}
+@media (prefers-reduced-motion:reduce){dialog.na[open]{animation:none}}
 .busy{position:fixed;inset:0;background:rgba(244,246,250,.75);display:none;place-items:center;z-index:60;font:700 15px Raleway;color:var(--blue)}
 .busy.show{display:grid}
 .bestcase-row{display:grid;grid-template-columns:160px 1fr;gap:8px;align-items:center;margin:4px 0}
@@ -375,6 +391,22 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
 </main>
 <div id="chartStage"></div>
 <div class="toast" id="toast"></div>
+<dialog class="na" id="noAccess" aria-labelledby="naTitle" aria-describedby="naDesc">
+  <div class="na-head">
+    <div class="na-icon" aria-hidden="true">🔒</div>
+    <h2 id="naTitle">Kamu belum punya akses ke data murid</h2>
+  </div>
+  <div class="na-body">
+    <p id="naDesc">Menarik data langsung dari database Smartick hanya untuk akun yang sudah diizinkan, karena datanya berisi nama, tanggal lahir, dan sekolah murid.</p>
+    <p>Kamu masuk sebagai <span class="na-who" id="naWho"></span></p>
+    <div class="na-alt"><b>Masih bisa dipakai:</b> upload hasil query (CSV/XLSX) atau workbook <code>SKS_*.xlsx</code> di langkah 2, lalu buat laporan seperti biasa.</div>
+    <p style="color:var(--muted);font-size:13px">Butuh akses? Minta admin Laporan Sekolah menambahkan emailmu ke daftar akun yang diizinkan.</p>
+  </div>
+  <div class="na-foot">
+    <button type="button" class="btn" id="naCopy">Salin permintaan akses</button>
+    <button type="button" class="btn primary" id="naOk" autofocus>Mengerti</button>
+  </div>
+</dialog>
 <div class="busy" id="busy">Working…</div>
 <script>
 /* ==========================================================================
@@ -2803,8 +2835,11 @@ async function runDbQueries(fromStep1, force) {
     if (fromStep1) { go(2); const p2 = $('#dbProg2'); p2.innerHTML = P.host.innerHTML; P.host.innerHTML = ''; P.host = p2; }
   } catch (e) {
     const i = P.steps.findIndex((s) => s.s === 'active'); if (i >= 0) P.steps[i].s = 'err';
-    P.title = e.message === 'Dibatalkan.' ? 'Dibatalkan' : 'Gagal menarik data'; P.finished = true; P.note = esc(e.message);
-    st.innerHTML = st1.innerHTML = `<b style="color:#B91C1C">${esc(e.message)}</b>`;
+    const denied = /belum diberi akses/i.test(e.message);
+    P.title = e.message === 'Dibatalkan.' ? 'Dibatalkan' : denied ? 'Belum ada akses ke data murid' : 'Gagal menarik data'; P.finished = true;
+    P.note = denied ? 'Akunmu belum diizinkan menarik data dari database. Upload file di langkah 2 tetap bisa.' : esc(e.message);
+    st.innerHTML = st1.innerHTML = denied ? '<b style="color:#B91C1C">Akunmu belum diberi akses ke data murid.</b> Upload file tetap bisa.' : `<b style="color:#B91C1C">${esc(e.message)}</b>`;
+    if (denied) showNoAccess(false);
   } finally {
     clearInterval(timer); progRender(); DBRUN = null;
     btns.forEach((b) => { b.disabled = false; }); $('#dbRun1').textContent = old1;
@@ -2825,10 +2860,33 @@ async function initGas() {
   try {
     SETUP = await gas('getSetup');
     if (!SETUP.db) { $('#dbStatus1').innerHTML = $('#dbStatus').innerHTML = 'Database belum dikonfigurasi di Apps Script (DB_URL, DB_USER, DB_PASS). Upload file tetap bisa.'; $('#dbRun').disabled = $('#dbRun1').disabled = true; }
-    else if (SETUP.allowed === false) { $('#dbStatus1').textContent = $('#dbStatus').textContent = 'Akunmu belum diberi akses ke data murid. Minta admin menambahkan emailmu ke ALLOWED_EMAILS di Apps Script. Upload file tetap bisa.'; $('#dbRun').disabled = $('#dbRun1').disabled = true; }
+    else if (SETUP.allowed === false) { $('#dbStatus1').textContent = $('#dbStatus').textContent = 'Akunmu belum diberi akses ke data murid. Upload file tetap bisa.'; $('#dbRun').disabled = $('#dbRun1').disabled = true; showNoAccess(true); }
     else if (!(SETUP.catalog || SETUP.unitJoin)) $('#dbStatus1').textContent = 'Catatan: section/level unit belum dikonfigurasi (UNIT_CATALOG_SHEET_ID).';
     if (SETUP.db) await restoreQueryCache();
   } catch (e) { gasInit = false; $('#dbStatus1').textContent = 'Apps Script belum bisa dihubungi: ' + e.message; }
+}
+/* Pop-up "belum ada akses". Saat halaman dibuka, cukup sekali per sesi tab; saat menarik data, selalu. */
+function showNoAccess(onLoad) {
+  const d = $('#noAccess');
+  if (!d || d.open) return;
+  if (onLoad) { try { if (sessionStorage.getItem('smk_na_seen')) return; sessionStorage.setItem('smk_na_seen', '1'); } catch (e) {} }
+  const u = (window.SmartickAuth && SmartickAuth.user()) || {};
+  const email = (SETUP && SETUP.user) || u.email || '';
+  $('#naWho').textContent = email || 'akun ini';
+  $('#naCopy').onclick = () => {
+    const msg = `Halo, saya ${u.name || ''} (${email}). Mohon tambahkan email saya ke daftar akun yang boleh menarik data murid di Laporan Sekolah. Terima kasih.`;
+    (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(() => toast('Pesan permintaan akses disalin'), () => prompt('Salin pesan ini:', msg));
+  };
+  $('#naOk').onclick = () => d.close();
+  if (typeof d.showModal !== 'function') { alert($('#naTitle').textContent); return; }
+  d.showModal();
+  // Di HP halaman ini lebih lebar dari layar: taruh pop-up di tengah bagian layar yang sedang terlihat.
+  const vv = window.visualViewport;
+  if (vv && vv.width < window.innerWidth - 1) {
+    const w = Math.min(460, vv.width - 24);
+    Object.assign(d.style, { position: 'fixed', margin: '0', width: w + 'px', maxWidth: 'none',
+      left: (vv.offsetLeft + (vv.width - w) / 2) + 'px', top: (vv.offsetTop + Math.max(12, (vv.height - d.offsetHeight) / 2)) + 'px' });
+  }
 }
 window.addEventListener('smartick-auth', () => initGas());
 initGas();
