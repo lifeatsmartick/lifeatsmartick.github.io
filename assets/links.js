@@ -1,7 +1,6 @@
 /* Semua link eksternal yang dipakai di halaman utama. Ganti link di sini saja:
  * elemen <a data-link="nama"> otomatis memakai URL ini (buka di tab baru). */
 window.SMK_LINKS = {
-  'leave-tracker': 'https://docs.google.com/spreadsheets/d/1LbjGs7dCP97Oa0ymLx71f4y0rL-DX7zssE8TOGp7-Yk/edit?usp=sharing',
   'form-lembur': 'https://docs.google.com/spreadsheets/d/1narVdfTAlVaUZRjhv4wz2XJ4hYWJhSMEYWfF0q84Ku0/edit?usp=sharing',
   'monit': 'https://cash.monitpay.com/login',
   'kacamata-lembar': 'https://docs.google.com/document/d/1OiA-2zsmbObkZ6v37htcpxgytlFDMe3tDg6FO3iry1c/edit?usp=sharing',
