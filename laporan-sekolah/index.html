@@ -2825,6 +2825,7 @@ async function initGas() {
   try {
     SETUP = await gas('getSetup');
     if (!SETUP.db) { $('#dbStatus1').innerHTML = $('#dbStatus').innerHTML = 'Database belum dikonfigurasi di Apps Script (DB_URL, DB_USER, DB_PASS). Upload file tetap bisa.'; $('#dbRun').disabled = $('#dbRun1').disabled = true; }
+    else if (SETUP.allowed === false) { $('#dbStatus1').textContent = $('#dbStatus').textContent = 'Akunmu belum diberi akses ke data murid. Minta admin menambahkan emailmu ke ALLOWED_EMAILS di Apps Script. Upload file tetap bisa.'; $('#dbRun').disabled = $('#dbRun1').disabled = true; }
     else if (!(SETUP.catalog || SETUP.unitJoin)) $('#dbStatus1').textContent = 'Catatan: section/level unit belum dikonfigurasi (UNIT_CATALOG_SHEET_ID).';
     if (SETUP.db) await restoreQueryCache();
   } catch (e) { gasInit = false; $('#dbStatus1').textContent = 'Apps Script belum bisa dihubungi: ' + e.message; }

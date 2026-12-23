@@ -36,7 +36,8 @@ Halaman hanya memakai Apps Script untuk menarik data (`getSetup`, `getCatalog`, 
    | `DB_URL` | `jdbc:google:mysql://PROJECT:REGION:INSTANCE/smartick` (Cloud SQL) |
    | `DB_USER`, `DB_PASS` | user MySQL read-only |
    | `UNIT_CATALOG_SHEET_ID` | ID sheet Kurikulum Smartick |
-   | `OUTPUT_FOLDER_ID` | opsional: folder shared drive untuk hasil deck/sheet |
+   | `ALLOWED_EMAILS` | **wajib**: email yang boleh menarik data murid, dipisah koma. Tanpa ini tidak ada yang bisa menjalankan query |
+   | `ALLOWED_GROUPS` | opsional: alamat Google Group yang anggotanya boleh menarik data murid, dipisah koma |
 
 3. Pilih **Deploy → Manage deployments → Edit**, lalu atur:
    - Execute as: **Me**
@@ -46,7 +47,12 @@ Halaman hanya memakai Apps Script untuk menarik data (`getSetup`, `getCatalog`, 
    URL `/exec` tetap sama.
 4. URL itu ada di `window.SMK_REPORT_API` di `index.html`.
 
-Keamanan: setiap request diverifikasi tokennya (khusus @smartick.id), hanya aksi yang terdaftar yang bisa dipanggil, dan aksi edit hanya boleh menyentuh deck/sheet yang dibuat generator ini untuk user yang sama.
+Keamanan:
+- Setiap request diverifikasi tokennya (khusus @smartick.id).
+- Hanya 4 aksi yang bisa dipanggil: `getSetup`, `getCatalog`, `queryStudents`, `queryBatch`. Aksi lama untuk Google Slides/Sheet sudah ditutup.
+- Query data murid hanya untuk akun di `ALLOWED_EMAILS` / `ALLOWED_GROUPS`, bukan semua akun @smartick.id.
+- Setiap query dicatat (siapa dan filter apa) di **Executions** Apps Script. Error database tidak dikirim ke browser, hanya ke log.
+- User MySQL harus read-only dan sebaiknya hanya diberi `SELECT` pada tabel yang dipakai: `alumno`, `curriculo`, `tutor`, `alumno_clase`, `clase`, `asociacion_etiqueta`, `etiqueta`, `sesion`, `curriculo_unidad`, `alumno_contrato_colegio`, `contrato_colegio`, plus tabel di `UNIT_JOIN` kalau dipakai.
 
 Kalau kode Apps Script diubah, pilih **Deploy → Manage deployments → Edit → New version** agar URL tetap sama.
 
