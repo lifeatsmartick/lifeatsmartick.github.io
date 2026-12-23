@@ -8,11 +8,13 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="../../assets/theme.js"></script>
 <script>document.documentElement.classList.add('auth-pending')</script>
 <script src="../../assets/auth.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400..900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/smartick.css">
 <style>
 /* deck.css (dari artifact Slides) */
 :root{
@@ -70,47 +72,53 @@ tr.head{background:#dcebf8}
 .arrow{font-family:'Raleway',Arial,sans-serif;font-size:56px;font-weight:900;color:var(--st-app-orange);align-self:center}
 
 /* viewer */
-html,body{margin:0;height:100%;background:#0e1726;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--smk-surface-3);overflow:hidden}
+[data-theme="dark"] body{background:var(--smk-bg)}
 #stage{position:fixed;inset:0 0 56px 0;display:flex;align-items:center;justify-content:center}
-#frame{width:1920px;height:1080px;position:relative;transform-origin:center center;flex:none;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#frame{width:1920px;height:1080px;position:relative;transform-origin:center center;flex:none;box-shadow:var(--smk-shadow-lg)}
 #frame>section{position:absolute;inset:0;box-sizing:border-box;display:none;overflow:hidden}
 #frame>section.on{display:flex}
 #frame>section aside{display:none}
 table{border-collapse:collapse}
 td,th{padding:18px 22px;text-align:left;vertical-align:top;border-bottom:2px solid var(--line)}
 th{font-family:'Raleway',Arial,sans-serif;font-weight:800}
-#bar{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;background:#152238;color:#e1e8f0;font:600 14px 'Open Sans',sans-serif;box-sizing:border-box}
-#bar button,#bar a{font:inherit;color:#e1e8f0;background:#24344d;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;text-decoration:none;white-space:nowrap}
-#bar button:hover,#bar a:hover{background:#1482fd}
-#bar button:focus-visible,#bar a:focus-visible{outline:2px solid #ffa813;outline-offset:2px}
+#bar{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--smk-surface);border-top:1px solid var(--smk-border);color:var(--smk-text);font:600 13px var(--smk-font);box-sizing:border-box}
+#bar button:not(.smk-icon-btn),#bar a{font:inherit;font-weight:700;color:var(--smk-heading);background:transparent;border:1px solid var(--smk-border-strong);border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+#bar button:not(.smk-icon-btn):hover,#bar a:hover{background:var(--smk-surface-2);border-color:var(--smk-muted)}
+#bar button:focus-visible,#bar a:focus-visible{outline:none;box-shadow:var(--smk-focus)}
 #count{min-width:64px;text-align:center}
-#ttl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a3b1c2}
-#who{color:#a3b1c2;white-space:nowrap}
+#ttl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--smk-heading);font-weight:700}
+#who{color:var(--smk-muted);white-space:nowrap}
 :fullscreen #bar{display:none}
 :fullscreen #stage{inset:0}
 @media (max-width:640px){#ttl,#who{display:none}}
-/* login gate */
-html.auth-pending body>:not(#authGate){display:none!important}
-#authGate{display:none}
-html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
-html.auth-pending,html.auth-pending body{background:#edf6fc;overflow:auto}
-.gate-card{background:#fff;border:1px solid #e3e8ee;border-radius:14px;padding:32px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08);box-sizing:border-box}
-.gate-card h1{font:800 1.35rem "Raleway",sans-serif;color:#4a4a4a;margin:0 0 8px}
-.gate-card p{color:#7b7b7b;font-size:.92rem;line-height:1.5;margin:0 0 20px}
-#gateBtn{display:flex;justify-content:center;min-height:44px}
-#gateErr{color:#ff5a5f;font-size:.85rem;font-weight:600;line-height:1.5;margin:14px 0 0}
 </style>
 </head>
 <body>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-  <div class="gate-card">
-    <h1 id="gateTitle">OKR &amp; KPI 2027 Leads Briefing</h1>
-    <p>Halaman ini khusus tim Smartick Indonesia. Masuk dengan akun Google @smartick.id kamu.</p>
-    <div id="gateBtn"></div>
-    <p id="gateErr" role="alert" hidden></p>
-  </div>
+  <aside class="gate-brand-panel">
+    <div class="gate-eyebrow">OKR Planning 2027</div>
+    <div class="gate-display" aria-hidden="true">Leads <span>Briefing</span></div>
+    <ul class="gate-points">
+      <li><span aria-hidden="true">🎯</span> OKR & KPI 2027: arah dan cara kerja</li>
+      <li><span aria-hidden="true">🗓️</span> Jadwal dan peran tiap lead</li>
+      <li><span aria-hidden="true">🖥️</span> Bisa diputar layar penuh (tombol F)</li>
+    </ul>
+  </aside>
+  <main class="gate-panel">
+    <button type="button" class="smk-icon-btn gate-theme" data-theme-toggle aria-label="Ganti tema"></button>
+    <div class="gate-box">
+      <img class="gate-logo" src="../../Smartick-Blue.png" alt="Smartick Indonesia">
+      <h1 id="gateTitle">Masuk</h1>
+      <p class="gate-sub">Gunakan akun Google kantor kamu (<b>@smartick.id</b>).</p>
+      <div id="gateBtn" class="gate-btn"></div>
+      <p id="gateErr" class="gate-err" role="alert" hidden></p>
+      <div class="gate-note"><span aria-hidden="true">🔒</span> Khusus tim Smartick Indonesia. Data di halaman ini bersifat internal, jangan dibagikan ke luar.</div>
+    </div>
+    <footer class="gate-foot">PT Tumbuh Cerdas Bestari</footer>
+  </main>
 </div>
-<div id="stage"><div id="frame">
+<div id="stage" class="smk-light"><div id="frame">
 <section id="cover" class="cover">
 <p class="eyebrow">SMARTICK INDONESIA · LEADS BRIEFING · 7 DECEMBER 2026</p>
 <h1>OKR &amp; KPI 2027:<br>from company to your team</h1>
@@ -328,6 +336,7 @@ html.auth-pending,html.auth-pending body{background:#edf6fc;overflow:auto}
   <span id="ttl"></span>
   <button id="fsBtn" type="button" title="Tombol F">Layar penuh</button>
   <span id="who"></span>
+  <button type="button" class="smk-icon-btn" data-theme-toggle aria-label="Ganti tema"></button>
   <button type="button" onclick="SmartickAuth.signOut()">Keluar</button>
 </div>
 <script>

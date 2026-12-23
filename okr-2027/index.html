@@ -8,44 +8,32 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
 <script>document.documentElement.classList.add('auth-pending')</script>
 <script src="../assets/auth.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@700;800;900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/smartick.css">
 <style>
 :root{
-  --paper:#EDF6FC; --grid:rgba(66,178,252,.14); --ink:#4A4A4A; --brand:#1482FD; --text:#4A4A4A; --muted:#7B7B7B;
-  --line:#E3E8EE; --card:#FFFFFF; --hl:#FFA813; --hl-soft:#FFF1D9; --ok:#63B024; --ok-soft:#EAF6DE;
-  --red:#FF5A5F; --red-soft:#FFE8E9; --w1:#42B2FC; --w2:#9C77CF; --w3:#7AC43D; --chip:#EDF6FC; --lip:#E6EEF5;
-  color-scheme:light;
+  --paper:var(--smk-bg); --ink:var(--smk-heading); --brand:var(--smk-blue-strong); --text:var(--smk-text); --muted:var(--smk-muted);
+  --line:var(--smk-border); --card:var(--smk-surface); --hl:var(--smk-orange); --hl-soft:var(--smk-orange-soft); --ok:var(--smk-green); --ok-soft:var(--smk-green-soft);
+  --red:var(--smk-red); --red-soft:var(--smk-red-soft); --w1:var(--smk-blue); --w2:var(--smk-purple); --w3:var(--smk-green); --chip:var(--smk-blue-soft); --lip:var(--smk-border);
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --paper:#0E1726; --grid:rgba(73,181,254,.09); --ink:#E8EEF6; --brand:#49B5FE; --text:#E1E8F0; --muted:#A3B1C2;
-    --line:#24344D; --card:#152238; --hl:#FFA813; --hl-soft:#3A2A10; --ok:#8FD45A; --ok-soft:#1B3317;
-    --red:#FF7A7E; --red-soft:#3A1A1C; --w1:#49B5FE; --w2:#B595F0; --w3:#8FD45A; --chip:#1C2E48; --lip:#0A1220; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#0E1726; --grid:rgba(73,181,254,.09); --ink:#E8EEF6; --brand:#49B5FE; --text:#E1E8F0; --muted:#A3B1C2;
-  --line:#24344D; --card:#152238; --hl:#FFA813; --hl-soft:#3A2A10; --ok:#8FD45A; --ok-soft:#1B3317;
-  --red:#FF7A7E; --red-soft:#3A1A1C; --w1:#49B5FE; --w2:#B595F0; --w3:#8FD45A; --chip:#1C2E48; --lip:#0A1220; color-scheme:dark;
 }
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.55 "Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.55 var(--smk-font)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
-h1,h2,h3{font-family:"Raleway","Open Sans",system-ui,sans-serif;color:var(--ink);line-height:1.15;margin:0}
+h1,h2,h3{font-family:var(--smk-font);color:var(--ink);line-height:1.15;margin:0}
 h1{font-size:clamp(1.9rem,4.4vw,3rem);font-weight:900;letter-spacing:-.01em;color:var(--brand)}
 .eyebrow{font:800 .85rem "Raleway",sans-serif;color:var(--brand);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
 h2{font-size:1.5rem;font-weight:700;margin-bottom:.4rem}
 h3{font-size:1.1rem;font-weight:700}
 p{margin:.35rem 0}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-header.hero{padding:40px 0 18px}
+header.hero{padding:28px 0 18px}
 .hero p.lede{max-width:64ch;color:var(--muted);font-size:1.08rem}
 .ctrl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:16px;font-size:.95rem}
 .ctrl label{color:var(--muted)}
@@ -54,7 +42,7 @@ input[type=date],select,textarea,input[type=text]{background:var(--card);border:
 button{cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:600}
 button:hover{border-color:var(--brand)}
 .day,.okr,.rule,.mtg,.tpl-view,.gantt-wrap,.tbl table{box-shadow:0 2px 0 var(--lip)}
-.sheet-link{display:inline-block;background:#FFA813;color:#4A4A4A;font-weight:700;text-decoration:none;border-radius:999px;padding:7px 16px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.sheet-link{display:inline-block;background:var(--smk-orange);color:#2B3A46;font-weight:700;text-decoration:none;border-radius:999px;padding:7px 16px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
 .sheet-link:hover{text-decoration:underline}
 .note a{color:var(--ink)}
 :focus-visible{outline:3px solid var(--hl);outline-offset:2px}
@@ -95,7 +83,7 @@ ul.intro li{margin:3px 0}
 .day summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center}
 .day summary::-webkit-details-marker{display:none}
 .dnum{font:800 1.25rem "Raleway",sans-serif;color:var(--ink)}
-.ddate{font-size:.8rem;color:var(--muted);display:block;font-weight:400;font-family:"Open Sans",sans-serif}
+.ddate{font-size:.8rem;color:var(--muted);display:block;font-weight:400;font-family:var(--smk-font)}
 .dtitle{font-weight:700}
 .dout{font-size:.88rem;color:var(--muted)}
 .dprog{font-size:.85rem;color:var(--muted);white-space:nowrap}
@@ -154,7 +142,7 @@ th{background:var(--chip);color:var(--ink);font-weight:700}
 .trk.locked{opacity:.55}
 .trk-name{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600;margin:0 0 10px}
 .trk-name input{min-width:220px}
-.tbc{display:inline-block;font:700 .7rem "Open Sans",sans-serif;background:var(--hl);color:#4A4A4A;border-radius:999px;padding:1px 7px;vertical-align:middle}
+.tbc{display:inline-block;font:700 .7rem var(--smk-font);background:var(--hl);color:#2B3A46;border-radius:999px;padding:1px 7px;vertical-align:middle}
 .trk-status{display:inline-block;font-size:.88rem;font-weight:600;border-radius:999px;padding:5px 12px;background:var(--chip);color:var(--muted);margin:0 0 8px}
 .trk-status.ok{background:var(--ok-soft);color:var(--ok)}
 .trk-status.bad{background:var(--red-soft);color:var(--red)}
@@ -177,7 +165,7 @@ th{background:var(--chip);color:var(--ink);font-weight:700}
 .cal-alert{background:var(--hl-soft);border-radius:10px;padding:12px 14px;margin-bottom:10px}
 .cal-alert ul{margin:6px 0 0;padding-left:1.2rem}
 .cal-day{margin:22px 0 6px;font:700 1.05rem "Raleway",sans-serif;color:var(--ink);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.cal-day small{font:400 .85rem "Open Sans",sans-serif;color:var(--muted)}
+.cal-day small{font:400 .85rem var(--smk-font);color:var(--muted)}
 .mtg{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--w1);border-radius:10px;padding:12px 14px;margin:8px 0;display:grid;grid-template-columns:120px 1fr 190px;gap:14px}
 .mtg.blok{border-left-color:var(--w3)}
 .mtg.deadline{border-left-color:var(--red)}
@@ -185,7 +173,7 @@ th{background:var(--chip);color:var(--ink);font-weight:700}
 .mtg.all{border-left-color:var(--hl)}
 .mtg.sent{opacity:.6}
 .mtg .time{font:700 1rem "Raleway",sans-serif;color:var(--ink)}
-.mtg .time small{display:block;font:400 .8rem "Open Sans",sans-serif;color:var(--muted);margin-top:2px}
+.mtg .time small{display:block;font:400 .8rem var(--smk-font);color:var(--muted);margin-top:2px}
 .mtg h3{font-size:1rem}
 .mtg .who{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
 .mtg .meta{font-size:.88rem;color:var(--muted);margin-top:2px}
@@ -212,7 +200,7 @@ th{background:var(--chip);color:var(--ink);font-weight:700}
 .g-track{grid-column:2/-1;display:grid;grid-template-columns:repeat(18,1fr);min-height:38px}
 .g-bg{grid-row:1;border-left:1px solid var(--line)}
 .g-bg.wk{border-left:1.5px solid color-mix(in srgb,var(--ink) 35%,var(--line))}
-.g-bg.pre{background:repeating-linear-gradient(45deg,transparent 0 6px,var(--grid) 6px 8px)}
+.g-bg.pre{background:repeating-linear-gradient(45deg,transparent 0 6px,var(--smk-border) 6px 8px)}
 .g-bg.today{background:var(--hl-soft)}
 .g-bar{grid-row:1;align-self:center;height:22px;margin:0 3px;padding:0;border-radius:6px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card));position:relative;overflow:hidden}
 .g-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--c);transition:width .3s ease}
@@ -228,32 +216,42 @@ th{background:var(--chip);color:var(--ink);font-weight:700}
   .cell{font-size:.62rem}
 }
 @media (prefers-reduced-motion:reduce){.cell .fill{transition:none}}
-/* login gate */
-html.auth-pending body>:not(#authGate){display:none!important}
-#authGate{display:none}
-html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:24px}
-.gate-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:32px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
-.gate-card h1{font:800 1.35rem "Raleway",sans-serif;color:var(--ink);margin:0 0 8px}
-.gate-card p{color:var(--muted);font-size:.92rem;line-height:1.5;margin:0 0 20px}
-#gateBtn{display:flex;justify-content:center;min-height:44px}
-#gateErr{color:var(--red);font-size:.85rem;font-weight:600;line-height:1.5;margin:14px 0 0}
-.authbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);margin-bottom:6px}
-.authbar b{color:var(--ink);font-weight:600}
-.authbar button{font:inherit;font-size:.8rem;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.authbar button:focus-visible,#gateBtn:focus-within{outline:2px solid var(--brand);outline-offset:2px}
 </style>
 </head>
 <body>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-  <div class="gate-card">
-    <h1 id="gateTitle">OKR Planning 2027</h1>
-    <p>Halaman ini khusus tim Smartick Indonesia. Masuk dengan akun Google @smartick.id kamu.</p>
-    <div id="gateBtn"></div>
-    <p id="gateErr" role="alert" hidden></p>
-  </div>
+  <aside class="gate-brand-panel">
+    <div class="gate-eyebrow">COO Office</div>
+    <div class="gate-display" aria-hidden="true">OKR Planning <span>2027</span></div>
+    <ul class="gate-points">
+      <li><span aria-hidden="true">🎯</span> OKR company dan OKR & KPI divisi</li>
+      <li><span aria-hidden="true">🗓️</span> Timeline 17 hari kerja dan Gantt chart</li>
+      <li><span aria-hidden="true">💰</span> Proyeksi keuangan 2027</li>
+    </ul>
+  </aside>
+  <main class="gate-panel">
+    <button type="button" class="smk-icon-btn gate-theme" data-theme-toggle aria-label="Ganti tema"></button>
+    <div class="gate-box">
+      <img class="gate-logo" src="../Smartick-Blue.png" alt="Smartick Indonesia">
+      <h1 id="gateTitle">Masuk</h1>
+      <p class="gate-sub">Gunakan akun Google kantor kamu (<b>@smartick.id</b>).</p>
+      <div id="gateBtn" class="gate-btn"></div>
+      <p id="gateErr" class="gate-err" role="alert" hidden></p>
+      <div class="gate-note"><span aria-hidden="true">🔒</span> Khusus tim Smartick Indonesia. Data di halaman ini bersifat internal, jangan dibagikan ke luar.</div>
+    </div>
+    <footer class="gate-foot">PT Tumbuh Cerdas Bestari</footer>
+  </main>
 </div>
+<header class="smk-bar smk-bar-static">
+  <a class="smk-back" href="../"><span aria-hidden="true">←</span><span class="smk-back-label">Beranda</span></a>
+  <span class="smk-sep" aria-hidden="true"></span>
+  <span class="smk-title">OKR Planning 2027</span>
+  <span class="smk-spacer"></span>
+  <span class="smk-user"><b id="authName"></b></span>
+  <button type="button" class="smk-icon-btn" data-theme-toggle aria-label="Ganti tema"></button>
+  <button type="button" class="smk-btn smk-btn-ghost smk-btn-sm" onclick="SmartickAuth.signOut()">Keluar</button>
+</header>
 <header class="hero wrap">
-  <div class="authbar"><span>Masuk sebagai <b id="authName"></b></span><button type="button" onclick="SmartickAuth.signOut()">Keluar</button></div>
   <div class="eyebrow">COO Office</div>
   <h1>Smartick Indonesia | OKR Planning 2027</h1>
   <p class="lede">OKR company, OKR & KPI divisi/tim, dan proyeksi keuangan 2027</p>

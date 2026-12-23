@@ -8,30 +8,29 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="../assets/theme.js"></script>
 <script>document.documentElement.classList.add('auth-pending')</script>
 <script src="../assets/auth.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/smartick.css">
 <style>
 :root{
-  --paper:#F8FAFD; --surface:#FFFFFF; --grid:#E9EDF4; --line:#DCD6CF; --ink:#2A2D5C; --body:#3D3838; --muted:#6E6766; --faint:#A0A0A0;
-  --a1:#2F9EEA; --a2:#9C77CF; --a3:#F0960F; --a4:#F36D21;
-  --warn:#D9561B; --warn-bg:#FDEBDF; --mid:#1E86CF; --mid-bg:#E3F3FE; --good:#2E8B3E; --good-bg:#E6F5E8; --bad:#C2334D; --bad-bg:#FBE6EA;
-  --ctl:#F3F0EC; --btn:#F36D21; --btn-ink:#FFFFFF;
-  color-scheme:light;
+  --paper:var(--smk-bg); --surface:var(--smk-surface); --grid:var(--smk-surface-3); --line:var(--smk-border); --ink:var(--smk-heading); --body:var(--smk-text); --muted:var(--smk-muted); --faint:var(--smk-faint);
+  --a1:var(--smk-blue); --a2:var(--smk-purple); --a3:var(--smk-orange); --a4:var(--smk-orange);
+  --warn:var(--smk-orange-strong); --warn-bg:var(--smk-orange-soft); --mid:var(--smk-blue-strong); --mid-bg:var(--smk-blue-soft); --good:var(--smk-green-strong); --good-bg:var(--smk-green-soft); --bad:var(--smk-red-strong); --bad-bg:var(--smk-red-soft);
+  --ctl:var(--smk-surface-2); --btn:var(--smk-primary); --btn-ink:var(--smk-on-primary);
 }
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--paper);color:var(--body);font:400 15px/1.6 Raleway,"Segoe UI",system-ui,sans-serif;font-variant-numeric:lining-nums;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+body{margin:0;background:var(--paper);color:var(--body);font:400 15px/1.6 var(--smk-font);font-variant-numeric:lining-nums;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--a1);outline-offset:2px}
+:focus-visible{outline:3px solid var(--smk-blue);outline-offset:2px}
 h1,h2,h3{color:var(--ink)}
 .wrap{max-width:900px;margin:0 auto;padding:24px 16px 64px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:20px}
-.panel-top img{height:34px;width:auto}
 .panel h1{font-size:1.3rem;font-weight:800;margin:8px 0 4px;letter-spacing:-.01em}
 .panel h2{font-size:1.02rem;font-weight:700;margin:0 0 12px}
 .lead{margin:0;color:var(--muted);font-size:.92rem}
@@ -51,7 +50,7 @@ p.hint{margin:0 0 14px}
 .stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper)}
 .stat b{display:block;font-size:1.75rem;line-height:1.1;font-weight:800;color:var(--ink)}
 .stat span{font-size:.8rem;color:var(--muted)}
-.stat.main{background:var(--ink);border-color:var(--ink)}
+.stat.main{background:var(--smk-primary);border-color:var(--smk-primary)}
 .stat.main b,.stat.main span{color:#fff}
 .stat.main span{opacity:.85}
 @media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
@@ -70,18 +69,19 @@ label.f textarea{min-height:84px;resize:vertical}
 .inline input[type=number]{width:100%}
 .chk{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);font-weight:500;white-space:nowrap}
 .hints{display:flex;flex-direction:column;gap:6px;margin-top:14px}
-.hint{font-size:.85rem;border-radius:9px;padding:8px 12px;background:var(--mid-bg);color:#124D78}
-.hint.warn{background:var(--warn-bg);color:#7A2E08}
-.hint.bad{background:var(--bad-bg);color:#7A1528;font-weight:600}
+.hint{font-size:.85rem;border-radius:9px;padding:8px 12px;background:var(--mid-bg);color:var(--smk-blue-strong)}
+.hint.warn{background:var(--warn-bg);color:var(--warn)}
+.hint.bad{background:var(--bad-bg);color:var(--bad);font-weight:600}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
-.btn{border:0;border-radius:999px;padding:10px 24px;font-weight:700;cursor:pointer;background:var(--btn);color:var(--btn-ink)}
-.btn.ghost{background:transparent;color:var(--ink);font-weight:600;border:1px solid var(--line)}
+.btn{border:1px solid transparent;border-radius:999px;padding:10px 24px;font-weight:700;cursor:pointer;background:var(--btn);color:var(--btn-ink)}
+.btn.ghost{background:transparent;color:var(--ink);font-weight:600;border-color:var(--smk-border-strong)}
+.btn:not(.ghost):not(:disabled):hover{background:var(--smk-primary-hover)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .msg{font-size:.9rem;color:var(--muted)}
 .msg.ok{color:var(--good);font-weight:600}
 .msg.err{color:var(--bad);font-weight:600}
-.notice{background:var(--warn-bg);color:#7A2E08;border-radius:12px;padding:14px 16px;font-size:.9rem;margin-bottom:20px}
-.notice code{background:#fff6;padding:1px 5px;border-radius:5px}
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:14px 16px;font-size:.9rem;margin-bottom:20px}
+.notice code{background:var(--smk-surface-3);padding:1px 5px;border-radius:5px}
 
 /* riwayat */
 table{width:100%;border-collapse:collapse;font-size:.9rem}
@@ -94,45 +94,54 @@ tr:has(+ tr.why-row) td{border-bottom:0}
 .chip{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:700;white-space:nowrap;background:var(--ctl);color:var(--muted)}
 .chip.Approved{background:var(--good-bg);color:var(--good)}
 .chip.Rejected{background:var(--bad-bg);color:var(--bad)}
-.chip.Requested{background:#EEEEEE;color:#555}
-.chip.In-Review{background:#FFF3C4;color:#7A5B00}
+.chip.Requested{background:var(--smk-surface-3);color:var(--smk-muted)}
+.chip.In-Review{background:var(--smk-orange-soft);color:var(--smk-orange-strong)}
 .empty{color:var(--muted);font-size:.9rem;padding:8px 0}
 .skel{color:var(--faint)}
 
-/* login gate (sama dengan okr-2027) */
-html.auth-pending body>:not(#authGate){display:none!important}
-#authGate{display:none}
-html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:24px}
-.gate-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:32px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
-.gate-card h1{font:800 1.35rem Raleway,sans-serif;color:var(--ink);margin:0 0 8px}
-.gate-card p{color:var(--muted);font-size:.92rem;line-height:1.5;margin:0 0 20px}
-#gateBtn{display:flex;justify-content:center;min-height:44px}
-#gateErr{color:#D2405A;font-size:.85rem;font-weight:600;line-height:1.5;margin:14px 0 0}
-.authbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-bottom:12px}
-.authbar a{color:var(--ink);font-weight:600;text-decoration:none}
-.authbar b{color:var(--ink);font-weight:600}
-.authbar button{font:inherit;font-size:.8rem;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-  <div class="gate-card">
-    <h1 id="gateTitle">Pengajuan Cuti</h1>
-    <p>Halaman ini khusus tim Smartick Indonesia. Masuk dengan akun Google @smartick.id kamu.</p>
-    <div id="gateBtn"></div>
-    <p id="gateErr" role="alert" hidden></p>
-  </div>
+  <aside class="gate-brand-panel">
+    <div class="gate-eyebrow">Tools tim</div>
+    <div class="gate-display" aria-hidden="true">Pengajuan <span>Cuti</span></div>
+    <ul class="gate-points">
+      <li><span aria-hidden="true">📊</span> Saldo dan riwayat cuti kamu sendiri</li>
+      <li><span aria-hidden="true">📝</span> Ajukan cuti, langsung ke Lead kamu</li>
+      <li><span aria-hidden="true">✅</span> Status persetujuan terlihat di sini</li>
+    </ul>
+  </aside>
+  <main class="gate-panel">
+    <button type="button" class="smk-icon-btn gate-theme" data-theme-toggle aria-label="Ganti tema"></button>
+    <div class="gate-box">
+      <img class="gate-logo" src="../Smartick-Blue.png" alt="Smartick Indonesia">
+      <h1 id="gateTitle">Masuk</h1>
+      <p class="gate-sub">Gunakan akun Google kantor kamu (<b>@smartick.id</b>).</p>
+      <div id="gateBtn" class="gate-btn"></div>
+      <p id="gateErr" class="gate-err" role="alert" hidden></p>
+      <div class="gate-note"><span aria-hidden="true">🔒</span> Khusus tim Smartick Indonesia. Data di halaman ini bersifat internal, jangan dibagikan ke luar.</div>
+    </div>
+    <footer class="gate-foot">PT Tumbuh Cerdas Bestari</footer>
+  </main>
 </div>
 
-<div class="wrap">
-  <div class="authbar"><a href="../">← Kembali ke beranda</a><span>Masuk sebagai <b id="authName"></b> <button type="button" onclick="SmartickAuth.signOut()">Keluar</button></span></div>
+<header class="smk-bar">
+  <a class="smk-back" href="../"><span aria-hidden="true">←</span><span class="smk-back-label">Beranda</span></a>
+  <span class="smk-sep" aria-hidden="true"></span>
+  <span class="smk-title">Pengajuan Cuti</span>
+  <span class="smk-spacer"></span>
+  <span class="smk-user"><b id="authName"></b></span>
+  <button type="button" class="smk-icon-btn" data-theme-toggle aria-label="Ganti tema"></button>
+  <button type="button" class="smk-btn smk-btn-ghost smk-btn-sm" onclick="SmartickAuth.signOut()">Keluar</button>
+</header>
 
+<div class="wrap">
   <div class="notice" id="setupNotice" hidden>
     Form ini belum tersambung ke Google Sheet. Admin perlu memasang <code>cuti/apps-script.gs</code> sebagai Web App lalu mengisi <code>LEAVE_API</code> di halaman ini. Langkahnya ada di <code>cuti/README.md</code>.
   </div>
 
   <section class="panel" aria-labelledby="saldoTitle">
-    <div class="panel-top"><img src="../Smartick-Blue.png" alt="Smartick Indonesia"></div>
     <h1 id="saldoTitle">Pengajuan Cuti</h1>
     <p class="lead" style="margin-bottom:18px">Cek saldo cuti, lalu ajukan cuti. Lead kamu akan menerima email untuk menyetujui. Status di Leave Tracker berubah otomatis, dan saldo terpotong setelah disetujui. Aturan lengkap ada di <a href="../#cuti">SOP Cuti</a>.</p>
 

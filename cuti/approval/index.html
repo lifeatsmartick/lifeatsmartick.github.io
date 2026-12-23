@@ -9,39 +9,38 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="../../assets/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/smartick.css">
 <style>
 :root{
-  --paper:#F8FAFD; --surface:#FFFFFF; --grid:#E9EDF4; --line:#DCD6CF; --ink:#2A2D5C; --body:#3D3838; --muted:#6E6766; --faint:#A0A0A0;
-  --good:#2E8B3E; --good-bg:#E6F5E8; --bad:#C2334D; --bad-bg:#FBE6EA; --mid-bg:#E3F3FE; --warn-bg:#FDEBDF; --ctl:#F3F0EC;
-  color-scheme:light;
+  --paper:var(--smk-bg); --surface:var(--smk-surface); --grid:var(--smk-surface-3); --line:var(--smk-border); --ink:var(--smk-heading); --body:var(--smk-text); --muted:var(--smk-muted); --faint:var(--smk-faint);
+  --good:var(--smk-green-strong); --good-bg:var(--smk-green-soft); --bad:var(--smk-red-strong); --bad-bg:var(--smk-red-soft); --mid-bg:var(--smk-blue-soft); --warn-bg:var(--smk-orange-soft); --ctl:var(--smk-surface-2);
 }
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--body);font:400 15px/1.6 Raleway,"Segoe UI",system-ui,sans-serif;font-variant-numeric:lining-nums;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+body{margin:0;background:var(--paper);color:var(--body);font:400 15px/1.6 var(--smk-font);font-variant-numeric:lining-nums}
 button,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid #2F9EEA;outline-offset:2px}
+:focus-visible{outline:3px solid var(--smk-blue);outline-offset:2px}
 .wrap{max-width:560px;margin:0 auto;padding:28px 16px 64px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 22px}
-.panel img{height:32px;width:auto}
-h1{color:var(--ink);font-size:1.3rem;font-weight:800;margin:10px 0 4px}
+h1{color:var(--ink);font-size:1.3rem;font-weight:800;margin:0 0 4px}
 .lead{margin:0 0 16px;color:var(--muted);font-size:.92rem}
 dl{margin:0;display:grid;grid-template-columns:120px 1fr;font-size:.93rem}
 dt,dd{margin:0;padding:9px 0;border-bottom:1px solid var(--grid)}
 dt{color:var(--muted)}
 dd{color:var(--ink);font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
-.saldo{margin:14px 0 0;background:var(--mid-bg);color:#124D78;border-radius:10px;padding:10px 12px;font-size:.88rem}
-.saldo.warn{background:var(--warn-bg);color:#7A2E08}
+.saldo{margin:14px 0 0;background:var(--mid-bg);color:var(--smk-blue-strong);border-radius:10px;padding:10px 12px;font-size:.88rem}
+.saldo.warn{background:var(--warn-bg);color:var(--smk-orange-strong)}
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 12px}
-.choice button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-weight:700;cursor:pointer;color:var(--muted)}
+.choice button{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;font-weight:700;cursor:pointer;color:var(--muted)}
 .choice button[aria-pressed=true].ok{border-color:var(--good);background:var(--good-bg);color:var(--good)}
 .choice button[aria-pressed=true].no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
 label{display:flex;flex-direction:column;gap:5px;font-size:.82rem;color:var(--muted);font-weight:600}
 textarea{background:var(--ctl);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-height:70px;resize:vertical;font-size:.95rem;color:var(--ink);font-weight:500}
-.go{margin-top:14px;width:100%;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:1rem;cursor:pointer;color:#fff;background:var(--ink)}
-.go.ok{background:var(--good)}.go.no{background:var(--bad)}
+.go{margin-top:14px;width:100%;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:1rem;cursor:pointer;color:#fff;background:var(--smk-primary)}
+.go.ok{background:#2E8B3E}.go.no{background:#C2334D}
 .go:disabled{opacity:.45;cursor:not-allowed}
 .msg{margin-top:12px;font-size:.9rem;font-weight:600}
 .msg.err{color:var(--bad)}
@@ -56,9 +55,15 @@ textarea{background:var(--ctl);border:1px solid var(--line);border-radius:9px;pa
 </style>
 </head>
 <body>
+<header class="smk-bar">
+  <a class="smk-back" href="../../"><span aria-hidden="true">←</span><span class="smk-back-label">Beranda</span></a>
+  <span class="smk-sep" aria-hidden="true"></span>
+  <span class="smk-title">Persetujuan Cuti</span>
+  <span class="smk-spacer"></span>
+  <button type="button" class="smk-icon-btn" data-theme-toggle aria-label="Ganti tema"></button>
+</header>
 <main class="wrap">
   <div class="panel" id="panel" aria-live="polite">
-    <img src="../../Smartick-Blue.png" alt="Smartick Indonesia">
     <h1>Persetujuan Cuti</h1>
     <p class="lead skel" id="lead">Memuat pengajuan…</p>
     <div id="body"></div>

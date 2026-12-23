@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<script src="../assets/theme.js"></script>
 <script>document.documentElement.classList.add('auth-pending')</script>
 <script src="../assets/auth.js"></script>
 <script>window.SMK_REPORT_API = 'https://script.google.com/macros/s/AKfycbz4v_YMldJrUpkCgx2V9jlsr_BUfEAfLZbd6F0mE3WcbPwmIdxkbhc42QHBxR-JVj4y/exec'; // Apps Script web app from laporan-sekolah/apps-script.gs</script>
@@ -13,23 +14,27 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<link rel="stylesheet" href="../assets/smartick.css">
 <style>
 :root{
-  --blue:#1A3A6B; --blue-2:#24508F; --orange:#F97316; --orange-soft:#FFF1E6; --grey:#8A9BB0; --line:#E2E8F0;
-  --bg:#F4F6FA; --ink:#1E293B; --muted:#64748B; --ok:#15803D; --warn:#B45309; --err:#B91C1C; --card:#fff;
+  --blue:var(--smk-blue-strong); --blue-2:var(--smk-blue); --orange:var(--smk-orange); --orange-soft:var(--smk-orange-soft); --grey:var(--smk-faint); --line:var(--smk-border);
+  --bg:var(--smk-bg); --ink:var(--smk-text); --muted:var(--smk-muted); --ok:var(--smk-green-strong); --warn:var(--smk-orange-strong); --err:var(--smk-red-strong); --card:var(--smk-surface);
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:'Open Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5}
-h1,h2,h3,h4{font-family:'Raleway',sans-serif;color:var(--blue);margin:0}
-header.top{background:var(--blue);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:24px;position:sticky;top:0;z-index:20}
-header.top .brand{font-family:Raleway;font-weight:800;font-size:18px;letter-spacing:.2px;white-space:nowrap}
-header.top .brand span{color:var(--orange)}
-nav.steps{display:flex;gap:4px;flex:1;overflow-x:auto}
-nav.steps button{background:transparent;border:0;color:#C7D2E3;font:600 13px 'Open Sans';padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+body{margin:0;font-family:var(--smk-font);color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5}
+h1,h2,h3,h4{font-family:var(--smk-font);color:var(--smk-heading);margin:0}
+/* bar atas (smk-bar) + langkah */
+header.top .smk-title{flex:none}
+nav.steps{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;margin-left:8px}
+nav.steps::-webkit-scrollbar{display:none}
+nav.steps button{background:transparent;border:0;color:var(--smk-muted);font:700 13px var(--smk-font);padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav.steps button:hover{color:var(--smk-heading);background:var(--smk-surface-2)}
 nav.steps button .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:11px;margin-right:6px}
-nav.steps button.active{background:#fff;color:var(--blue)}
-nav.steps button.done .n{background:var(--orange);border-color:var(--orange);color:#fff}
-header.top .demo{background:var(--orange);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+nav.steps button.active{background:var(--smk-blue-soft);color:var(--smk-blue-strong)}
+nav.steps button.done .n{background:var(--smk-green);border-color:var(--smk-green);color:#fff}
+header.top .demo{background:var(--smk-orange);color:#2B3A46;flex:none}
+header.top .demo:hover{background:var(--smk-orange);filter:brightness(1.05)}
+@media (max-width:640px){header.top .smk-title{display:none}nav.steps{margin-left:0}nav.steps button{padding:7px 9px}header.top .demo{display:none}}
 main{max-width:1240px;margin:0 auto;padding:24px 28px 80px}
 section.step{display:none}
 section.step.active{display:block}
@@ -39,20 +44,22 @@ section.step.active{display:block}
 @media (max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
 .card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.card h3 .tag{font:600 11px 'Open Sans';color:var(--muted);background:var(--bg);padding:2px 8px;border-radius:999px}
-label{display:block;font-weight:600;font-size:12.5px;color:#334155;margin:10px 0 4px}
+.card h3 .tag{font:600 11px var(--smk-font);color:var(--muted);background:var(--smk-surface-3);padding:2px 8px;border-radius:999px}
+label{display:block;font-weight:600;font-size:12.5px;color:var(--smk-text);margin:10px 0 4px}
 label .hint{font-weight:400;color:var(--muted)}
-input[type=text],input[type=number],input[type=url],select,textarea{width:100%;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;font:14px 'Open Sans';color:var(--ink);background:#fff}
+input[type=text],input[type=number],input[type=url],input[type=date],select,textarea{width:100%;border:1px solid var(--smk-border-strong);border-radius:8px;padding:8px 10px;font:14px var(--smk-font);color:var(--smk-heading);background:var(--smk-surface-2)}
 textarea{resize:vertical;min-height:70px}
 textarea.code{font:12px ui-monospace,Menlo,Consolas,monospace}
-input:focus,select:focus,textarea:focus{outline:2px solid #BFD3F2;border-color:var(--blue-2)}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:var(--smk-focus);border-color:var(--blue-2)}
 .check{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-weight:600;font-size:13px;cursor:pointer}
 .check input{margin-top:3px;accent-color:var(--orange)}
 .check small{display:block;font-weight:400;color:var(--muted)}
-.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #CBD5E1;background:#fff;color:var(--blue);font:600 13px 'Open Sans';padding:8px 14px;border-radius:8px;cursor:pointer}
-.btn:hover{border-color:var(--blue-2)}
-.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
-.btn.accent{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--smk-border-strong);background:transparent;color:var(--smk-heading);font:700 13px var(--smk-font);padding:8px 16px;border-radius:999px;cursor:pointer}
+.btn:hover{background:var(--smk-surface-2);border-color:var(--smk-muted)}
+.btn.primary{background:var(--smk-primary);border-color:var(--smk-primary);color:var(--smk-on-primary)}
+.btn.primary:hover{background:var(--smk-primary-hover);border-color:var(--smk-primary-hover)}
+.btn.accent{background:var(--smk-orange);border-color:var(--smk-orange);color:#2B3A46}
+.btn.accent:hover{filter:brightness(1.05)}
 .btn.big{padding:12px 20px;font-size:14px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -60,73 +67,59 @@ input:focus,select:focus,textarea:focus{outline:2px solid #BFD3F2;border-color:v
 .sql-block{position:relative}
 .sql-block pre{background:#0F1E36;color:#DDE6F5;border-radius:10px;padding:14px 16px;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:340px;margin:0}
 .sql-block .row{margin-bottom:8px}
-.drop{border:1.5px dashed #CBD5E1;border-radius:10px;padding:14px;background:#FAFBFD;transition:.15s}
+.drop{border:1.5px dashed var(--smk-border-strong);border-radius:10px;padding:14px;background:var(--smk-surface-2);transition:.15s}
 .drop.over{border-color:var(--orange);background:var(--orange-soft)}
-.drop .title{font-weight:700;font-family:Raleway;color:var(--blue)}
+.drop .title{font-weight:700;color:var(--smk-heading)}
 .drop .meta{font-size:12px;color:var(--muted);margin:2px 0 8px}
 .status{font-size:12.5px;margin-top:8px}
 .status.ok{color:var(--ok)}.status.warn{color:var(--warn)}.status.err{color:var(--err)}
-.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--bg);color:#334155;margin:2px 4px 2px 0}
-.pill.ok{background:#DCFCE7;color:var(--ok)}.pill.miss{background:#FEE2E2;color:var(--err)}
-.seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px}
-.seg button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font:600 13px 'Open Sans';color:var(--muted);cursor:pointer}
-.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.note{background:#F1F5FB;border-left:3px solid var(--blue-2);padding:10px 14px;border-radius:6px;font-size:13px;color:#334155}
-.note.warn{background:#FFF7ED;border-color:var(--orange)}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--smk-surface-3);color:var(--smk-text);margin:2px 4px 2px 0}
+.pill.ok{background:var(--smk-green-soft);color:var(--ok)}.pill.miss{background:var(--smk-red-soft);color:var(--err)}
+.seg{display:inline-flex;background:var(--smk-surface-3);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font:600 13px var(--smk-font);color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--smk-surface);color:var(--smk-heading);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.note{background:var(--smk-blue-soft);border-left:3px solid var(--blue-2);padding:10px 14px;border-radius:6px;font-size:13px;color:var(--smk-text)}
+.note.warn{background:var(--smk-orange-soft);border-color:var(--orange)}
 .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:16px 0}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.kpi b{display:block;font:800 22px Raleway;color:var(--blue)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:800 22px var(--smk-font);color:var(--smk-heading)}
 .kpi span{font-size:12px;color:var(--muted)}
 .groups-list{display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow:auto}
-.groups-list label{display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:500;background:var(--bg);padding:4px 10px;border-radius:999px;font-size:12.5px}
+.groups-list label{display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:500;background:var(--smk-surface-3);padding:4px 10px;border-radius:999px;font-size:12.5px}
 .foot-actions{display:flex;justify-content:space-between;margin-top:22px}
 /* report */
-.report-bar{position:sticky;top:62px;z-index:10;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);margin-bottom:16px}
+.report-bar{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:10;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);margin-bottom:16px}
 .tabs2{display:flex;gap:4px;margin-right:auto}
 .slides{display:grid;grid-template-columns:1fr;gap:22px}
 .slide-wrap{display:flex;gap:10px;align-items:flex-start}
-.slide-wrap .num{font:700 12px Raleway;color:var(--muted);width:22px;text-align:right;padding-top:4px}
-.slide{position:relative;width:100%;aspect-ratio:16/9;background:#fff;border-radius:6px;box-shadow:0 1px 3px rgba(15,30,54,.12),0 8px 24px rgba(15,30,54,.06);overflow:hidden;container-type:inline-size}
+.slide-wrap .num{font:700 12px var(--smk-font);color:var(--muted);width:22px;text-align:right;padding-top:4px}
+.slide{position:relative;width:100%;aspect-ratio:16/9;background:#fff;color:#1E293B;color-scheme:light;border-radius:6px;box-shadow:0 1px 3px rgba(15,30,54,.12),0 8px 24px rgba(15,30,54,.06);overflow:hidden;container-type:inline-size}
 .slide .el{position:absolute;overflow:hidden;white-space:pre-wrap;word-wrap:break-word;display:flex;flex-direction:column}
 .slide .el[contenteditable]{cursor:text}
 .slide .el[contenteditable]:hover{outline:1px dashed rgba(249,115,22,.7)}
 .slide .el[contenteditable]:focus{outline:2px solid var(--orange)}
 .slide img.el{object-fit:contain}
-.table-wrap{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:70vh}
+.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:70vh}
 table.data{border-collapse:collapse;font-size:12px;white-space:nowrap}
-table.data th{position:sticky;top:0;background:var(--blue);color:#fff;text-align:left;padding:7px 10px;font-weight:600;cursor:pointer;user-select:none}
-table.data td{padding:5px 10px;border-bottom:1px solid #EEF2F7}
-table.data tr:hover td{background:#FFF7ED}
-.stats-pre{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;max-height:70vh}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:50}
-.toast.show{opacity:1}
-/* pop-up: belum ada akses ke data murid */
-dialog.na{border:0;padding:0;border-radius:16px;max-width:460px;width:calc(100% - 32px);box-shadow:0 24px 60px rgba(15,23,42,.28);color:var(--ink)}
-dialog.na::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(2px)}
-dialog.na[open]{animation:na-in .18s ease-out}
-@keyframes na-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
-.na-head{background:var(--blue);color:#fff;padding:22px 24px 18px;display:flex;gap:14px;align-items:center}
-.na-icon{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:22px}
-.na-head h2{color:#fff;font-size:17px;line-height:1.3}
-.na-body{padding:18px 24px 6px}
-.na-body p{margin:0 0 12px;color:var(--ink)}
-.na-who{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-weight:600;font-size:13px;word-break:break-all}
+table.data th{position:sticky;top:0;background:var(--smk-surface-3);color:var(--smk-heading);text-align:left;padding:7px 10px;font-weight:600;cursor:pointer;user-select:none}
+table.data td{padding:5px 10px;border-bottom:1px solid var(--smk-border)}
+table.data tr:hover td{background:var(--smk-orange-soft)}
+.stats-pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;max-height:70vh}
+.na-who{display:inline-block;background:var(--smk-surface-3);border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-weight:700;font-size:13px;color:var(--smk-heading);word-break:break-all}
 .na-alt{background:var(--orange-soft);border-radius:10px;padding:12px 14px;margin:4px 0 12px;font-size:13px}
 .na-alt b{color:var(--warn)}
-.na-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:8px 24px 22px}
-@media (max-width:480px){.na-foot .btn{flex:1;justify-content:center}}
-@media (prefers-reduced-motion:reduce){dialog.na[open]{animation:none}}
-.busy{position:fixed;inset:0;background:rgba(244,246,250,.75);display:none;place-items:center;z-index:60;font:700 15px Raleway;color:var(--blue)}
+@media (max-width:480px){.smk-dialog-foot .smk-btn{flex:1}}
+.busy{position:fixed;inset:0;background:color-mix(in srgb,var(--smk-bg) 78%,transparent);display:none;place-items:center;z-index:60;font:700 15px var(--smk-font);color:var(--smk-heading)}
 .busy.show{display:grid}
 .bestcase-row{display:grid;grid-template-columns:160px 1fr;gap:8px;align-items:center;margin:4px 0}
-.prog{background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:12px;padding:16px 20px;margin-top:16px}
+.prog{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:12px;padding:16px 20px;margin-top:16px}
 .prog-head{display:flex;align-items:center;gap:12px}
-.prog-head b{font:700 15px Raleway;color:var(--blue)}
+.prog-head b{font:700 15px var(--smk-font);color:var(--smk-heading)}
 .prog-time{margin-left:auto;font:600 13px ui-monospace,Menlo,monospace;color:var(--muted)}
 .prog-steps{list-style:none;margin:12px 0 0;padding:0}
 .prog-steps li{position:relative;padding:6px 0 6px 30px;color:var(--muted);font-size:13.5px}
-.prog-steps li::before{content:'';position:absolute;left:4px;top:9px;width:14px;height:14px;border-radius:50%;border:2px solid #CBD5E1;box-sizing:border-box}
+.prog-steps li::before{content:'';position:absolute;left:4px;top:9px;width:14px;height:14px;border-radius:50%;border:2px solid var(--smk-border-strong);box-sizing:border-box}
 .prog-steps li.active{color:var(--ink);font-weight:600}
 .prog-steps li.active::before{border-color:var(--orange);border-top-color:transparent;animation:spin 0.8s linear infinite}
 .prog-steps li.done{color:var(--ink)}
@@ -145,46 +138,51 @@ dialog.na[open]{animation:na-in .18s ease-out}
 .gs-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #chartStage{position:fixed;left:-99999px;top:0;width:1600px;height:900px}
 .dlall{position:relative}
-.dlmenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.12);padding:6px;z-index:30;min-width:280px}
+.dlmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--smk-shadow-md);padding:6px;z-index:30;min-width:280px}
 .dlmenu[hidden]{display:none}
-.dlmenu button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:7px;padding:9px 12px;font:600 13px 'Open Sans';color:var(--ink);cursor:pointer}
-.dlmenu button:hover,.dlmenu button:focus-visible{background:var(--orange-soft);color:var(--blue);outline:none}
+.dlmenu button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:7px;padding:9px 12px;font:600 13px var(--smk-font);color:var(--smk-heading);cursor:pointer}
+.dlmenu button:hover,.dlmenu button:focus-visible{background:var(--smk-surface-2);outline:none}
 
-/* login gate (sama dengan laporan-progres / okr-2027) */
-html.auth-pending body>:not(#authGate){display:none!important}
-#authGate{display:none}
-html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:24px}
-.gate-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:32px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
-.gate-card h1{font:800 1.35rem Raleway,sans-serif;color:var(--blue);margin:0 0 8px}
-.gate-card p{color:var(--muted);font-size:.92rem;line-height:1.5;margin:0 0 20px}
-#gateBtn{display:flex;justify-content:center;min-height:44px}
-#gateErr{color:#D2405A;font-size:.85rem;font-weight:600;line-height:1.5;margin:14px 0 0}
-.authbar{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#C7D2E3;white-space:nowrap}
-.authbar a{color:#fff;font-weight:600;text-decoration:none}
-.authbar b{color:#fff;font-weight:600}
-.authbar button{font:inherit;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-  <div class="gate-card">
-    <h1 id="gateTitle">Generator Laporan Sekolah</h1>
-    <p>Halaman ini khusus tim Smartick Indonesia. Masuk dengan akun Google @smartick.id kamu.</p>
-    <div id="gateBtn"></div>
-    <p id="gateErr" role="alert" hidden></p>
-  </div>
+  <aside class="gate-brand-panel">
+    <div class="gate-eyebrow">Tools tim</div>
+    <div class="gate-display" aria-hidden="true">Laporan <span>Sekolah</span></div>
+    <ul class="gate-points">
+      <li><span aria-hidden="true">🏫</span> Laporan per sekolah atau tutor</li>
+      <li><span aria-hidden="true">🗄️</span> Data murid langsung dari database (akun yang diizinkan)</li>
+      <li><span aria-hidden="true">📊</span> Unduh slide PPTX dan tabel siap kirim</li>
+    </ul>
+  </aside>
+  <main class="gate-panel">
+    <button type="button" class="smk-icon-btn gate-theme" data-theme-toggle aria-label="Ganti tema"></button>
+    <div class="gate-box">
+      <img class="gate-logo" src="../Smartick-Blue.png" alt="Smartick Indonesia">
+      <h1 id="gateTitle">Masuk</h1>
+      <p class="gate-sub">Gunakan akun Google kantor kamu (<b>@smartick.id</b>).</p>
+      <div id="gateBtn" class="gate-btn"></div>
+      <p id="gateErr" class="gate-err" role="alert" hidden></p>
+      <div class="gate-note"><span aria-hidden="true">🔒</span> Khusus tim Smartick Indonesia. Data di halaman ini bersifat internal, jangan dibagikan ke luar.</div>
+    </div>
+    <footer class="gate-foot">PT Tumbuh Cerdas Bestari</footer>
+  </main>
 </div>
-<header class="top">
-  <div class="authbar"><a href="../">← Beranda</a></div>
-  <div class="brand">Smartick <span>·</span> Generator Laporan Sekolah</div>
+<header class="top smk-bar">
+  <a class="smk-back" href="../"><span aria-hidden="true">←</span><span class="smk-back-label">Beranda</span></a>
+  <span class="smk-sep" aria-hidden="true"></span>
+  <span class="smk-title">Laporan Sekolah</span>
   <nav class="steps" id="stepNav">
     <button data-step="1" class="active"><span class="n">1</span>Scope &amp; SQL</button>
     <button data-step="2"><span class="n">2</span>Data</button>
     <button data-step="3"><span class="n">3</span>Qualitative</button>
     <button data-step="4"><span class="n">4</span>Report</button>
   </nav>
-  <div class="authbar"><b id="authName"></b><button type="button" onclick="SmartickAuth.signOut()">Keluar</button></div>
-  <button class="demo" id="demoBtn" title="Fill everything with synthetic data to try the generator">Try demo data</button>
+  <span class="smk-user"><b id="authName"></b></span>
+  <button type="button" class="smk-icon-btn" data-theme-toggle aria-label="Ganti tema"></button>
+  <button type="button" class="smk-btn smk-btn-ghost smk-btn-sm" onclick="SmartickAuth.signOut()">Keluar</button>
+  <button type="button" class="demo smk-btn smk-btn-sm" id="demoBtn" title="Fill everything with synthetic data to try the generator">Try demo data</button>
 </header>
 
 <main>
@@ -279,7 +277,7 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
 <section class="step" id="step2">
   <h2>2 · Upload the query results</h2>
   <p class="lead">CSV or XLSX, straight from the DB client. Column names are matched flexibly (e.g. <code>usuario</code> or <code>username</code>). Files stay in this browser and are never uploaded anywhere.</p>
-  <div class="card" id="dbcard" style="display:none;margin-bottom:16px;border-color:#F97316">
+  <div class="card" id="dbcard" style="display:none;margin-bottom:16px;border-color:var(--smk-orange)">
     <h3>Data dari database Smartick</h3>
     <div class="row"><span id="dbStatus" style="color:var(--muted)">Belum ditarik. Atur subset di langkah 1, lalu klik "Tarik data dari database".</span><button class="btn right" id="dbRun">Tarik ulang</button></div>
     <div id="dbProg2"></div>
@@ -334,7 +332,7 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
         <button class="btn right" id="q_tpl">Download template</button></div>
       <div class="drop" data-slot="qual" style="margin-top:10px"><input type="file" accept=".xlsx,.csv,.json,.txt,.md"><div class="status"></div></div>
     </div>
-    <div class="card" style="margin:12px 0;border-color:#F97316">
+    <div class="card" style="margin:12px 0;border-color:var(--smk-orange)">
       <div class="row"><div><h3 style="margin:0">Hasil survei (Google Form)</h3><div style="color:var(--muted);font-size:12.5px">Upload ekspor respons Google Form (xlsx/csv). Pertanyaan pilihan dihitung persentasenya. Jawaban terbuka dikelompokkan per tema, dan kutipan diambil dengan nama anak disamarkan. Hasilnya mengisi kolom-kolom di bawah, yang tetap bisa diedit. Hanya sheet respons yang dibaca, dan semua diolah di browser ini.</div></div></div>
       <div class="drop" id="q_survey_drop" style="margin-top:10px"><input type="file" id="q_survey_file" accept=".xlsx,.xls,.csv"><div class="status" id="q_survey_status"></div></div>
       <div id="q_survey_summary"></div>
@@ -390,21 +388,21 @@ html.auth-pending #authGate{display:flex;min-height:100vh;min-height:100dvh;alig
 </section>
 </main>
 <div id="chartStage"></div>
-<div class="toast" id="toast"></div>
-<dialog class="na" id="noAccess" aria-labelledby="naTitle" aria-describedby="naDesc">
-  <div class="na-head">
-    <div class="na-icon" aria-hidden="true">🔒</div>
+<div class="toast smk-toast" id="toast" role="status"></div>
+<dialog class="na smk-dialog" id="noAccess" aria-labelledby="naTitle" aria-describedby="naDesc">
+  <div class="smk-dialog-head">
+    <div class="smk-dialog-icon" aria-hidden="true">🔒</div>
     <h2 id="naTitle">Kamu belum punya akses ke data murid</h2>
   </div>
-  <div class="na-body">
+  <div class="smk-dialog-body">
     <p id="naDesc">Menarik data langsung dari database Smartick hanya untuk akun yang sudah diizinkan, karena datanya berisi nama, tanggal lahir, dan sekolah murid.</p>
     <p>Kamu masuk sebagai <span class="na-who" id="naWho"></span></p>
     <div class="na-alt"><b>Masih bisa dipakai:</b> upload hasil query (CSV/XLSX) atau workbook <code>SKS_*.xlsx</code> di langkah 2, lalu buat laporan seperti biasa.</div>
     <p style="color:var(--muted);font-size:13px">Butuh akses? Minta admin Laporan Sekolah menambahkan emailmu ke daftar akun yang diizinkan.</p>
   </div>
-  <div class="na-foot">
-    <button type="button" class="btn" id="naCopy">Salin permintaan akses</button>
-    <button type="button" class="btn primary" id="naOk" autofocus>Mengerti</button>
+  <div class="smk-dialog-foot">
+    <button type="button" class="smk-btn smk-btn-ghost" id="naCopy">Salin permintaan akses</button>
+    <button type="button" class="smk-btn" id="naOk" autofocus>Mengerti</button>
   </div>
 </dialog>
 <div class="busy" id="busy">Working…</div>
@@ -1283,7 +1281,7 @@ function renderSql() {
     units: 'One row per unit overcome → upload as "Units overcome".' + (val('f_unitjoin') ? '' : ' Section & level come from the unit catalog upload.'),
     monthly: 'Sessions per calendar month → feeds the "Tren Bulanan" slide.',
   };
-  $('#sqlHint').innerHTML = (s.empty ? '<b style="color:#B91C1C">No subset filter set: this would select every student.</b> ' : '') + hints[S.sqlTab];
+  $('#sqlHint').innerHTML = (s.empty ? '<b style="color:var(--smk-red-strong)">No subset filter set: this would select every student.</b> ' : '') + hints[S.sqlTab];
 }
 ['f_user_on', 'f_school_on', 'f_tag_on', 'f_min_on', 'f_unitjoin'].forEach((id) => {
   const box = { f_user_on: 'f_user_box', f_school_on: 'f_school_box', f_tag_on: 'f_tag_box', f_min_on: 'f_min_box', f_unitjoin: 'f_unitjoin_box' }[id];
@@ -2716,12 +2714,12 @@ async function runDbQueries(fromStep1, force) {
   const st = $('#dbStatus'), st1 = $('#dbStatus1');
   const sc = scopeFromForm();
   if (!sc.usernames.length && !sc.tutorIds.length && !sc.tutorNames.length && !sc.tags.length && !sc.minSessions) {
-    st1.innerHTML = st.innerHTML = '<b style="color:#B91C1C">Isi dulu minimal satu filter di langkah 1: daftar username, sekolah, tag, atau minimal sesi.</b>'; return false;
+    st1.innerHTML = st.innerHTML = '<b style="color:var(--smk-red-strong)">Isi dulu minimal satu filter di langkah 1: daftar username, sekolah, tag, atau minimal sesi.</b>'; return false;
   }
   if (sc.activeContract && !sc.contractDate && String(val('r_cutoff') || '').trim()) {
-    st1.innerHTML = st.innerHTML = '<b style="color:#B91C1C">Tanggal di "Data cutoff" tidak terbaca. Tulis seperti "3 Desember 2026 21:00 WIB" atau "2026-12-03", karena kontrak aktif dicek per tanggal itu.</b>'; return false;
+    st1.innerHTML = st.innerHTML = '<b style="color:var(--smk-red-strong)">Tanggal di "Data cutoff" tidak terbaca. Tulis seperti "3 Desember 2026 21:00 WIB" atau "2026-12-03", karena kontrak aktif dicek per tanggal itu.</b>'; return false;
   }
-  if (sc.period.from && sc.period.to && sc.period.from > sc.period.to) { st1.innerHTML = st.innerHTML = '<b style="color:#B91C1C">Tanggal awal periode harus sebelum tanggal akhirnya.</b>'; return false; }
+  if (sc.period.from && sc.period.to && sc.period.from > sc.period.to) { st1.innerHTML = st.innerHTML = '<b style="color:var(--smk-red-strong)">Tanggal awal periode harus sebelum tanggal akhirnya.</b>'; return false; }
   if (DBRUN) return false;
   const sig = QC.sig(sc);
   if (!force && QCACHE && QCACHE.sig === sig) { // same filters as the last pull in this session: reuse it
@@ -2826,7 +2824,7 @@ async function runDbQueries(fromStep1, force) {
     step(3, 'done', `${fmt(stuN.rows.length)} murid siap`);
     const lvlOk = S.data && S.data.withLevel;
     st.innerHTML = `✓ ${fmt(stuN.rows.length)} murid · ${fmt(units.length)} unit dikuasai · ${fmt(monthly.length)} bulan data sesi · ${mmss(Date.now() - P.t0)}` +
-      (lvlOk ? '' : ' · <b style="color:#B91C1C">Unit belum punya section/level.</b> Isi UNIT_CATALOG_SHEET_ID di Apps Script, atau upload katalog unit di bawah.');
+      (lvlOk ? '' : ' · <b style="color:var(--smk-red-strong)">Unit belum punya section/level.</b> Isi UNIT_CATALOG_SHEET_ID di Apps Script, atau upload katalog unit di bawah.');
     st1.innerHTML = '✓ Data sudah ditarik dan disimpan untuk sesi ini.';
     QCACHE = { sig, raw: S.raw, missingUsers: S.missingUsers || [], noContract: S.noContract || [], summary: `${fmt(stuN.rows.length)} murid · ${fmt(units.length)} unit`, at: Date.now(), form: formSnapshot() };
     QC.save(QCACHE);
@@ -2838,7 +2836,7 @@ async function runDbQueries(fromStep1, force) {
     const denied = /belum diberi akses/i.test(e.message);
     P.title = e.message === 'Dibatalkan.' ? 'Dibatalkan' : denied ? 'Belum ada akses ke data murid' : 'Gagal menarik data'; P.finished = true;
     P.note = denied ? 'Akunmu belum diizinkan menarik data dari database. Upload file di langkah 2 tetap bisa.' : esc(e.message);
-    st.innerHTML = st1.innerHTML = denied ? '<b style="color:#B91C1C">Akunmu belum diberi akses ke data murid.</b> Upload file tetap bisa.' : `<b style="color:#B91C1C">${esc(e.message)}</b>`;
+    st.innerHTML = st1.innerHTML = denied ? '<b style="color:var(--smk-red-strong)">Akunmu belum diberi akses ke data murid.</b> Upload file tetap bisa.' : `<b style="color:var(--smk-red-strong)">${esc(e.message)}</b>`;
     if (denied) showNoAccess(false);
   } finally {
     clearInterval(timer); progRender(); DBRUN = null;
